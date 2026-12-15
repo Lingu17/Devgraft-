@@ -1,3 +1,19 @@
+<p align="center">
+  <img src="assets/hero-3d.svg" alt="devgraft: senior engineering instincts for any AI agent" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-v2.1-4fd1c5?style=flat-square" alt="version v2.1">
+  <img src="https://img.shields.io/badge/pillars-35-7aa2f7?style=flat-square" alt="35 pillars">
+  <img src="https://img.shields.io/badge/commands-18-7aa2f7?style=flat-square" alt="18 commands">
+  <img src="https://img.shields.io/badge/verified%20checks-3%2C000%2B-4fd1c5?style=flat-square" alt="3,000+ verified checks">
+  <img src="https://img.shields.io/badge/license-MIT-97a3b6?style=flat-square" alt="MIT license">
+</p>
+
+<p align="center">
+  <a href="https://lingu17.github.io/Devgraft-/"><b>Live 3D Web App</b></a>
+</p>
+
 # devgraft
 
 One rule set, every coding agent. Created by Lingraj.
@@ -17,7 +33,74 @@ reacts to cursor, scroll, and tool state, a bring-your-own-key workbench, four z
 guardrail inspector, and an install configurator. Served from GitHub Pages at
 https://lingu17.github.io/Devgraft-/ once Pages is pointed at `main` and the `/docs` folder.
 
+## How devgraft works
+
+```text
+casual human message, rough notes, or a raw diff
+          |
+          v
+  Pillar 10   Auto-Spec and Step Pipeline     Goal: / Steps: / Edge Cases:, one step at a time
+  Pillar 31   Human Document Engine           resume, report, cover letter, email, article
+          |
+          v
+  Pillar 6    Local SQLite FTS5 RAG           scripts/rag.py index, then search, before any file read
+          |
+          v
+  Pillar 7    2-Strike Anti-Loop Breaker      error signature, ban the strategy, shift laterally
+  Pillars 1, 15 to 18  Security Firewalls     secrets, injection, pinning, redaction
+  Pillar 30   Anti-Drift Watchdog             goal checkpoint before every step
+          |
+          v
+  Pillars 28 and 29   Staff Engineer Review   silent pass over the code and the prose
+          |
+          v
+output a senior engineer would put their name on
+```
+
+## Hard proof
+
+Every number below comes from a command in this repository, not an estimate.
+
+| Metric | Default AI agent | devgraft | How it was measured |
+| --- | --- | --- | --- |
+| Tokens to answer one repo question | 9,982 (reads 6 files) | 1,276 (top 3 RAG chunks) | 87.2 percent fewer, `benchmarks/before_after.md` |
+| Function length for one real task | 36 lines | 3 lines | 92 percent fewer, 11 inputs, 0 behaviour differences |
+| Commit message size | 434 bytes | 51 bytes | 88 percent fewer, same change |
+| Hallucinated packages | unguarded | blocked by Pillar 4 | no install unless in the manifest or registry-verified |
+| Silently dropped Cursor config | common with a frontmatter-free rule file | 0 | valid `.mdc` YAML asserted in 51 sandbox installs |
+| Installer corruption on rerun | not tested | 0 | installer run 10 times per project, pointer lines counted |
+| Automated verification | none | full suite, exit code 0 | `VERIFICATION_REPORT.md` |
+
 ## Install
+
+Three paths, one rule set. Pick the row that matches the device in front of you.
+
+macOS and Linux, from the root of any repository:
+
+```bash
+curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash
+```
+
+Windows PowerShell, native, no Git Bash or WSL required:
+
+```powershell
+irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex
+```
+
+Windows with Git Bash, or any local clone:
+
+```bash
+bash install.sh --local --dest "C:\path\to\repo"
+```
+
+iPhone, Android, and tablets: open the <a href="https://lingu17.github.io/Devgraft-/">Live 3D Web App</a>,
+tap Copy Web Chat Bootloader, and paste the single line into ChatGPT, Gemini, or Claude. The studio
+detects the platform from `navigator.userAgent` and shows the right command on first load.
+
+Short form, once the vanity redirect is live: `curl -sL https://githubusercontent.com | bash`
+and `irm https://githubusercontent.com | iex`. Override the source at any time with `DEVGRAFT_BASE`.
+
+## Legacy install notes
 
 Terminal, from the root of any repository:
 
@@ -28,8 +111,8 @@ curl -sL https://githubusercontent.com | bash
 Offline or from a clone:
 
 ```bash
-git clone https://github.com/lingraj/devgraft && cd devgraft
-./install.sh --local --dest /path/to/your/repo
+git clone https://github.com/Lingu17/Devgraft- && cd Devgraft-
+./install.sh --local --dest ~/code/my-repo
 ```
 
 `install.sh --local` copies from the clone instead of the network. Point it anywhere with `--dest`, or
@@ -220,6 +303,17 @@ where it is not. It chunks source into 35-line blocks with 10 lines of overlap, 
 `node_modules`, `dist`, `.next`, `venv`, and `__pycache__`, and prints only the top 3 chunks with
 `file:start-end` headers. The installer adds `.rag_index.db` to an existing `.gitignore`.
 
+## Optional local fine-tuning
+
+`finetune/generate_dataset.py` turns this repository into a supervised dataset with no dependencies:
+
+```bash
+python3 finetune/generate_dataset.py --out devgraft_sft.jsonl
+```
+
+It emits one JSONL row per pillar, per slash command, and per benchmark before-and-after pair, each as a
+system, user, assistant triple ready for a local LoRA run.
+
 ## Verification
 
 ```bash
@@ -253,4 +347,7 @@ Run it twice and nothing changes: pointer lines are matched whole-line before an
 
 ## License
 
-MIT. Copyright Lingraj. See `LICENSE`.
+Created and maintained by Lingraj (Lingu17) under the MIT License. See `LICENSE`.
+
+Repository: https://github.com/Lingu17/Devgraft- | Live app: https://lingu17.github.io/Devgraft-/ |
+Installers: `install.sh` and `install.ps1` | Hero graphic: `assets/hero-3d.svg`

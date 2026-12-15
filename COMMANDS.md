@@ -54,7 +54,8 @@ once, and that no `@` path in any pointer resolves to a missing file. Print one 
 ## /update
 
 Refresh the rule set in place. Pull `AGENTS.md`, `COMMANDS.md`, and `scripts/rag.py` from
-`https://githubusercontent.com` (override with `DEVGRAFT_BASE`), diff them against the local copies,
+`https://raw.githubusercontent.com/Lingu17/Devgraft-/main` (override with `DEVGRAFT_BASE`; the short
+form `https://githubusercontent.com` resolves there once the redirect is live), diff them locally,
 and show the diff before writing. Preserve every user-added rule in the append-only agent files and
 never touch `SESSION_STATE.md`.
 

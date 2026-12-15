@@ -3,7 +3,7 @@
 set -euo pipefail
 
 PTR='Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.'
-BASE="${DEVGRAFT_BASE:-https://githubusercontent.com}"
+BASE="${DEVGRAFT_BASE:-https://raw.githubusercontent.com/Lingu17/Devgraft-/main}"
 MODE="remote"
 SRC=""
 DEST="$PWD"

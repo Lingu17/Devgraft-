@@ -154,7 +154,7 @@ of 85, around 92 percent fewer output tokens for the same edit.
 ## Reproducing
 
 ```bash
-git clone https://github.com/lingraj/devgraft && cd devgraft
+git clone https://github.com/Lingu17/Devgraft- && cd Devgraft-
 python3 tests/verify.py
 python3 scripts/rag.py index . && python3 scripts/rag.py search "fts5 fallback" | wc -c
 ```

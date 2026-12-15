@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="devgraft: scattered AI slop nodes resolving into an aligned crystalline core">
+<title>devgraft</title>
+<desc>Scattered nodes on the left resolve through filaments into an aligned crystalline core on the right.</desc>
+<style>
+  .bg { fill: #07090d; }
+  .grid { stroke: #121722; stroke-width: 1; }
+  .lbl { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 2.4px; }
+  .lbl-dim { fill: #5f6b7e; }
+  .lbl-hot { fill: #4fd1c5; }
+  .mark { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 40px; font-weight: 600; fill: #e8edf4; letter-spacing: 1px; }
+  .sub { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; fill: #97a3b6; letter-spacing: 0.6px; }
+  .chaos { fill: #5f6b7e; }
+  .chaos-hot { fill: #e8a33d; }
+  .fil { stroke: #2f5d6b; stroke-width: 1.2; fill: none; stroke-dasharray: 6 10; }
+  .edge { stroke: #4fd1c5; stroke-width: 1.6; fill: none; }
+  .edge-in { stroke: #7aa2f7; stroke-width: 1.2; fill: none; }
+  .ring { stroke: #2f5d6b; stroke-width: 1.2; fill: none; stroke-dasharray: 3 9; }
+  .node { fill: #4fd1c5; }
+  .halo { fill: #4fd1c5; opacity: 0.07; }
+
+  .j1 { animation: jit1 3.1s ease-in-out infinite; }
+  .j2 { animation: jit2 3.8s ease-in-out infinite; }
+  .j3 { animation: jit3 4.6s ease-in-out infinite; }
+  .fil { animation: flow 2.6s linear infinite; }
+  .ring { animation: spin 26s linear infinite; transform-box: fill-box; transform-origin: center; }
+  .core { animation: breathe 5.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .pulse { animation: pulse 5.2s ease-in-out infinite; }
+
+  @keyframes jit1 { 0%,100% { transform: translate(0,0); } 33% { transform: translate(4px,-3px); } 66% { transform: translate(-3px,3px); } }
+  @keyframes jit2 { 0%,100% { transform: translate(0,0); } 40% { transform: translate(-5px,2px); } 70% { transform: translate(3px,4px); } }
+  @keyframes jit3 { 0%,100% { transform: translate(0,0); } 25% { transform: translate(3px,4px); } 75% { transform: translate(-4px,-2px); } }
+  @keyframes flow { to { stroke-dashoffset: -160; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+  @keyframes pulse { 0%,100% { opacity: 0.05; } 50% { opacity: 0.13; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .j1, .j2, .j3, .fil, .ring, .core, .pulse { animation: none; }
+  }
+</style>
+
+<rect class="bg" x="0" y="0" width="1200" height="360"/>
+<g class="grid" opacity="0.55">
+  <path d="M0 90 H1200 M0 180 H1200 M0 270 H1200"/>
+  <path d="M200 0 V360 M400 0 V360 M600 0 V360 M800 0 V360 M1000 0 V360"/>
+</g>
+
+<text class="lbl lbl-dim" x="150" y="54">AI SLOP</text>
+<text class="lbl lbl-hot" x="700" y="54">SENIOR HUMAN CRAFT</text>
+
+<g>
+  <g class="j1">
+    <rect class="chaos" x="150" y="96" width="7" height="7"/>
+    <rect class="chaos" x="232" y="214" width="6" height="6"/>
+    <rect class="chaos-hot" x="190" y="168" width="7" height="7"/>
+    <rect class="chaos" x="310" y="120" width="6" height="6"/>
+    <rect class="chaos" x="266" y="92" width="5" height="5"/>
+  </g>
+  <g class="j2">
+    <rect class="chaos" x="172" y="238" width="6" height="6"/>
+    <rect class="chaos" x="288" y="196" width="7" height="7"/>
+    <rect class="chaos-hot" x="340" y="226" width="6" height="6"/>
+    <rect class="chaos" x="214" y="134" width="5" height="5"/>
+    <rect class="chaos" x="356" y="158" width="6" height="6"/>
+  </g>
+  <g class="j3">
+    <rect class="chaos" x="136" y="186" width="6" height="6"/>
+    <rect class="chaos" x="252" y="152" width="5" height="5"/>
+    <rect class="chaos" x="318" y="258" width="6" height="6"/>
+    <rect class="chaos-hot" x="372" y="110" width="5" height="5"/>
+    <rect class="chaos" x="200" y="266" width="6" height="6"/>
+  </g>
+  <g class="fil">
+    <path d="M400 110 C 520 130, 580 150, 700 160"/>
+    <path d="M400 160 C 520 162, 590 162, 700 164"/>
+    <path d="M400 210 C 520 196, 590 180, 700 170"/>
+    <path d="M400 258 C 520 230, 590 196, 700 176"/>
+  </g>
+</g>
+
+<g>
+  <circle class="halo pulse" cx="800" cy="168" r="118"/>
+  <ellipse class="ring" cx="800" cy="168" rx="122" ry="44" transform="rotate(-18 800 168)"/>
+  <g class="core">
+    <polygon class="edge" points="800,88 869,128 869,208 800,248 731,208 731,128"/>
+    <polygon class="edge-in" points="822,130 844,168 822,206 778,206 756,168 778,130"/>
+    <path class="edge-in" d="M800 88 L822 130 M869 128 L844 168 M869 208 L822 206 M800 248 L778 206 M731 208 L756 168 M731 128 L778 130"/>
+    <path class="edge-in" d="M800 88 L800 248 M731 128 L869 208 M869 128 L731 208" opacity="0.4"/>
+    <circle class="node" cx="800" cy="168" r="4"/>
+    <circle class="node" cx="800" cy="88" r="2.6"/>
+    <circle class="node" cx="869" cy="128" r="2.6"/>
+    <circle class="node" cx="869" cy="208" r="2.6"/>
+    <circle class="node" cx="800" cy="248" r="2.6"/>
+    <circle class="node" cx="731" cy="208" r="2.6"/>
+    <circle class="node" cx="731" cy="128" r="2.6"/>
+  </g>
+</g>
+
+<text class="mark" x="600" y="306" text-anchor="middle">devgraft</text>
+<text class="sub" x="600" y="334" text-anchor="middle">Senior Engineering Instincts for Any AI Agent | Created by Lingraj</text>
+</svg>
