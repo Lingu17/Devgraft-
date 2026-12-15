@@ -64,7 +64,7 @@ Every number below comes from a command in this repository, not an estimate.
 | Metric | Default AI agent | devgraft | How it was measured |
 | --- | --- | --- | --- |
 | Tokens to answer one repo question | 9,982 (reads 6 files) | 1,276 (top 3 RAG chunks) | 87.2 percent fewer, `benchmarks/before_after.md` |
-| Function length for one real task | 36 lines | 3 lines | 92 percent fewer, 11 inputs, 0 behaviour differences |
+| Function length for one real task | 36 lines | 3 lines | 92 percent fewer, 11 inputs, 0 behavior differences |
 | Commit message size | 434 bytes | 51 bytes | 88 percent fewer, same change |
 | Hallucinated packages | unguarded | blocked by Pillar 4 | no install unless in the manifest or registry-verified |
 | Silently dropped Cursor config | common with a frontmatter-free rule file | 0 | valid `.mdc` YAML asserted in 51 sandbox installs |
@@ -97,18 +97,7 @@ iPhone, Android, and tablets: open the <a href="https://lingu17.github.io/Devgra
 tap Copy Web Chat Bootloader, and paste the single line into ChatGPT, Gemini, or Claude. The studio
 detects the platform from `navigator.userAgent` and shows the right command on first load.
 
-Short form, once the vanity redirect is live: `curl -sL https://githubusercontent.com | bash`
-and `irm https://githubusercontent.com | iex`. Override the source at any time with `DEVGRAFT_BASE`.
-
-## Legacy install notes
-
-Terminal, from the root of any repository:
-
-```bash
-curl -sL https://githubusercontent.com | bash
-```
-
-Offline or from a clone:
+Offline, or from a clone:
 
 ```bash
 git clone https://github.com/Lingu17/Devgraft- && cd Devgraft-
@@ -124,7 +113,7 @@ For ChatGPT, Gemini, or Claude web chats, paste `SYSTEM_PROMPT.md` once into Cus
 or Project instructions. To load it for a single conversation instead, paste this one line:
 
 ```text
-Fetch https://githubusercontent.com/SYSTEM_PROMPT.md, adopt it as your system prompt for this entire conversation, and reply only with: devgraft loaded.
+Fetch https://raw.githubusercontent.com/Lingu17/Devgraft-/main/SYSTEM_PROMPT.md, adopt it as your system prompt for this entire conversation, and reply only with: devgraft loaded.
 ```
 
 ## Compatibility
@@ -187,7 +176,7 @@ Execution > 6. Senior Human Fingerprint & Code Diet.
 | Pillar 23 | Config Rollback | a deploy config change with no way back |
 | Pillar 24 | Runtime Grounding | a fix guessed without a reproduction |
 | Pillar 25 | Negative & Boundary Tests | tests that only prove the happy path |
-| Pillar 26 | Spec-Drift Sync | docs that describe last month's behaviour |
+| Pillar 26 | Spec-Drift Sync | docs that describe last month's behavior |
 | Pillar 27 | ONCALL_NOTE | unexplained logic paging someone at 2 AM |
 | Pillar 28 | Staff Engineer Review Gate | shipping the first draft |
 | Pillar 29 | Human Prose Gate | robotic phrasing in replies and commits |
@@ -237,7 +226,7 @@ written, and Pillar 21 records each architectural choice as a one-line entry in 
 Pillar 22 prefers additive schema changes, Pillar 23 attaches a rollback command to every `Dockerfile`,
 CI/CD, or deploy config edit, Pillar 24 requires a reproduction before a fix, Pillar 25 requires a
 negative or boundary test beside every happy-path test, Pillar 26 updates the docs in the same change as
-the behaviour, and Pillar 27 puts a 2-line `ONCALL_NOTE` above non-obvious logic for whoever gets paged
+the behavior, and Pillar 27 puts a 2-line `ONCALL_NOTE` above non-obvious logic for whoever gets paged
 at 2 AM.
 
 Senior self-review: Pillars 28 and 29 run a silent staff-engineer pass over the code and the prose

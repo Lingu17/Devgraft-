@@ -531,7 +531,7 @@ function say(id, msg, cls){
 
 var MODE_PROMPT = {
   prompt: "Convert the message below into a build spec. Output exactly: Goal: one sentence. Steps: numbered atomic steps. Edge Cases: five or more one-line failure modes. Open Questions: at most two. No preamble.",
-  trim: "Rewrite the code below under a strict code diet: delete dead code, collapse wrapper classes, use early returns, short names, and keep behaviour identical. Return only the rewritten code, then one line with before and after line counts.",
+  trim: "Rewrite the code below under a strict code diet: delete dead code, collapse wrapper classes, use early returns, short names, and keep behavior identical. Return only the rewritten code, then one line with before and after line counts.",
   human: "Rewrite the document below so a professional wrote it in one sitting. Ban AI tells and the phrase pattern that pairs a negation with a contrast. Mix 6-10 word sentences with 15-22 word ones. Replace vague claims with active verbs and real metrics. No mechanical three-bullet symmetry, no bold-lead lists. Return only the rewritten document.",
   review: "Read the diff below. Group it into High-Risk Logic and Safe Boilerplate. For each high-risk hunk give one line of why it changed and one line of what breaks if it is wrong. Name the hunk to read first."
 };
@@ -644,7 +644,7 @@ var DEMOS = [
     blurb:"Wrapper class, banner comments, and a swallowed error, removed.",
     pillars:4,
     before:"class UserEmailExtractor:\n    \"\"\"A utility class for extracting user emails from API payloads.\"\"\"\n\n    def __init__(self, payload):\n        self.payload = payload\n\n    def extract(self):\n        if self.payload is None:\n            return None\n        if not isinstance(self.payload, dict):\n            return None\n        try:\n            user = self.payload.get(\"user\")\n            if user is None:\n                return None\n            contacts = user.get(\"contacts\")\n            if contacts is None:\n                return None\n        except Exception:\n            return None\n        for contact in contacts:\n            if contact.get(\"type\") == \"email\":\n                if contact.get(\"primary\") is True:\n                    return contact.get(\"value\")\n        return None\n\n\ndef get_primary_email(payload):\n    extractor = UserEmailExtractor(payload)\n    return extractor.extract()",
-    after:"def primary_email(payload):\n    contacts = ((payload if isinstance(payload, dict) else {}).get(\"user\") or {}).get(\"contacts\") or []\n    return next((c[\"value\"] for c in contacts if c.get(\"type\") == \"email\" and c.get(\"primary\")), None)\n\n# Verified against 11 inputs including None, a string, a list, null user,\n# null contacts, and a phone-only contact. Zero behaviour differences."
+    after:"def primary_email(payload):\n    contacts = ((payload if isinstance(payload, dict) else {}).get(\"user\") or {}).get(\"contacts\") or []\n    return next((c[\"value\"] for c in contacts if c.get(\"type\") == \"email\" and c.get(\"primary\")), None)\n\n# Verified against 11 inputs including None, a string, a list, null user,\n# null contacts, and a phone-only contact. Zero behavior differences."
   },
   {
     id:"resume",
@@ -789,8 +789,8 @@ function picked(){
 }
 
 var OS_CMD = {
-  unix: "curl -sL https://githubusercontent.com | bash",
-  win: "irm https://githubusercontent.com | iex",
+  unix: "curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash",
+  win: "irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex",
   mobile: BOOTLOADER
 };
 var osPick = IS_IOS || IS_ANDROID ? "mobile" : (IS_WINDOWS ? "win" : "unix");

@@ -22,6 +22,11 @@ TRACKED = ["AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md", "install.sh", "script
 HERO = "assets/hero-3d.svg"
 PS1 = "install.ps1"
 OWNER_REPO = "Lingu17/Devgraft-"
+URL_ANY = re.compile(r"https://[^\s\"'`<>)\]}]+")
+DEAD_HOSTS = ["https://" + "githubusercontent.com", "https://" + "github.io"]
+PATH_RULES = {"github.com": "/Lingu17/Devgraft-",
+              "raw.githubusercontent.com": "/Lingu17/Devgraft-/main",
+              "lingu17.github.io": "/Devgraft-/"}
 STALE = ["lingraj" + "/devgraft", "your_" + "username", "path/" + "to/your"]
 GH_URL = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)")
 RAW_URL = re.compile(r"https://raw\.githubusercontent\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/")
@@ -32,7 +37,7 @@ MOBILE_KEYS = ["touch-action:pan-y", "touchstart", "touchmove", "{passive:true}"
                "navigator.userAgent", "iPhone|iPad|iPod", "Android", "Windows NT",
                "nav-menu", "aria-expanded", "nav-links",
                'data-os="unix"', 'data-os="win"', 'data-os="mobile"',
-               "irm https://githubusercontent.com | iex"]
+               "irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex"]
 BREAKPOINTS = ["@media (max-width:480px)", "@media (max-width:767px)",
                "@media (min-width:768px) and (max-width:1024px)", "@media (min-width:1280px)"]
 PS1_KEYS = ["#Requires -Version 5.1", "[switch]$Local", "$ErrorActionPreference", "$Dest",
@@ -55,7 +60,7 @@ WEB_DEMOS = ["Messy Thought -> Spec", "36-Line AI Bloat -> 3-Line Human Code",
 WEB_AGENTS = ["Gemini CLI", "Claude Code", "Cursor", "GitHub Copilot", "Windsurf", "Cline",
               "Roo Code", "Codex", "Aider"]
 WEB_HOSTS = {"cdnjs.cloudflare.com", "generativelanguage.googleapis.com", "api.groq.com",
-             "raw.githubusercontent.com", "githubusercontent.com", "github.com"}
+             "raw.githubusercontent.com", "github.com"}
 REPO_URL = "https://github.com/Lingu17/Devgraft-"
 PAGES_URL = "https://lingu17.github.io/Devgraft-/"
 URL_TOKEN = re.compile(r"https://([a-z0-9.-]+)")
@@ -185,14 +190,14 @@ def static_audit(r):
         r.check(key in norm_a, "AGENTS.md pillar %d key %s" % (n, key))
         r.check(key in norm_s, "SYSTEM_PROMPT.md pillar %d key %s" % (n, key))
     r.check("valid YAML frontmatter" in cmds or "YAML frontmatter" in cmds, "COMMANDS.md doctor yaml")
-    r.check("githubusercontent.com" in cmds, "COMMANDS.md update source")
+    r.check("raw.githubusercontent.com/Lingu17/Devgraft-/main" in cmds, "COMMANDS.md update source")
     static_docs(r, agents)
     r.mark("Static, frontmatter and token audit", t, f)
 
 
 def static_docs(r, agents):
     readme = read(os.path.join(ROOT, "README.md"))
-    for key in ["Created by Lingraj", "curl -sL https://githubusercontent.com | bash",
+    for key in ["Created by Lingraj", "curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash",
                 "install.sh --local", "VERIFICATION_REPORT.md", "Codex", "Aider", "Windsurf",
                 "Cline", "Roo", "Copilot", "Cursor", "Gemini", "Session Bootloader"]:
         r.check(key in readme, "README.md missing %s" % key)
@@ -364,7 +369,7 @@ def web_modules(r, text):
         r.check(d in text, "web: missing demo %s" % d)
     for a in WEB_AGENTS:
         r.check('"%s"' % a in text, "web: missing agent %s" % a)
-    r.check("curl -sL https://githubusercontent.com | bash" in text, "web: no install command")
+    r.check("curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash" in text, "web: no install command")
     r.check("SYSTEM_PROMPT.md, adopt it as your system prompt" in text, "web: no bootloader text")
     r.check("Token savings" in text, "web: no token metric")
     r.check("Line reduction" in text, "web: no line metric")
@@ -478,6 +483,28 @@ def mobile_audit(r):
     r.check("finetune/generate_dataset.py" in readme, "README.md: finetune not documented")
 
 
+def url_lint(r):
+    for rel in TRACKED:
+        text = read(os.path.join(ROOT, rel))
+        r.check(("https://" + " ") not in text, "%s: space inside a url" % rel)
+        r.check("https://\n" not in text, "%s: url cut off at a line end" % rel)
+        for dead in DEAD_HOSTS:
+            r.check(dead not in text, "%s: truncated bare domain %s" % (rel, dead))
+        for raw in sorted(set(URL_ANY.findall(text))):
+            url = raw.rstrip(".,;:")
+            host = url[len("https://"):].split("/")[0]
+            if not host:
+                continue
+            rule = PATH_RULES.get(host)
+            if rule is None:
+                r.check(" " not in url, "%s: spaced url %s" % (rel, url))
+                continue
+            r.check(url.startswith("https://" + host + rule),
+                    "%s: url missing owner path: %s" % (rel, url))
+        for stale in STALE:
+            r.check(stale not in text.lower(), "%s: placeholder %s" % (rel, stale))
+
+
 def platform_audit(r):
     t, f = r.total, len(r.fails)
     r.link("assets/hero-3d.svg", "valid animated svg with no external assets", lambda: hero_audit(r))
@@ -485,6 +512,7 @@ def platform_audit(r):
     r.link("install.ps1", "native PowerShell installer structure", lambda: ps1_audit(r))
     r.link("responsive studio", "touch, breakpoints, and the OS install switcher",
            lambda: mobile_audit(r))
+    r.link("every url", "full owner paths, no bare domains, no spaces", lambda: url_lint(r))
     r.mark("Cross-platform and hero graphic audit", t, f)
 
 

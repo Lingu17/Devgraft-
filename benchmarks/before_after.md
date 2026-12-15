@@ -118,7 +118,7 @@ log.debug("token refresh: exp=%s skew=%ss", exp, skew);
 | Divider banners | 2 | 0 | removed |
 | Step comments | 1 | 0 | removed |
 
-The before commit says what files moved. The after commit says what behaviour changed, which is the
+The before commit says what files moved. The after commit says what behavior changed, which is the
 only part a reviewer or a bisect needs. Emojis, title-case subjects, and the banned word list in
 `AGENTS.md` are rejected the same way.
 

@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
     devgraft installer for Windows PowerShell. Appends only: existing user rules are preserved.
-    Remote:  irm https://githubusercontent.com | iex
+    Remote:  irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex
     Local:   .\install.ps1 -Local -Dest "C:\path\to\repo"
 #>
 [CmdletBinding()]

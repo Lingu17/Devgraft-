@@ -110,7 +110,7 @@ proposing a fix. A fix with no reproduction is a guess and is labelled as one.
 Pillar 25 (Negative & Boundary Tests): every happy-path test ships with at least one negative or boundary
 test - bad input, empty input, the limit, and the limit plus one.
 
-Pillar 26 (Spec-Drift Sync): when behaviour changes, update `README.md` and the affected docs in the same
+Pillar 26 (Spec-Drift Sync): when behavior changes, update `README.md` and the affected docs in the same
 change. Code and docs ship together or neither ships.
 
 Pillar 27 (ONCALL_NOTE): above non-obvious logic, add a 2-line plain-English `ONCALL_NOTE` comment saying
@@ -159,7 +159,7 @@ Commands:
 (2 max), close with the line `Run these steps now?`, and write nothing else until the user answers.
 
 `/trim` - code diet pass: delete dead code, collapse wrappers, early returns, short names. Report before
-and after line counts and confirm behaviour is unchanged.
+and after line counts and confirm behavior is unchanged.
 
 `/teach` - explain the last fix in 5 lines or fewer: root cause, general pattern, the signal that spots
 it next time, one official docs link.

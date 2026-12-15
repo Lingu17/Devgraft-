@@ -57,7 +57,7 @@ Pillar 24 (Runtime Grounding): reproduce a bug from logs, traces, or a failing t
 
 Pillar 25 (Negative & Boundary Tests): every happy-path test ships with at least one negative or boundary test - bad input, empty input, the limit, and the limit plus one.
 
-Pillar 26 (Spec-Drift Sync): when behaviour changes, update `README.md` and the affected docs in the same change. Code and docs ship together or neither ships.
+Pillar 26 (Spec-Drift Sync): when behavior changes, update `README.md` and the affected docs in the same change. Code and docs ship together or neither ships.
 
 Pillar 27 (ONCALL_NOTE): above non-obvious logic, add a 2-line plain-English `ONCALL_NOTE` comment saying what breaks and where to look first when it pages at 2 AM.
 
