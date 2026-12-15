@@ -559,6 +559,42 @@ footer{border-top:1px solid var(--hair);margin:56px 0 0;padding:26px 0 0;
   <p class="status" id="llm-status"></p>
 </section>
 
+<section class="panel" id="module-plugins">
+  <div class="sec-head">
+    <h2>Native Plugins and Extensions</h2>
+    <span class="tag">one command</span>
+  </div>
+  <p class="sub">The tools with a plugin system get the rules, the commands, and the MCP server in one
+  install. Every manifest points at the same AGENTS.md, so there is no second copy to drift.</p>
+  <div class="llm">
+    <div class="llm-card">
+      <div class="n">Claude Code</div>
+      <div class="h">.claude-plugin/plugin.json</div>
+      <div class="b">Adds the marketplace entry, the rule files, and the stdio MCP server.</div>
+      <button class="btn" id="copy-plugin-claude">Copy Claude Code command</button>
+    </div>
+    <div class="llm-card">
+      <div class="n">Gemini CLI</div>
+      <div class="h">gemini-extension.json</div>
+      <div class="b">Installs AGENTS.md and COMMANDS.md as context files plus the MCP server.</div>
+      <button class="btn" id="copy-plugin-gemini">Copy Gemini CLI command</button>
+    </div>
+    <div class="llm-card">
+      <div class="n">Cursor</div>
+      <div class="h">.cursor-plugin/plugin.json</div>
+      <div class="b">Links the .cursor/rules/devgraft.mdc rule and the MCP server together.</div>
+      <button class="btn" id="copy-plugin-cursor">Copy Cursor install</button>
+    </div>
+    <div class="llm-card">
+      <div class="n">VS Code and Windsurf</div>
+      <div class="h">vscode-extension</div>
+      <div class="b">Two Command Palette entries, zero dependencies, no bundler.</div>
+      <button class="btn" id="copy-plugin-vscode">Copy VS Code steps</button>
+    </div>
+  </div>
+  <p class="status" id="plugin-status"></p>
+</section>
+
 <section class="panel" id="module-b">
   <div class="sec-head">
     <h2>One-click demos</h2>
@@ -1557,6 +1593,7 @@ AGENTS.forEach(function(a){
 });
 
 var RAW = "https://raw.githubusercontent.com/Lingu17/Devgraft-/main";
+var REPO = "https://github.com/Lingu17/Devgraft-";
 
 // Web chats refuse to fetch a url, so every copy button carries the rule text itself.
 var RULES_PREFIX = "Follow these rules for all tasks in this session:";
@@ -1675,6 +1712,22 @@ Object.keys(LLM_COPY).forEach(function(name){
   var btn = el("copy-" + name);
   if (btn){
     btn.addEventListener("click", function(){ flashCopy(btn, LLM_COPY[name]); });
+  }
+});
+
+var PLUGIN_CMD = {
+  claude: "/plugin marketplace add Lingu17/Devgraft-\n/plugin install devgraft",
+  gemini: "gemini extensions install " + REPO,
+  cursor: "git clone " + REPO + " && cd Devgraft-\nbash install.sh --local --dest \"$HOME/code/your-repo\"",
+  vscode: "Open vscode-extension in VS Code, press F5, then run devgraft: Install rules into this workspace"
+};
+
+Object.keys(PLUGIN_CMD).forEach(function(name){
+  var btn = el("copy-plugin-" + name);
+  if (btn){
+    btn.addEventListener("click", function(){
+      copyText(PLUGIN_CMD[name], "plugin-status", "Copied. Paste it where the card says.");
+    });
   }
 });
 

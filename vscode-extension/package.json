@@ -1,0 +1,37 @@
+{
+  "name": "devgraft",
+  "displayName": "devgraft",
+  "description": "Senior engineering rules for every agent: 38 always-on pillars, 19 slash commands, a local RAG index, a post-edit guard, and an AST signature oracle. Zero dependencies.",
+  "version": "6.0.0",
+  "publisher": "Lingu17",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lingu17/Devgraft-"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "devgraft.init",
+        "title": "devgraft: Install rules into this workspace"
+      },
+      {
+        "command": "devgraft.doctor",
+        "title": "devgraft: Audit agent config files"
+      }
+    ]
+  },
+  "dependencies": {}
+}

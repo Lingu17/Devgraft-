@@ -26,6 +26,7 @@
   <a href="#get-started-30-seconds">Get started</a> |
   <a href="#how-the-parts-stack">Architecture</a> |
   <a href="#copy-paste-setup-by-app-zero-install-zero-refusals">Setup by app</a> |
+  <a href="#native-plugins-and-extensions">Plugins</a> |
   <a href="#the-38-pillars">The pillars</a> |
   <a href="#verification">Verification</a>
 </p>
@@ -421,6 +422,48 @@ Every number below comes from a command in this repository, not an estimate. Har
 | Silently dropped Cursor config | common with a frontmatter-free rule file | 0 | valid `.mdc` YAML asserted in 51 sandbox installs |
 | Installer corruption on rerun | not tested | 0 | installer run 10 times per project, pointer lines counted |
 | Automated verification | none | full suite, exit code 0 | `VERIFICATION_REPORT.md` |
+
+## Native Plugins and Extensions
+
+devgraft ships as a plugin for the tools that have a plugin system, so the rules, the slash commands,
+and the MCP server arrive together instead of as four manual steps.
+
+| Tool | Manifest | Install |
+| --- | --- | --- |
+| Claude Code | `.claude-plugin/plugin.json` and `.mcp.json` | `/plugin marketplace add Lingu17/Devgraft-` |
+| Gemini CLI | `gemini-extension.json` | `gemini extensions install https://github.com/Lingu17/Devgraft-` |
+| Cursor | `.cursor-plugin/plugin.json` | clone, then point Cursor at the folder |
+| VS Code, Copilot, Windsurf | `vscode-extension/package.json` | load `vscode-extension` as an unpacked extension |
+
+Claude Code:
+
+```text
+/plugin marketplace add Lingu17/Devgraft-
+/plugin install devgraft
+```
+
+Gemini CLI:
+
+```bash
+gemini extensions install https://github.com/Lingu17/Devgraft-
+```
+
+Cursor reads `.cursor/rules/devgraft.mdc`, which the installer writes with real frontmatter. The
+plugin manifest adds the MCP server on top of it:
+
+```bash
+git clone https://github.com/Lingu17/Devgraft- && cd Devgraft-
+bash install.sh --local --dest "$HOME/code/your-repo"
+```
+
+VS Code, Copilot, and Windsurf share one extension at `vscode-extension/`. It has no dependencies and
+no bundler: open the folder, press F5, or copy it into your extensions directory. It adds two Command
+Palette entries, `devgraft: Install rules into this workspace` and `devgraft: Audit agent config
+files`, which run the installer and `devgraft.py doctor` in a terminal. `vscode-extension/extension.js`
+picks `py` on Windows and `python3` elsewhere, so the Microsoft Store alias never fires.
+
+Every manifest points at the same three things the rest of the project uses: `AGENTS.md`,
+`COMMANDS.md`, and `python3 mcp/server.py`. There is no second copy of the rules to drift.
 
 ## Universal Agent Sync
 

@@ -1,0 +1,25 @@
+{
+  "name": "devgraft",
+  "version": "6.0.0",
+  "description": "Senior engineering rules for every agent: 38 always-on pillars, 19 slash commands, a local RAG index, a post-edit guard, and an AST signature oracle. Zero dependencies.",
+  "author": {
+    "name": "Lingraj",
+    "url": "https://github.com/Lingu17/Devgraft-"
+  },
+  "homepage": "https://lingu17.github.io/Devgraft-/",
+  "repository": "https://github.com/Lingu17/Devgraft-",
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "rules",
+    "rag",
+    "guardrails",
+    "mcp",
+    "code-review"
+  ],
+  "instructions": [
+    "./AGENTS.md",
+    "./COMMANDS.md"
+  ],
+  "mcpServers": "./.mcp.json"
+}

@@ -25,7 +25,9 @@ TRACKED = ["AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md", "install.sh", "script
            "docs/index.html", "install.ps1", "assets/hero-3d.svg",
            "assets/pipeline-3d.svg", "assets/benchmarks-3d.svg", "assets/ecosystem-3d.svg",
            "assets/stack-3d.svg", "assets/guardrails-3d.svg", "assets/context-3d.svg",
-           "assets/apps-3d.svg",
+           "assets/apps-3d.svg", ".claude-plugin/plugin.json", ".mcp.json",
+           "gemini-extension.json", ".cursor-plugin/plugin.json",
+           "vscode-extension/package.json", "vscode-extension/extension.js",
            "finetune/generate_dataset.py", "devgraft.py", "pyproject.toml", "mcp/server.py",
            "uninstall.sh", "uninstall.ps1", "FAQ.md", "CHANGELOG.md", "CONTRIBUTING.md",
            "SECURITY.md", ".github/ISSUE_TEMPLATE/bug_report.md",
@@ -120,6 +122,9 @@ XPLAT_KEYS = ["install.ps1", "PowerShell", "iPhone", "Android", "tablets", "Git 
 WEB = "docs/index.html"
 EMBED = re.compile(r'<script type="text/plain" id="system-prompt">.*?</script>', re.S)
 RULES_PREFIX = "Follow these rules for all tasks in this session:"
+PLUGIN_FILES = [".claude-plugin/plugin.json", ".mcp.json", "gemini-extension.json",
+                ".cursor-plugin/plugin.json", "vscode-extension/package.json",
+                "vscode-extension/extension.js"]
 COPY_BUTTONS = ["claude", "chatgpt", "gemini", "emergent", "lovable", "bolt", "replit", "v0",
                 "opencode", "cursor", "claudecode", "geminicli", "copilot", "trae", "zed",
                 "full", "raw"]
@@ -785,6 +790,97 @@ def windows_native(r):
         r.check(posix(raw) == want, "posix(%r) gave %r" % (raw, posix(raw)))
 
 
+def plugin_manifests(r):
+    """A manifest that does not parse is a plugin that silently never loads."""
+    for rel in PLUGIN_FILES:
+        path = os.path.join(ROOT, *rel.split("/"))
+        if not r.check(os.path.isfile(path), "%s: missing" % rel):
+            continue
+        if not rel.endswith(".json"):
+            continue
+        try:
+            data = json.loads(read(path))
+            ok = True
+        except ValueError as err:
+            r.check(False, "%s: invalid json %s" % (rel, err))
+            ok = False
+        if not ok:
+            continue
+        r.check(isinstance(data, dict), "%s: root is not an object" % rel)
+        if rel != ".mcp.json":
+            r.check(data.get("name") == "devgraft", "%s: wrong name %r" % (rel, data.get("name")))
+            r.check(data.get("version") == "6.0.0", "%s: version %r" % (rel, data.get("version")))
+            r.check(bool(data.get("description")), "%s: no description" % rel)
+        PLUGIN_SHAPE[rel](r, rel, data)
+    js = read(os.path.join(ROOT, "vscode-extension", "extension.js"))
+    for key in ["devgraft.init", "devgraft.doctor", "registerCommand", "createTerminal",
+                "module.exports", "win32"]:
+        r.check(key in js, "extension.js: missing %s" % key)
+    r.check("require(\"vscode\")" in js, "extension.js: does not require vscode")
+    r.check(len(js.splitlines()) <= 60, "extension.js: over the code diet")
+    r.check("npm install" not in js and "require(\"axios\")" not in js,
+            "extension.js: third-party dependency")
+
+
+def shape_claude(r, rel, data):
+    r.check(data.get("mcpServers") == "./.mcp.json", "%s: mcp manifest not linked" % rel)
+    for doc in ("./AGENTS.md", "./COMMANDS.md"):
+        r.check(doc in (data.get("instructions") or []), "%s: %s not wired" % (rel, doc))
+    r.check(data.get("license") == "MIT", "%s: license" % rel)
+
+
+def shape_mcp(r, rel, data):
+    srv = (data.get("mcpServers") or {}).get("devgraft") or {}
+    r.check(srv.get("command") == "python3", "%s: server command %r" % (rel, srv.get("command")))
+    args = srv.get("args") or []
+    r.check(any("mcp/server.py" in a for a in args), "%s: server path missing" % rel)
+    r.check(any("CLAUDE_PLUGIN_ROOT" in a for a in args), "%s: no plugin root variable" % rel)
+
+
+def shape_gemini(r, rel, data):
+    ctx = data.get("contextFileName") or []
+    for doc in ("AGENTS.md", "COMMANDS.md"):
+        r.check(doc in ctx, "%s: %s not in contextFileName" % (rel, doc))
+    srv = (data.get("mcpServers") or {}).get("devgraft") or {}
+    r.check("mcp/server.py" in (srv.get("args") or [""])[0], "%s: server path" % rel)
+    r.check(isinstance(srv.get("timeout"), int), "%s: no explicit timeout" % rel)
+
+
+def shape_cursor(r, rel, data):
+    r.check(".cursor/rules/devgraft.mdc" in (data.get("rules") or []), "%s: mdc rule not linked" % rel)
+    srv = (data.get("mcpServers") or {}).get("devgraft") or {}
+    r.check("mcp/server.py" in (srv.get("args") or [""])[0], "%s: server path" % rel)
+
+
+def shape_vscode(r, rel, data):
+    cmds = [c.get("command") for c in (data.get("contributes") or {}).get("commands") or []]
+    for name in ("devgraft.init", "devgraft.doctor"):
+        r.check(name in cmds, "%s: command %s not contributed" % (rel, name))
+    r.check(data.get("main") == "./extension.js", "%s: entry point" % rel)
+    r.check(data.get("dependencies") == {}, "%s: not dependency free" % rel)
+    r.check(bool((data.get("engines") or {}).get("vscode")), "%s: no engine range" % rel)
+
+
+def plugin_docs(r):
+    readme = read(os.path.join(ROOT, "README.md"))
+    r.check("## Native Plugins and Extensions" in readme, "README.md: no plugin section")
+    for key in ["/plugin marketplace add Lingu17/Devgraft-", "gemini extensions install",
+                "devgraft: Install rules into this workspace", "vscode-extension/extension.js"]:
+        r.check(key in readme, "README.md: plugin section missing %s" % key)
+    for rel in PLUGIN_FILES:
+        r.check("`%s`" % rel in readme, "README.md: %s not documented" % rel)
+    web = read(os.path.join(ROOT, WEB))
+    r.check("Native Plugins" in web, "web: no plugin panel")
+    for key in ["/plugin marketplace add Lingu17/Devgraft-", "gemini extensions install"]:
+        r.check(key in web, "web: plugin panel missing %s" % key)
+
+
+PLUGIN_SHAPE = {".claude-plugin/plugin.json": shape_claude, ".mcp.json": shape_mcp,
+                "gemini-extension.json": shape_gemini,
+                ".cursor-plugin/plugin.json": shape_cursor,
+                "vscode-extension/package.json": shape_vscode}
+
+
 def platform_audit(r):
     t, f = r.total, len(r.fails)
     r.link("assets 3d svgs", "4 valid animated svgs, embedded and on disk", lambda: hero_audit(r))
@@ -795,6 +891,8 @@ def platform_audit(r):
     r.link("every url", "full owner paths, no bare domains, no spaces", lambda: url_lint(r))
     r.link("windows native", "drive letters, the python alias, and a bounded ci",
            lambda: windows_native(r))
+    r.link("native plugins", "every manifest parses and points at the shipped files",
+           lambda: (plugin_manifests(r), plugin_docs(r)))
     r.link("README hygiene", "no url split by a space, no stale pillar count",
            lambda: readme_hygiene(r))
     r.mark("Cross-platform and hero graphic audit", t, f)

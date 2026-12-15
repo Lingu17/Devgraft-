@@ -1,0 +1,19 @@
+{
+  "name": "devgraft",
+  "version": "6.0.0",
+  "description": "Senior engineering rules for every agent: 38 always-on pillars, 19 slash commands, a local RAG index, a post-edit guard, and an AST signature oracle. Zero dependencies.",
+  "contextFileName": [
+    "AGENTS.md",
+    "COMMANDS.md"
+  ],
+  "mcpServers": {
+    "devgraft": {
+      "command": "python3",
+      "args": [
+        "mcp/server.py"
+      ],
+      "cwd": "${extensionPath}",
+      "timeout": 30000
+    }
+  }
+}
