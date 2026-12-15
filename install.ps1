@@ -16,9 +16,11 @@ param(
 $ErrorActionPreference = "Stop"
 
 $Ptr = 'Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.'
+$QuotaPtr = 'Zero-Quota Local Offload (devgraft Pillar 38): run scripts/context_pack.py, scripts/guard.py, and scripts/verify_edit.py locally before spending model context; delegate repo searches, test runs, and routine edits to a fast subagent; truncate shell logs with tail -n 15; checkpoint SESSION_STATE.md every 5 tool-heavy turns.'
 $Base = if ($env:DEVGRAFT_BASE) { $env:DEVGRAFT_BASE } else { "https://raw.githubusercontent.com/Lingu17/Devgraft-/main" }
 $Payload = @("AGENTS.md", "COMMANDS.md", "scripts/rag.py", "scripts/guard.py",
-             "scripts/verify_edit.py", "scripts/research.py", "devgraft.py",
+             "scripts/verify_edit.py", "scripts/research.py", "scripts/context_pack.py",
+             "scripts/diff_oracle.py", "scripts/lessons.py", "devgraft.py",
              "mcp/server.py")
 $Targets = @("GEMINI.md", "CLAUDE.md", ".cursorrules", ".github/copilot-instructions.md",
              ".windsurfrules", ".clinerules", ".roorules")
@@ -155,6 +157,17 @@ Set-AiderConfig
 
 $gitignore = Join-Path $Dest ".gitignore"
 if (Test-Path -LiteralPath $gitignore) { Add-Exact $gitignore ".rag_index.db" }
+
+function Set-ClaudeGlobal() {
+    $file = if ($env:DEVGRAFT_CLAUDE_MD) { $env:DEVGRAFT_CLAUDE_MD }
+            elseif ($env:USERPROFILE) { Join-Path $env:USERPROFILE ".claude\CLAUDE.md" }
+            else { "" }
+    if (-not $file) { return }
+    if (-not $DryRun) { New-Dir (Split-Path -Parent $file) }
+    Add-Exact $file $QuotaPtr
+}
+
+Set-ClaudeGlobal
 
 function Install-Cli() {
     $bin = if ($env:DEVGRAFT_BIN) { $env:DEVGRAFT_BIN } else { Join-Path $env:USERPROFILE ".devgraft\bin" }

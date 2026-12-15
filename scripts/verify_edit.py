@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs the guard, then the repo's own test suite twice in a row. Pillar 33 in executable form."""
+"""Guard, signature oracle, then the repo's own suite twice in a row. Pillar 33 in executable form."""
 import subprocess, sys
 from pathlib import Path
 
@@ -43,6 +43,17 @@ def guard(root, paths):
     return code
 
 
+def oracle(root, paths):
+    """Static safety is not enough: a renamed argument passes the guard and breaks every caller."""
+    script = ROOT / "scripts" / "diff_oracle.py"
+    if not script.exists():
+        print("oracle: scripts/diff_oracle.py is not installed, skipped")
+        return 0
+    code, text = run([sys.executable, str(script)] + list(paths), root)
+    print(tail(text, 10) or "oracle: no output")
+    return code
+
+
 def twice(root, marker, cmd):
     print("test runner: %s -> %s" % (marker, " ".join(cmd)))
     for attempt in (1, 2):
@@ -62,6 +73,10 @@ def main(argv):
     code = guard(root, paths)
     if code != 0:
         print("verify: blocked by guard findings")
+        return code
+    code = oracle(root, paths)
+    if code != 0:
+        print("verify: blocked by a breaking signature change, update the callers first")
         return code
     marker, cmd = pick_runner(root)
     if not cmd:

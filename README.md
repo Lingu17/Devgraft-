@@ -4,12 +4,12 @@
 
 <p align="center">
   <a href="https://github.com/Lingu17/Devgraft-/actions/workflows/ci.yml"><img src="https://github.com/Lingu17/Devgraft-/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/version-v5.1-4fd1c5?style=flat-square" alt="version v5.1">
-  <img src="https://img.shields.io/badge/pillars-37-7aa2f7?style=flat-square" alt="37 pillars">
+  <img src="https://img.shields.io/badge/version-v6.0-4fd1c5?style=flat-square" alt="version v6.0">
+  <img src="https://img.shields.io/badge/pillars-38-7aa2f7?style=flat-square" alt="38 pillars">
   <img src="https://img.shields.io/badge/commands-19-7aa2f7?style=flat-square" alt="19 commands">
   <img src="https://img.shields.io/badge/MCP-ready-4fd1c5?style=flat-square" alt="MCP ready">
   <img src="https://img.shields.io/badge/dependencies-zero-4fd1c5?style=flat-square" alt="zero dependencies">
-  <img src="https://img.shields.io/badge/verified%20checks-4%2C550%2B-4fd1c5?style=flat-square" alt="4,550+ verified checks">
+  <img src="https://img.shields.io/badge/verified%20checks-4%2C880%2B-4fd1c5?style=flat-square" alt="4,880+ verified checks">
   <img src="https://img.shields.io/badge/license-MIT-97a3b6?style=flat-square" alt="MIT license">
 </p>
 
@@ -78,7 +78,7 @@ python3 devgraft.py setup --provider ollama --model qwen2.5-coder:7b
 python3 devgraft.py run "the login thing breaks when the token expires"
 ```
 
-That is it. Your agents now read the same 35 pillars, and `devgraft doctor` tells you if one of them
+That is it. Your agents now read the same 38 pillars, and `devgraft doctor` tells you if one of them
 silently ignored the config.
 
 ## Free setup
@@ -107,6 +107,9 @@ python3 devgraft.py doctor                   # PASS or FAIL per agent config, no
 python3 devgraft.py guard --staged           # secrets, swallowed errors, stubs, oversized functions
 python3 devgraft.py verify                   # guard, then the test suite twice in a row
 python3 devgraft.py research "<error>"       # top 3 sources before you act
+python3 devgraft.py pack "<task or symbol>"  # chunks, callers, and the test file in one bundle
+python3 devgraft.py learn "<tag>" "<fix>"    # store a verified fix for every later repository
+python3 devgraft.py recall "<error>"         # read back what already fixed this once
 python3 devgraft.py hook install             # pre-commit firewall in .git/hooks
 python3 devgraft.py dashboard                # provider, agents, index, guard, token savings
 python3 devgraft.py status                   # active provider, model, config path
@@ -141,6 +144,8 @@ it:
 | `devgraft_guard` | post-edit scan for secrets, swallowed errors, stubs, AI tells |
 | `devgraft_verify` | guard, then the suite twice in a row |
 | `devgraft_research` | top 3 evidence items for an error or topic |
+| `devgraft_context_pack` | chunks, callers, and the test file in one bundle under 1,200 tokens |
+| `devgraft_recall_lessons` | verified fixes recalled across every repository |
 | `devgraft_save_state` | writes `SESSION_STATE.md` as Working, Broken, Next |
 
 ## Live 3D Web App
@@ -275,7 +280,7 @@ alwaysApply: true
 Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.
 ```
 
-## The 37 Pillars
+## The 38 Pillars
 
 Priority Order, used whenever two rules collide: 1. Destructive/Secret Firewall > 2. Honest Debug &
 Proof-of-Execution > 3. Blast-Radius & Package Shield > 4. Speed, RAG & Token Diet > 5. 3-Pivot Web/Tool
@@ -320,9 +325,10 @@ Execution > 6. Senior Human Fingerprint & Code Diet.
 | Pillar 35 | HTTP Timeout Radar | an outbound call with no timeout |
 | Pillar 36 | Live Execution Stack & ETA Tracker | silent minutes with no idea what is left |
 | Pillar 37 | Autonomous Browser Research Loop | a third guess instead of two real sources |
+| Pillar 38 | Zero-Quota Local Offload and Subagents | burning paid context on work a CPU can do |
 
-Full text lives in `AGENTS.md`, which is capped at 75 lines so it costs almost nothing per request.
-v5.1 carries 37 always-on pillars and 19 on-demand commands, 56 rules in total.
+Full text lives in `AGENTS.md`, which is capped at 78 lines so it costs almost nothing per request.
+v6.0 carries 38 always-on pillars and 19 on-demand commands, 57 rules in total.
 
 ## Human document mode and reliability guards
 
@@ -453,6 +459,35 @@ a complete unit rather than an arbitrary 35-line window. A re-index of an unchan
 rows. `.github/workflows/ci.yml` runs the guard and the full suite twice on ubuntu, macos, and windows
 for every push and pull request.
 
+## Zero-quota offload and free-first routing
+
+Pillar 38 moves the cheap work off the model and onto the CPU. Three scripts carry it.
+
+`scripts/context_pack.py` answers turn 1 in one shot. `python3 scripts/context_pack.py "rag_stats"`
+reads the local index and returns the top code chunks, every cross-file caller from the call graph,
+and the matching test file with its case names, deduplicated under a 1,200 token budget. That replaces
+the four to six sequential file reads a cold agent normally spends before it can edit anything.
+
+`scripts/diff_oracle.py` compares the pre-edit and post-edit AST of every changed Python file against
+`HEAD`. A required argument added, an optional argument dropped, a star-args change, or a new
+unhandled error path exits non-zero when a caller outside the change still depends on the old shape.
+`scripts/verify_edit.py` now runs guard, then the oracle, then the suite twice, so an edit is checked
+for static safety, signature safety, and reproducible tests before it is called done.
+
+`scripts/lessons.py` keeps verified fixes in `~/.devgraft/lessons.db`, outside any single repository.
+`python3 scripts/lessons.py add "node-gyp" "pin python 3.11 before npm rebuild"` writes one line, and
+`python3 scripts/lessons.py recall "npm rebuild"` reads it back in the next project, so the same
+environment mistake is paid for once.
+
+Routing defaults to the free tier. `~/.devgraft/config.json` carries `fast_model` and `deep_model`,
+seeded with `qwen2.5-coder:7b` on local Ollama, `gemini-2.5-flash` on the Gemini free tier, or
+`llama-3.3-70b-versatile` on Groq. Lightweight commands (`trim`, `human`) route to `fast_model` and
+`run` and `research` route to `deep_model`, and every run prints the route it took.
+
+The same rules apply to the session itself: delegate repo searches, test runs, and routine file edits
+to a fast Haiku or Flash subagent, truncate verbose shell logs with `tail -n 15`, and checkpoint
+`SESSION_STATE.md` every 5 tool-heavy turns so a fresh chat starts cheap.
+
 ## Optional local fine-tuning
 
 `finetune/generate_dataset.py` turns this repository into a supervised dataset with no dependencies:
@@ -502,8 +537,8 @@ Run it twice and nothing changes: pointer lines are matched whole-line before an
 
 ```text
 devgraft/
-|-- AGENTS.md                  the 35 pillars, capped at 75 lines
-|-- COMMANDS.md                all 18 slash commands
+|-- AGENTS.md                  the 38 pillars, capped at 78 lines
+|-- COMMANDS.md                all 19 slash commands
 |-- SYSTEM_PROMPT.md           standalone prompt for ChatGPT, Gemini, Claude web chats
 |-- devgraft.py                standalone CLI, standard library only
 |-- pyproject.toml             console script, zero dependencies
@@ -511,11 +546,14 @@ devgraft/
 |-- install.ps1                native Windows PowerShell installer
 |-- uninstall.sh               POSIX uninstaller
 |-- uninstall.ps1              Windows uninstaller
-|-- mcp/server.py              stdio MCP server, JSON-RPC 2.0, 4 tools
+|-- mcp/server.py              stdio MCP server, JSON-RPC 2.0, 10 tools
 |-- scripts/rag.py             AST-chunked SQLite FTS5 RAG with a call-graph tracer
 |-- scripts/guard.py           post-edit guard: secrets, stubs, AI tells, long functions
 |-- scripts/verify_edit.py     guard plus the test suite twice (Pillar 33)
 |-- scripts/research.py        evidence gathering for Pillar 37
+|-- scripts/context_pack.py    turn-1 bundle: chunks, callers, matching test file
+|-- scripts/diff_oracle.py     AST signature diff that blocks a break with live callers
+|-- scripts/lessons.py         cross-project lesson memory in ~/.devgraft/lessons.db
 |-- finetune/generate_dataset.py   JSONL dataset builder
 |-- assets/hero-3d.svg         animated isometric hero
 |-- assets/pipeline-3d.svg     5-stage pipeline diagram

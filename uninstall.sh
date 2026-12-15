@@ -5,7 +5,7 @@ set -euo pipefail
 PTR='Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.'
 DEST="$PWD"
 PURGE="no"
-MANAGED="AGENTS.md COMMANDS.md scripts/rag.py devgraft.py mcp/server.py .cursor/rules/devgraft.mdc"
+MANAGED="AGENTS.md COMMANDS.md scripts/rag.py scripts/guard.py scripts/verify_edit.py scripts/research.py scripts/context_pack.py scripts/diff_oracle.py scripts/lessons.py devgraft.py mcp/server.py .cursor/rules/devgraft.mdc"
 TARGETS="GEMINI.md CLAUDE.md .cursorrules .github/copilot-instructions.md .windsurfrules .clinerules .roorules"
 
 usage() {
@@ -22,6 +22,9 @@ while [ "$#" -gt 0 ]; do
   esac
   shift
 done
+
+# Git Bash hands through Windows paths verbatim, and a backslash is an escape to the shell.
+DEST="$(printf '%s' "$DEST" | tr '\\' '/')"
 
 drop_line() {
   f="$1"

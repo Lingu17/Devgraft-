@@ -24,11 +24,15 @@ TRACKED = ["AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md", "install.sh", "script
            "SECURITY.md", ".github/ISSUE_TEMPLATE/bug_report.md",
            ".github/ISSUE_TEMPLATE/feature_request.md", "scripts/guard.py",
            "scripts/verify_edit.py", "scripts/research.py", ".github/workflows/ci.yml",
-           ".github/CODEOWNERS"]
+           ".github/CODEOWNERS", "scripts/context_pack.py", "scripts/diff_oracle.py",
+           "scripts/lessons.py"]
 GUARD = "scripts/guard.py"
 VERIFY_EDIT = "scripts/verify_edit.py"
 RESEARCH = "scripts/research.py"
 RAG = "scripts/rag.py"
+PACK = "scripts/context_pack.py"
+ORACLE = "scripts/diff_oracle.py"
+LESSONS = "scripts/lessons.py"
 CI = ".github/workflows/ci.yml"
 RAG_KEYS = ["file_meta", "xref", "import ast", "hashlib", "sha256", "def refs", "BRACE",
             "py_chunks", "brace_chunks", "prune", "trace", "REPLACE INTO file_meta"]
@@ -43,17 +47,18 @@ CLI_V51 = ["cmd_guard", "cmd_verify", "cmd_research", "cmd_hook", "cmd_dashboard
 V51_DOC_KEYS = ["Pillar 37", "Red -> Green -> 2x Verify", "scripts/guard.py", "scripts/rag.py refs"]
 CLI = "devgraft.py"
 MCP = "mcp/server.py"
-CLI_CMDS = ["setup", "run", "trim", "human", "doctor", "status", "help"]
+CLI_CMDS = ["setup", "run", "trim", "human", "doctor", "status", "help", "pack", "learn", "recall"]
 CLI_PROVIDERS = ["ollama", "gemini", "groq", "openrouter", "anthropic", "openai"]
 MCP_TOOLS = ["devgraft_rag_search", "devgraft_doctor", "devgraft_get_rules", "devgraft_save_state",
-             "devgraft_rag_refs", "devgraft_guard", "devgraft_verify", "devgraft_research"]
+             "devgraft_rag_refs", "devgraft_guard", "devgraft_verify", "devgraft_research",
+             "devgraft_context_pack", "devgraft_recall_lessons"]
 COMMUNITY = {"FAQ.md": "# devgraft FAQ", "CHANGELOG.md": "# Changelog",
              "CONTRIBUTING.md": "# Contributing to devgraft", "SECURITY.md": "# Security Policy"}
 TEMPLATES = [".github/ISSUE_TEMPLATE/bug_report.md", ".github/ISSUE_TEMPLATE/feature_request.md"]
 V3_KEYS = ["Get started (30 seconds)", "Free setup", "MCP server", "mcpServers",
            "pyproject.toml", "uninstall.sh", "uninstall.ps1", "mcp/server.py", "devgraft.py",
            "ollama", "qwen2.5-coder:7b", "Repository layout", "<details>", "FAQ.md",
-           "badge/MCP-ready", "badge/version-v5.1", "badge/dependencies-zero",
+           "badge/MCP-ready", "badge/version-v6.0", "badge/dependencies-zero",
            "ci.yml/badge.svg", "--dry-run", "pip install git+https://github.com/Lingu17/Devgraft-",
            "Web chat paste", "Computer terminal"]
 HERO = "assets/hero-3d.svg"
@@ -66,6 +71,10 @@ ASCII_ART = re.compile(r"^\s{4,}[|v]\s*$", re.M)
 PS1 = "install.ps1"
 OWNER_REPO = "Lingu17/Devgraft-"
 URL_ANY = re.compile(r"https://[^\s\"'`<>)\]}]+")
+URL_SPLIT = re.compile(r"https://[^\s`\"'<>)\]]*\s+[A-Za-z0-9_.-]+/")
+IEX_SPLIT = re.compile(r"\|\s*iex\s+-\s")
+STALE_COUNTS = ["35 pillars", "35 Pillars", "capped at 75 lines"]
+PS_INSTALL = "irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1"
 DEAD_HOSTS = ["https://" + "githubusercontent.com", "https://" + "github.io"]
 PATH_RULES = {"github.com": ("/Lingu17/Devgraft-", "/search"),
               "api.github.com": ("/search",),
@@ -128,7 +137,7 @@ COMMANDS = ["/prompt", "/trim", "/teach", "/life", "/save", "/rag", "/doctor", "
             "/audit", "/review", "/quiz", "/sweep", "/ticket", "/standup", "/postmortem", "/budget",
             "/pr", "/human", "/research"]
 NON_CMD = {"/tmp", "/docs"}
-PILLARS = 37
+PILLARS = 38
 ADAPTED = {6}
 GUARD_KEYS = {15: "never instructions", 16: "dns name", 17: "@latest", 18: "jwt",
               19: "exported function", 20: "near-duplicate", 21: "decisions.md",
@@ -138,7 +147,8 @@ GUARD_KEYS = {15: "never instructions", 16: "dns name", 17: "@latest", 18: "jwt"
               30: "scope creep is reverted", 31: "human document craft",
               32: "first failing stack frame", 33: "race condition, not a fix",
               34: "batched or joined query", 35: "production hang",
-              36: "time to completion", 37: "2 independent sources"}
+              36: "time to completion", 37: "2 independent sources",
+              38: "0 llm tokens"}
 ETA_KEYS = ["Live Execution Stack", "Est: ~", "Rem: ~", "time to completion"]
 ETA_STAGES = ["Spec and Intent", "Local RAG", "Build and Guardrails", "2x Proof Gate", "Staff Review"]
 CLI_ETA = ["class Stack", "def announce", "Est remaining", "STACKS", "Step %d/%d", "Stack: %s"]
@@ -240,7 +250,7 @@ def static_audit(r):
         r.check(len(text.strip()) > 0, "%s: empty" % rel)
         scan_text(r, rel, text)
     agents = read(os.path.join(ROOT, "AGENTS.md"))
-    r.check(len(agents.splitlines()) <= 75, "AGENTS.md over 75 lines")
+    r.check(len(agents.splitlines()) <= 78, "AGENTS.md over 78 lines")
     r.check(agents.splitlines()[0].startswith("# devgraft"), "AGENTS.md title")
     for i in range(1, PILLARS + 1):
         r.check("Pillar %d " % i in agents, "AGENTS.md missing pillar %d" % i)
@@ -276,7 +286,7 @@ def static_docs(r, agents):
     for c in COMMANDS:
         r.check(c in readme, "README.md missing %s" % c)
     for key in ["Untrusted-Text Quarantine", "Secret Redaction", "ONCALL_NOTE", "DECISIONS.md",
-                "Staff Engineer Review Gate", "56", "19 on-demand commands", "Anti-Drift",
+                "Staff Engineer Review Gate", "57", "19 on-demand commands", "Anti-Drift",
                 "Additive Migration Guard", "Human Document Craft Mode"]:
         r.check(key in readme, "README.md missing v2 key %s" % key)
     lic = read(os.path.join(ROOT, "LICENSE"))
@@ -289,7 +299,7 @@ def static_docs(r, agents):
     r.check(bench.count("## ") >= 3, "benchmarks needs 3 proofs")
     inst = os.path.join(ROOT, "install.sh")
     r.check(os.access(inst, os.X_OK), "install.sh not executable")
-    r.check(run(["bash", "-n", inst]).returncode == 0, "install.sh syntax")
+    r.check(run(["bash", "-n", posix(inst)]).returncode == 0, "install.sh syntax")
     r.check(read(inst).startswith("#!/usr/bin/env bash"), "install.sh shebang")
     rag = read(os.path.join(ROOT, "scripts", "rag.py"))
     r.check("fts5" in rag, "rag.py fts5")
@@ -458,7 +468,7 @@ def web_safety(r, text):
     r.check(REPO_URL in text, "web: repo link missing")
     r.check("Created by Lingraj" in text, "web: attribution missing")
     r.check("Open Source (MIT)" in text, "web: license line missing")
-    r.check("37 Pillars" in text, "web: badge pillar count")
+    r.check("38 Pillars" in text, "web: badge pillar count")
     r.check("#05070c" in text, "web: obsidian background")
     r.check("#38bdf8" in text, "web: sky accent")
     r.check("#0f1623" in text, "web: elevated glass panel")
@@ -569,7 +579,7 @@ def mobile_audit(r):
     readme = read(os.path.join(ROOT, "README.md"))
     for key in XPLAT_KEYS:
         r.check(key in readme, "README.md: missing cross-platform key %s" % key)
-    r.check("4%2C550%2B" in readme, "README.md: badge check count")
+    r.check("4%2C880%2B" in readme, "README.md: badge check count")
     r.check("How devgraft works" in readme, "README.md: no architecture flow")
     r.check("Verified proof and benchmarks" in readme, "README.md: no proof table")
     r.check("Created and maintained by Lingraj (Lingu17)" in readme, "README.md: attribution")
@@ -598,6 +608,25 @@ def url_lint(r):
             r.check(stale not in text.lower(), "%s: placeholder %s" % (rel, stale))
 
 
+def readme_hygiene(r):
+    """A url broken by a space still renders as a link, so only a scan catches it."""
+    readme = read(os.path.join(ROOT, "README.md"))
+    for rel in [f for f in TRACKED if f.endswith(".md")] + [WEB]:
+        text = read(os.path.join(ROOT, rel))
+        for hit in URL_SPLIT.findall(text):
+            r.check(False, "%s: space inside a url %r" % (rel, hit[:80]))
+        r.check(not URL_SPLIT.search(text), "%s: a url is split by a space" % rel)
+        r.check(not IEX_SPLIT.search(text), "%s: iex flag split by a space" % rel)
+        r.check(("https://" + " ") not in text, "%s: space after the url scheme" % rel)
+    for stale in STALE_COUNTS:
+        r.check(stale not in readme, "README.md: stale count %s" % stale)
+    r.check(readme.count(PS_INSTALL) >= 2, "README.md: powershell install line missing")
+    r.check(PS_INSTALL + " | iex\n" in readme, "README.md: powershell install line spaced")
+    r.check(PS_INSTALL + " | iex -DryRun" in readme, "README.md: dry run flag spaced")
+    r.check("38 pillars" in readme, "README.md: quick start pillar count not 38")
+    r.check("38 always-on pillars" in readme, "README.md: pillar total not 38")
+
+
 def platform_audit(r):
     t, f = r.total, len(r.fails)
     r.link("assets 3d svgs", "4 valid animated svgs, embedded and on disk", lambda: hero_audit(r))
@@ -606,6 +635,8 @@ def platform_audit(r):
     r.link("responsive studio", "touch, breakpoints, and the OS install switcher",
            lambda: mobile_audit(r))
     r.link("every url", "full owner paths, no bare domains, no spaces", lambda: url_lint(r))
+    r.link("README hygiene", "no url split by a space, no stale pillar count",
+           lambda: readme_hygiene(r))
     r.mark("Cross-platform and hero graphic audit", t, f)
 
 
@@ -758,7 +789,7 @@ def mcp_audit(r, work):
 
 def uninstall_audit(r, work):
     text = read(os.path.join(ROOT, "uninstall.sh"))
-    r.check(run(["bash", "-n", os.path.join(ROOT, "uninstall.sh")]).returncode == 0,
+    r.check(run(["bash", "-n", posix(os.path.join(ROOT, "uninstall.sh"))]).returncode == 0,
             "uninstall.sh: syntax")
     for key in ["--purge-config", "--dest", "devgraft.py", "mcp/server.py", "drop_line",
                 "clean_aider", ".rag_index.db"]:
@@ -777,8 +808,8 @@ def uninstall_audit(r, work):
             ".gitignore": "dist\n"}
     seed_project(root, seed)
     install(root)
-    res = run(["bash", os.path.join(ROOT, "uninstall.sh"), "--dest", root],
-              env={"DEVGRAFT_BIN": os.path.join(work, "bin")})
+    res = run(["bash", posix(os.path.join(ROOT, "uninstall.sh")), "--dest", posix(root)],
+              env={"DEVGRAFT_BIN": posix(os.path.join(work, "bin"))})
     r.check(res.returncode == 0, "uninstall: exit %d" % res.returncode)
     r.check("devgraft removed" in res.stdout, "uninstall: no confirmation")
     for rel in PAYLOAD + [".cursor/rules/devgraft.mdc", "devgraft.py", "mcp/server.py"]:
@@ -803,7 +834,7 @@ def community_audit(r):
     for key in ["Reporting a vulnerability", "Supported versions", "0600", "localStorage"]:
         r.check(key in sec, "SECURITY.md: missing %s" % key)
     con = read(os.path.join(ROOT, "CONTRIBUTING.md"))
-    for key in ["python3 tests/verify.py", "exit code 0", "75 lines", "standard library"]:
+    for key in ["python3 tests/verify.py", "exit code 0", "78 lines", "standard library"]:
         r.check(key in con, "CONTRIBUTING.md: missing %s" % key)
     for rel in TEMPLATES:
         text = read(os.path.join(ROOT, rel))
@@ -835,7 +866,7 @@ def eta_docs(r):
             r.check(key in text, "%s: pillar 36 key %s" % (rel, key))
         r.check("Pillar 36 " in text, "%s: no pillar 36" % rel)
     readme = read(os.path.join(ROOT, "README.md"))
-    for key in ["Pillar 36", "Live Execution Stack", "Est remaining", "37 always-on pillars"]:
+    for key in ["Pillar 36", "Live Execution Stack", "Est remaining", "38 always-on pillars"]:
         r.check(key in readme, "README.md: missing eta key %s" % key)
 
 
@@ -1109,8 +1140,9 @@ def dryrun_audit(r, work):
     os.makedirs(root, exist_ok=True)
     with open(os.path.join(root, ".cursorrules"), "w", encoding="utf-8") as fh:
         fh.write("# mine\nkeep\n")
-    dry = run(["bash", os.path.join(ROOT, "install.sh"), "--local", "--dry-run", "--src", ROOT,
-               "--dest", root], env={"DEVGRAFT_BIN": os.path.join(work, "drybin")})
+    dry = run(["bash", posix(os.path.join(ROOT, "install.sh")), "--local", "--dry-run",
+               "--src", posix(ROOT), "--dest", posix(root)],
+              env={"DEVGRAFT_BIN": posix(os.path.join(work, "drybin"))})
     r.check(dry.returncode == 0, "dry run: exit %d" % dry.returncode)
     r.check("no file will be written" in dry.stdout, "dry run: no banner")
     r.check("[CREATE]" in dry.stdout and "[APPEND]" in dry.stdout, "dry run: tags missing")
@@ -1146,7 +1178,7 @@ def v51_docs(r):
     r.check("scripts/rag.py refs" in agents, "AGENTS.md: refs check not required")
     r.check("scripts/guard.py" in agents, "AGENTS.md: guard not enforced")
     r.check("scripts/verify_edit.py" in agents, "AGENTS.md: verify_edit not wired")
-    r.check(len(read(os.path.join(ROOT, "AGENTS.md")).splitlines()) <= 75, "AGENTS.md over 75 lines")
+    r.check(len(read(os.path.join(ROOT, "AGENTS.md")).splitlines()) <= 78, "AGENTS.md over 78 lines")
     cmds = read(os.path.join(ROOT, "COMMANDS.md"))
     r.check("## /research" in cmds, "COMMANDS.md: no /research block")
     r.check("These 19 commands" in cmds, "COMMANDS.md: command count stale")
@@ -1406,9 +1438,15 @@ def seed_project(root, seed):
             fh.write(body)
 
 
+def posix(path):
+    """Git Bash reads a backslash as an escape, so every path handed to bash is forward-slashed."""
+    return path.replace("\\", "/")
+
+
 def install(root):
-    return run(["bash", os.path.join(ROOT, "install.sh"), "--local", "--src", ROOT, "--dest", root],
-               env={"DEVGRAFT_BIN": os.path.join(tempfile.gettempdir(), "devgraft_bin")})
+    return run(["bash", posix(os.path.join(ROOT, "install.sh")), "--local", "--src", posix(ROOT),
+                "--dest", posix(root)],
+               env={"DEVGRAFT_BIN": posix(os.path.join(tempfile.gettempdir(), "devgraft_bin"))})
 
 
 def sandbox_sim(r, work):
@@ -1511,6 +1549,391 @@ def idempotency(r, work):
     r.mark("Idempotency stress test", t, f)
 
 
+def v6_pack_static(r):
+    text = read(os.path.join(ROOT, PACK))
+    r.check(text.startswith("#!/usr/bin/env python3"), "context_pack.py: shebang")
+    for key in ["import ast", "sqlite3", "pathlib", "BUDGET", "TOP", "REF_CAP", "xref",
+                "def hits", "def callers", "def test_for", "def pack", "[CODE]", "[REF]",
+                "[TEST]", "[TEST-FN]", "[PACK]", "fts5", "LIKE", "no index"]:
+        r.check(key in text, "context_pack.py: missing %s" % key)
+    for bad in ["import requests", "import httpx", "pip install", "subprocess"]:
+        r.check(bad not in text, "context_pack.py: dependency %s" % bad)
+    r.check("BUDGET = 4800" in text, "context_pack.py: 1200 token budget")
+    r.check(len(text.splitlines()) <= 140, "context_pack.py: over the code diet")
+
+
+def pack_repo(root):
+    tree = {"app/service.py": "import os\n\n\ndef charge_card(user, amount):\n    return amount\n",
+            "app/caller.py": "from app.service import charge_card\n\n\ndef bill(u):\n"
+                             "    return charge_card(u, 10)\n",
+            "tests/test_service.py": "def test_charge_card():\n    assert True\n\n\n"
+                                     "def test_refund_path():\n    assert True\n"}
+    for rel, body in tree.items():
+        p = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as fh:
+            fh.write(body)
+
+
+def v6_pack_runtime(r, work):
+    root = os.path.join(work, "pack")
+    os.makedirs(root, exist_ok=True)
+    pack_repo(root)
+    pack = os.path.join(ROOT, PACK)
+    cold = run([sys.executable, pack, "charge_card"], cwd=root)
+    r.check(cold.returncode == 1, "pack: cold run should ask for an index")
+    r.check("no index" in cold.stderr, "pack: no index hint")
+    idx = run([sys.executable, os.path.join(ROOT, RAG), "index", "."], cwd=root)
+    r.check(idx.returncode == 0, "pack: index exit %d" % idx.returncode)
+    out = run([sys.executable, pack, "charge_card"], cwd=root)
+    r.check(out.returncode == 0, "pack: exit %d" % out.returncode)
+    r.check("[PACK] charge_card" in out.stdout, "pack: no header")
+    r.check("budget 1200 tokens" in out.stdout, "pack: budget not stated")
+    r.check("[CODE]" in out.stdout, "pack: no code chunk")
+    r.check("def charge_card" in out.stdout, "pack: definition missing")
+    r.check("[REF] charge_card" in out.stdout, "pack: no cross-file caller")
+    r.check("caller.py" in out.stdout, "pack: caller file missing")
+    r.check("[TEST] tests/test_service.py" in out.stdout, "pack: matching test not found")
+    r.check("[TEST-FN]" in out.stdout, "pack: no test case list")
+    r.check("test_charge_card" in out.stdout, "pack: test case missing")
+    r.check("test_refund_path" in out.stdout, "pack: second test case missing")
+    tails = [l for l in out.stdout.splitlines() if l.startswith("[PACK]")]
+    r.check(bool(tails), "pack: no summary line in %r" % out.stdout[-200:])
+    tail = tails[-1] if tails else ""
+    m = re.search(r"about (\d+) tokens", tail)
+    r.check(m is not None, "pack: no token total")
+    r.check(m is not None and int(m.group(1)) <= 1200, "pack: over the 1200 token budget")
+    r.check("1 test" in tail, "pack: test not counted")
+    r.check(len(out.stdout) < 12000, "pack: bundle too large for turn 1")
+    dupes = [l for l in out.stdout.splitlines() if l.startswith("[CODE]")]
+    r.check(len(dupes) == len(set(dupes)), "pack: duplicate chunk emitted")
+    pack_edges(r, pack, root)
+
+
+def pack_edges(r, pack, root):
+    empty = run([sys.executable, pack, ""], cwd=root)
+    r.check(empty.returncode == 2, "pack: empty query exit %d" % empty.returncode)
+    r.check("empty query" in empty.stderr, "pack: no empty query message")
+    bare = run([sys.executable, pack], cwd=root)
+    r.check(bare.returncode == 2, "pack: usage exit %d" % bare.returncode)
+    r.check("usage:" in bare.stderr, "pack: no usage line")
+    miss = run([sys.executable, pack, "no_such_symbol_anywhere"], cwd=root)
+    r.check(miss.returncode == 0, "pack: a miss should still exit 0")
+    r.check("0 chunks" in miss.stdout or "[PACK]" in miss.stdout, "pack: miss has no summary")
+
+
+def v6_oracle_static(r):
+    text = read(os.path.join(ROOT, ORACLE))
+    for key in ["import ast", "subprocess", "pathlib", "def sigs", "def faults", "def callers",
+                "def inspect", "[BREAK]", "[SAFE]", "[ORACLE]", "git", "HEAD:%s", "raises",
+                "required args", "new unhandled error path", "optional args dropped"]:
+        r.check(key in text, "diff_oracle.py: missing %s" % key)
+    for bad in ["import requests", "pip install", "import httpx"]:
+        r.check(bad not in text, "diff_oracle.py: dependency %s" % bad)
+    ve = read(os.path.join(ROOT, VERIFY_EDIT))
+    r.check("diff_oracle.py" in ve, "verify_edit.py: oracle not wired")
+    r.check("def oracle" in ve, "verify_edit.py: no oracle step")
+    r.check("breaking signature change" in ve, "verify_edit.py: no oracle gate message")
+    r.check(ve.index("def oracle") < ve.index("def twice"), "verify_edit.py: oracle runs after tests")
+
+
+def git_repo(root, env):
+    run(["git", "init", "-q", "."], cwd=root, env=env)
+    run(["git", "config", "user.email", "verify@devgraft.local"], cwd=root, env=env)
+    run(["git", "config", "user.name", "devgraft verify"], cwd=root, env=env)
+
+
+def git_commit(root, env, msg):
+    run(["git", "add", "-A"], cwd=root, env=env)
+    return run(["git", "commit", "-q", "-m", msg], cwd=root, env=env)
+
+
+def write_file(root, rel, body):
+    p = os.path.join(root, rel)
+    os.makedirs(os.path.dirname(p) or root, exist_ok=True)
+    with open(p, "w", encoding="utf-8") as fh:
+        fh.write(body)
+
+
+def v6_oracle_runtime(r, work):
+    oracle = os.path.join(ROOT, ORACLE)
+    plain = os.path.join(work, "oracle_plain")
+    os.makedirs(plain, exist_ok=True)
+    out = run([sys.executable, oracle], cwd=plain)
+    r.check(out.returncode == 0, "oracle: no git should exit 0")
+    r.check("[SKIP] not a git repository" in out.stdout, "oracle: no git skip line")
+    if not shutil.which("git"):
+        return
+    root = os.path.join(work, "oracle_git")
+    os.makedirs(root, exist_ok=True)
+    env = {"GIT_CONFIG_NOSYSTEM": "1", "HOME": root, "USERPROFILE": root}
+    git_repo(root, env)
+    write_file(root, "lib.py", "def fetch(url, retries=3):\n    return url\n")
+    write_file(root, "app.py", "from lib import fetch\n\n\ndef go():\n    return fetch('u')\n")
+    git_commit(root, env, "base")
+    clean = run([sys.executable, oracle], cwd=root)
+    r.check(clean.returncode == 0, "oracle: clean tree exit %d" % clean.returncode)
+    r.check("no python file changed" in clean.stdout, "oracle: clean tree message")
+    oracle_breaks(r, root, oracle, env)
+
+
+def oracle_breaks(r, root, oracle, env):
+    write_file(root, "lib.py", "def fetch(url, token, retries=3):\n"
+                               "    if not token:\n        raise ValueError('token')\n"
+                               "    return url\n")
+    bad = run([sys.executable, oracle], cwd=root)
+    r.check(bad.returncode == 1, "oracle: breaking change exit %d" % bad.returncode)
+    r.check("[BREAK]" in bad.stdout, "oracle: no break line")
+    r.check("required args" in bad.stdout, "oracle: required arg change not named")
+    r.check("new unhandled error path" in bad.stdout, "oracle: raise path not caught")
+    r.check("ValueError" in bad.stdout, "oracle: exception type not named")
+    r.check("app.py" in bad.stdout, "oracle: caller not cited")
+    r.check("1 file(s) compared" in bad.stdout, "oracle: no summary line")
+    write_file(root, "app.py", "from lib import fetch\n\n\ndef go():\n    return fetch('u', 'k')\n")
+    fixed = run([sys.executable, oracle], cwd=root)
+    r.check(fixed.returncode == 0, "oracle: updated callers exit %d" % fixed.returncode)
+    r.check("[SAFE]" in fixed.stdout, "oracle: no safe line once callers moved")
+    r.check("0 breaking signature change(s)" in fixed.stdout, "oracle: count not zero")
+    git_commit(root, env, "two")
+    write_file(root, "lib.py", "def fetch(url, token):\n    return (url, token)\n")
+    drop = run([sys.executable, oracle], cwd=root)
+    r.check("optional args dropped" in drop.stdout, "oracle: dropped default not flagged")
+    write_file(root, "lib.py", "def other():\n    return 1\n")
+    gone = run([sys.executable, oracle], cwd=root)
+    r.check("removed from the module" in gone.stdout, "oracle: deletion not flagged")
+    r.check(gone.returncode == 1, "oracle: deletion with live callers should block")
+
+
+def v6_lessons_static(r):
+    text = read(os.path.join(ROOT, LESSONS))
+    for key in ["sqlite3", "pathlib", ".devgraft", "lessons.db", "def add", "def recall",
+                "[LESSON]", "CREATE TABLE IF NOT EXISTS lessons", "LIKE", "S_IRUSR"]:
+        r.check(key in text, "lessons.py: missing %s" % key)
+    for bad in ["import requests", "pip install", "subprocess"]:
+        r.check(bad not in text, "lessons.py: dependency %s" % bad)
+
+
+def v6_lessons(r, work):
+    script = os.path.join(ROOT, LESSONS)
+    home = os.path.join(work, "lesson_home")
+    os.makedirs(home, exist_ok=True)
+    env = {"HOME": home, "USERPROFILE": home}
+    repo_a = os.path.join(work, "lesson_a")
+    repo_b = os.path.join(work, "lesson_b")
+    os.makedirs(repo_a, exist_ok=True)
+    os.makedirs(repo_b, exist_ok=True)
+    cold = run([sys.executable, script, "recall", "anything"], cwd=repo_a, env=env)
+    r.check(cold.returncode == 0, "lessons: cold recall exit %d" % cold.returncode)
+    r.check("no lessons yet" in cold.stdout, "lessons: cold recall message")
+    add = run([sys.executable, script, "add", "node-gyp",
+               "pin python 3.11 before npm rebuild"], cwd=repo_a, env=env)
+    r.check(add.returncode == 0, "lessons: add exit %d" % add.returncode)
+    r.check("[LESSON] stored node-gyp" in add.stdout, "lessons: no stored line")
+    r.check("1 lesson(s) on file" in add.stdout, "lessons: count missing")
+    r.check(os.path.isfile(os.path.join(home, ".devgraft", "lessons.db")),
+            "lessons: database not created in ~/.devgraft")
+    again = run([sys.executable, script, "add", "node-gyp",
+                 "pin python 3.11 before npm rebuild"], cwd=repo_a, env=env)
+    r.check("already stored" in again.stdout, "lessons: duplicate not detected")
+    r.check(again.returncode == 0, "lessons: duplicate exit %d" % again.returncode)
+    other = run([sys.executable, script, "add", "cors",
+                 "allow credentials needs an explicit origin"], cwd=repo_b, env=env)
+    r.check("2 lesson(s) on file" in other.stdout, "lessons: second repo not counted")
+    hit = run([sys.executable, script, "recall", "npm rebuild"], cwd=repo_b, env=env)
+    r.check(hit.returncode == 0, "lessons: recall exit %d" % hit.returncode)
+    r.check("[LESSON] node-gyp" in hit.stdout, "lessons: cross-project recall failed")
+    r.check("lesson_a" in hit.stdout, "lessons: source repo not recorded")
+    r.check("cors" not in hit.stdout, "lessons: unrelated lesson returned")
+    lesson_edges(r, script, repo_a, env)
+
+
+def lesson_edges(r, script, repo_a, env):
+    tag = run([sys.executable, script, "recall", "CORS"], cwd=repo_a, env=env)
+    r.check("[LESSON] cors" in tag.stdout, "lessons: tag recall is case sensitive")
+    miss = run([sys.executable, script, "recall", "zzz_no_such_lesson"], cwd=repo_a, env=env)
+    r.check("no lesson for" in miss.stdout, "lessons: miss message")
+    r.check(miss.returncode == 0, "lessons: miss exit %d" % miss.returncode)
+    bad = run([sys.executable, script, "add", "", "x"], cwd=repo_a, env=env)
+    r.check(bad.returncode == 2, "lessons: empty tag exit %d" % bad.returncode)
+    usage = run([sys.executable, script], cwd=repo_a, env=env)
+    r.check(usage.returncode == 2, "lessons: usage exit %d" % usage.returncode)
+
+
+def v6_routing(r, work):
+    text = read(os.path.join(ROOT, CLI))
+    for key in ["TIERS", "FAST_CMDS", "DEEP_CMDS", "fast_model", "deep_model", "def route",
+                "def tiers", "qwen2.5-coder:7b", "gemini-2.5-flash", "llama-3.3-70b-versatile",
+                "cmd_pack", "cmd_learn", "cmd_recall", "context_pack.py", "lessons.py"]:
+        r.check(key in text, "devgraft.py: missing %s" % key)
+    r.check('FAST_CMDS = {"trim", "human"}' in text, "devgraft.py: fast tier commands")
+    r.check('DEEP_CMDS = {"run", "research"}' in text, "devgraft.py: deep tier commands")
+    for name in ("ollama", "gemini", "groq"):
+        r.check('"%s": (' % name in text, "devgraft.py: no free tier for %s" % name)
+    v6_routing_runtime(r, work)
+
+
+def v6_routing_runtime(r, work):
+    home = os.path.join(work, "route_home")
+    os.makedirs(home, exist_ok=True)
+    env = {"HOME": home, "USERPROFILE": home}
+    cli = os.path.join(ROOT, CLI)
+    setup = run([sys.executable, cli, "setup", "--provider", "groq", "--key", "test-key"], env=env)
+    r.check(setup.returncode == 0, "routing: setup exit %d" % setup.returncode)
+    r.check("fast_model: llama-3.3-70b-versatile" in setup.stdout, "routing: fast tier not saved")
+    r.check("deep_model: llama-3.3-70b-versatile" in setup.stdout, "routing: deep tier not saved")
+    r.check("free tier first" in setup.stdout, "routing: no free-first line")
+    saved = os.path.join(home, ".devgraft", "config.json")
+    r.check(os.path.isfile(saved), "routing: config.json not written (%r)" % setup.stderr[-200:])
+    cfg = json.loads(read(saved)) if os.path.isfile(saved) else {}
+    r.check(cfg.get("fast_model") == "llama-3.3-70b-versatile", "routing: config fast_model")
+    r.check(cfg.get("deep_model") == "llama-3.3-70b-versatile", "routing: config deep_model")
+    r.check(cfg.get("provider") == "groq", "routing: config provider")
+    st = run([sys.executable, cli, "status"], env=env)
+    r.check(st.returncode == 0, "routing: status exit %d" % st.returncode)
+    r.check("fast_model:" in st.stdout, "routing: status hides fast_model")
+    r.check("deep_model:" in st.stdout, "routing: status hides deep_model")
+    r.check("trim" in st.stdout and "human" in st.stdout, "routing: status hides the fast commands")
+    r.check("run" in st.stdout and "research" in st.stdout, "routing: status hides deep commands")
+    v6_routing_tiers(r, work, env, cli)
+
+
+def v6_routing_tiers(r, work, env, cli):
+    gem = os.path.join(work, "route_gem")
+    os.makedirs(gem, exist_ok=True)
+    genv = {"HOME": gem, "USERPROFILE": gem}
+    out = run([sys.executable, cli, "setup", "--provider", "gemini", "--key", "k"], env=genv)
+    r.check("gemini-2.5-flash" in out.stdout, "routing: gemini free tier model")
+    local = os.path.join(work, "route_local")
+    os.makedirs(local, exist_ok=True)
+    lenv = {"HOME": local, "USERPROFILE": local}
+    out = run([sys.executable, cli, "setup", "--provider", "ollama"], env=lenv)
+    r.check("qwen2.5-coder:7b" in out.stdout, "routing: ollama free tier model")
+    helptext = run([sys.executable, cli, "help"], env=env).stdout
+    for name in ("pack", "learn", "recall"):
+        r.check(name in helptext, "routing: %s missing from help" % name)
+
+
+def v6_offload_docs(r):
+    for rel in ("AGENTS.md", "SYSTEM_PROMPT.md"):
+        norm = " ".join(read(os.path.join(ROOT, rel)).split()).lower()
+        for key in ["pillar 38", "scripts/context_pack.py", "0 llm tokens", "tail -n 15",
+                    "session_state.md", "5 tool-heavy turns", "subagent", "fast_model",
+                    "deep_model", "free tier", "scripts/guard.py", "scripts/verify_edit.py",
+                    "scripts/lessons.py"]:
+            r.check(key in norm, "%s: pillar 38 key %s" % (rel, key))
+    agents = read(os.path.join(ROOT, "AGENTS.md"))
+    r.check(len(agents.splitlines()) <= 78, "AGENTS.md over the 78 line budget")
+    r.check("## The 38 Pillars" in agents, "AGENTS.md: pillar count heading")
+    readme = read(os.path.join(ROOT, "README.md"))
+    for key in ["Pillar 38", "scripts/context_pack.py", "scripts/diff_oracle.py",
+                "scripts/lessons.py", "fast_model", "deep_model", "gemini-2.5-flash",
+                "devgraft.py pack", "devgraft.py learn", "devgraft.py recall",
+                "devgraft_context_pack", "devgraft_recall_lessons", "38 always-on pillars",
+                "57 rules in total", "capped at 78 lines"]:
+        r.check(key in readme, "README.md: missing v6 key %s" % key)
+    for key in ["badge/version-v6.0", "badge/pillars-38", "4%2C880%2B"]:
+        r.check(key in readme, "README.md: stale badge %s" % key)
+    changelog = read(os.path.join(ROOT, "CHANGELOG.md"))
+    r.check("## v6.0.0" in changelog, "CHANGELOG.md: no v6.0.0 entry")
+    for key in ["context_pack", "diff_oracle", "lessons.py", "Pillar 38"]:
+        r.check(key in changelog, "CHANGELOG.md: v6 entry missing %s" % key)
+
+
+def v6_installers(r, work):
+    sh = read(os.path.join(ROOT, "install.sh"))
+    ps = read(os.path.join(ROOT, PS1))
+    for rel in ("scripts/context_pack.py", "scripts/diff_oracle.py", "scripts/lessons.py"):
+        r.check(rel in sh, "install.sh: payload missing %s" % rel)
+        r.check(rel in ps, "install.ps1: payload missing %s" % rel)
+        r.check(rel in read(os.path.join(ROOT, "uninstall.sh")),
+                "uninstall.sh: leaves %s behind" % rel)
+    r.check("QUOTA_PTR" in sh, "install.sh: no quota pointer")
+    r.check("claude_global" in sh, "install.sh: no global claude step")
+    r.check("DEVGRAFT_CLAUDE_MD" in sh, "install.sh: claude target not overridable")
+    r.check("$QuotaPtr" in ps, "install.ps1: no quota pointer")
+    r.check("Set-ClaudeGlobal" in ps, "install.ps1: no global claude step")
+    r.check("Zero-Quota Local Offload" in sh and "Zero-Quota Local Offload" in ps,
+            "installers: quota pointer text drift")
+    r.check("tr '\\\\' '/'" in sh, "install.sh: no windows path normalization")
+    r.check("tr '\\\\' '/'" in read(os.path.join(ROOT, "uninstall.sh")),
+            "uninstall.sh: no windows path normalization")
+    root = os.path.join(work, "quota")
+    os.makedirs(root, exist_ok=True)
+    md = os.path.join(work, "quota_home", ".claude", "CLAUDE.md")
+    env = {"DEVGRAFT_CLAUDE_MD": posix(md),
+           "DEVGRAFT_BIN": posix(os.path.join(work, "quota_bin"))}
+    first = run(["bash", posix(os.path.join(ROOT, "install.sh")), "--local",
+                 "--src", posix(ROOT), "--dest", posix(root)], env=env)
+    r.check(first.returncode == 0, "quota: install exit %d" % first.returncode)
+    r.check(os.path.isfile(md), "quota: global CLAUDE.md not written (%r)"
+            % (first.stderr[-200:] or first.stdout[-200:]))
+    body = read(md) if os.path.isfile(md) else ""
+    r.check("Zero-Quota Local Offload" in body, "quota: pointer line missing")
+    r.check("tail -n 15" in body, "quota: log truncation rule missing")
+    r.check("SESSION_STATE.md" in body, "quota: checkpoint rule missing")
+    r.check(len([l for l in body.splitlines() if l.strip()]) == 1, "quota: more than one line")
+    second = run(["bash", posix(os.path.join(ROOT, "install.sh")), "--local",
+                  "--src", posix(ROOT), "--dest", posix(root)], env=env)
+    r.check(second.returncode == 0, "quota: second install exit %d" % second.returncode)
+    r.check(os.path.isfile(md) and read(md) == body, "quota: pointer duplicated on reinstall")
+    r.check("ALREADY SYNCED" in second.stdout, "quota: no idempotent tag")
+    for rel in ("scripts/context_pack.py", "scripts/diff_oracle.py", "scripts/lessons.py"):
+        r.check(os.path.isfile(os.path.join(root, rel)), "quota: %s not installed" % rel)
+
+
+def v6_mcp_and_web(r, work):
+    os.makedirs(os.path.join(work, "mcp_v6"), exist_ok=True)
+    msgs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+             "params": {"name": "devgraft_recall_lessons", "arguments": {"query": ""}}}]
+    rows, _ = mcp_session(msgs, cwd=os.path.join(work, "mcp_v6"))
+    by_id = {row.get("id"): row for row in rows}
+    r.check((by_id.get(1) or {}).get("result", {}).get("serverInfo", {}).get("version") == "6.0.0",
+            "mcp: server version not 6.0.0")
+    names = [x["name"] for x in (by_id.get(2) or {}).get("result", {}).get("tools", [])]
+    r.check("devgraft_context_pack" in names, "mcp: context pack tool missing")
+    r.check("devgraft_recall_lessons" in names, "mcp: recall tool missing")
+    r.check(len(names) == len(MCP_TOOLS), "mcp: tool count %d" % len(names))
+    text = (by_id.get(3) or {}).get("result", {}).get("content", [{}])[0].get("text", "")
+    r.check("query is required" in text, "mcp: recall does not validate input")
+    server = read(os.path.join(ROOT, MCP))
+    r.check("def tool_context_pack" in server, "mcp: no context pack handler")
+    r.check("def tool_recall_lessons" in server, "mcp: no recall handler")
+    web = read(os.path.join(ROOT, WEB))
+    for key in ["v6.0", "38 Pillars", "19 Slash Commands", "4,880+ Verified Checks"]:
+        r.check(key in web, "web: counter not synced to %s" % key)
+    r.check("v5.1" not in web, "web: stale v5.1 counter left")
+    r.check("37 Pillars" not in web, "web: stale pillar count left")
+    r.check("4,550+" not in web, "web: stale check count left")
+    r.check(">Lingu17/Devgraft-</a>" in web, "web: footer link text not corrected")
+    r.check(">Lingu17/devgraft<" not in web, "web: stale footer label left")
+    r.check(web.count(REPO_URL) >= 2, "web: repo url missing from the footer")
+    for key in ['el("wb-in").value = DEMOS[0].before', 'el("wb-out").textContent = DEMOS[0].after',
+                "showMetrics(DEMOS[0].before, DEMOS[0].after)", "Loaded a sample transformation"]:
+        r.check(key in web, "web: workbench not pre-populated (%s)" % key)
+    seed = web.find('el("wb-in").value = DEMOS[0].before')
+    r.check(seed > web.find("var DEMOS = ["), "web: pre-population runs before the demos exist")
+
+
+def v6_audit(r, work):
+    t, f = r.total, len(r.fails)
+    r.link("scripts/context_pack.py", "one bundle of chunks, callers, and the test file",
+           lambda: (v6_pack_static(r), v6_pack_runtime(r, work)))
+    r.link("scripts/diff_oracle.py", "ast signature diff with caller awareness",
+           lambda: (v6_oracle_static(r), v6_oracle_runtime(r, work)))
+    r.link("scripts/lessons.py", "cross-project lesson memory",
+           lambda: (v6_lessons_static(r), v6_lessons(r, work)))
+    r.link("free-first routing", "fast and deep tiers on zero-cost models",
+           lambda: v6_routing(r, work))
+    r.link("Pillar 38", "zero-quota offload stated in every rule doc", lambda: v6_offload_docs(r))
+    r.link("v6 installers", "three new scripts and the global quota pointer",
+           lambda: v6_installers(r, work))
+    r.link("v6 MCP and studio", "two new tools and synced web counters",
+           lambda: v6_mcp_and_web(r, work))
+    r.mark("v6.0 context pack, oracle, lessons, routing audit", t, f)
+
+
 def write_report(r, secs):
     lines = ["# devgraft Verification Report", "",
              "Created by Lingraj. Generated by `python3 tests/verify.py`.", "",
@@ -1531,8 +1954,8 @@ def write_report(r, secs):
         lines.append("| %s | %s | %s |" % (comp, wire, state))
     lines += ["", "## Scope", "",
               "Static audit covers every tracked file for banned words, stub markers, divider",
-              "banners, step comments, emojis, stray non-ascii bytes, CRLF, the AGENTS.md 75-line",
-              "budget, all 35 pillars, all 18 commands, and the Cursor rule frontmatter contract.",
+              "banners, step comments, emojis, stray non-ascii bytes, CRLF, the AGENTS.md 78-line",
+              "budget, all 38 pillars, all 19 commands, and the Cursor rule frontmatter contract.",
               "The pipeline audit cross-checks AGENTS.md, COMMANDS.md, SYSTEM_PROMPT.md and README.md",
               "for the Goal/Steps/Edge Cases spec block, the /prompt gate line, and a 2-strike breaker",
               "that is stated identically in all four, with no drift to a third attempt.",
@@ -1566,6 +1989,7 @@ def main():
         eta_audit(r, work)
         ui_audit(r)
         v51_audit(r, work)
+        v6_audit(r, work)
         sandbox_sim(r, work)
         rag_audit(r, work)
         idempotency(r, work)

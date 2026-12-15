@@ -5,9 +5,10 @@ set -euo pipefail
 PTR='Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.'
 BASE="${DEVGRAFT_BASE:-https://raw.githubusercontent.com/Lingu17/Devgraft-/main}"
 MODE="remote"
+QUOTA_PTR='Zero-Quota Local Offload (devgraft Pillar 38): run scripts/context_pack.py, scripts/guard.py, and scripts/verify_edit.py locally before spending model context; delegate repo searches, test runs, and routine edits to a fast subagent; truncate shell logs with tail -n 15; checkpoint SESSION_STATE.md every 5 tool-heavy turns.'
 SRC=""
 DEST="$PWD"
-PAYLOAD="AGENTS.md COMMANDS.md scripts/rag.py scripts/guard.py scripts/verify_edit.py scripts/research.py devgraft.py mcp/server.py"
+PAYLOAD="AGENTS.md COMMANDS.md scripts/rag.py scripts/guard.py scripts/verify_edit.py scripts/research.py scripts/context_pack.py scripts/diff_oracle.py scripts/lessons.py devgraft.py mcp/server.py"
 DRY="no"
 TARGETS="GEMINI.md CLAUDE.md .cursorrules .github/copilot-instructions.md .windsurfrules .clinerules .roorules"
 
@@ -30,6 +31,14 @@ done
 if [ "$MODE" = "local" ] && [ -z "$SRC" ]; then
   SRC="$(cd "$(dirname "$0")" && pwd)"
 fi
+
+# Git Bash hands through Windows paths verbatim, and a backslash is an escape to the shell.
+norm() {
+  printf '%s' "$1" | tr '\\' '/'
+}
+
+DEST="$(norm "$DEST")"
+SRC="$(norm "$SRC")"
 
 tag() {
   printf '%-26s %s\n' "$1" "$2"
@@ -185,8 +194,25 @@ if [ -f "$DEST/.gitignore" ]; then
   add_exact "$DEST/.gitignore" '.rag_index.db'
 fi
 
+claude_global() {
+  f="${DEVGRAFT_CLAUDE_MD:-${HOME:-}/.claude/CLAUDE.md}"
+  if [ -z "${HOME:-}" ] && [ -z "${DEVGRAFT_CLAUDE_MD:-}" ]; then
+    return 0
+  fi
+  d="$(dirname "$f")"
+  if [ ! -d "$d" ] && [ "$DRY" != "yes" ] && ! mkdir -p "$d" 2>/dev/null; then
+    return 0
+  fi
+  if [ -e "$f" ] && [ ! -w "$f" ]; then
+    return 0
+  fi
+  add_exact "$f" "$QUOTA_PTR"
+}
+
+claude_global
+
 install_bin() {
-  bin="${DEVGRAFT_BIN:-$HOME/.local/bin}"
+  bin="$(norm "${DEVGRAFT_BIN:-$HOME/.local/bin}")"
   if [ -z "${HOME:-}" ]; then
     return 0
   fi

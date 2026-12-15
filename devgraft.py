@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""devgraft CLI: spec, trim, human, and doctor against any provider. Standard library only."""
+"""devgraft CLI: spec, trim, human, doctor, and free-first routing. Standard library only."""
 import argparse, json, os, sqlite3, stat, subprocess, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
@@ -24,6 +24,18 @@ PROVIDERS = {
     "openai": {"env": "OPENAI_API_KEY", "model": "gpt-4o-mini", "free": False},
 }
 ORDER = ["ollama", "gemini", "groq", "openrouter", "anthropic", "openai"]
+
+# Free-first routing: the zero-cost tier answers unless the user pays for something better.
+TIERS = {
+    "ollama": ("qwen2.5-coder:7b", "qwen2.5-coder:7b"),
+    "gemini": ("gemini-2.5-flash", "gemini-2.5-flash"),
+    "groq": ("llama-3.3-70b-versatile", "llama-3.3-70b-versatile"),
+    "openrouter": ("meta-llama/llama-3.3-70b-instruct", "meta-llama/llama-3.3-70b-instruct"),
+    "anthropic": ("claude-haiku-4-5", "claude-sonnet-4-5"),
+    "openai": ("gpt-4o-mini", "gpt-4o"),
+}
+FAST_CMDS = {"trim", "human"}
+DEEP_CMDS = {"run", "research"}
 
 PROMPTS = {
     "run": ("Convert the message below into a build spec, then stop. Output exactly: Goal: one "
@@ -133,15 +145,34 @@ def rag(query):
     return out.stdout.strip() if out.returncode == 0 else ""
 
 
-def active(args):
+def tiers(name):
+    fallback = PROVIDERS.get(name, {}).get("model", "")
+    return TIERS.get(name, (fallback, fallback))
+
+
+def route(cfg, cmd):
+    """trim and human are cheap passes, so they stay on the free fast tier."""
+    fast, deep = tiers(cfg.get("provider", ""))
+    key = "fast_model" if cmd in FAST_CMDS else "deep_model"
+    return key, cfg.get(key) or (fast if key == "fast_model" else deep)
+
+
+def active(args, cmd=""):
     cfg = load_cfg()
     if not cfg.get("provider"):
         name, key = detect()
         if not name:
             raise SystemExit("no provider found: run devgraft setup")
-        cfg = {"provider": name, "model": PROVIDERS[name]["model"], "key": key}
+        fast, deep = tiers(name)
+        cfg = {"provider": name, "model": fast, "key": key,
+               "fast_model": fast, "deep_model": deep}
+    if cmd:
+        tier, model = route(cfg, cmd)
+        cfg["model"] = model
+        cfg["tier"] = tier
     if getattr(args, "model", None):
         cfg["model"] = args.model
+        cfg["tier"] = "override"
     return cfg
 
 
@@ -153,9 +184,14 @@ def cmd_setup(args):
             raise SystemExit("no provider found: set an API key or start Ollama, then rerun setup")
     else:
         key = args.key or os.environ.get(PROVIDERS[name]["env"] or "", "")
-    cfg = {"provider": name, "model": args.model or PROVIDERS[name]["model"], "key": key}
+    fast, deep = tiers(name)
+    cfg = {"provider": name, "model": args.model or fast, "key": key,
+           "fast_model": args.model or fast, "deep_model": args.model or deep}
     save_cfg(cfg)
-    print("provider: %s\nmodel: %s\nconfig: %s" % (cfg["provider"], cfg["model"], CFG))
+    print("provider: %s\nfast_model: %s\ndeep_model: %s\nconfig: %s"
+          % (cfg["provider"], cfg["fast_model"], cfg["deep_model"], CFG))
+    print("free tier first: lightweight %s run on fast_model, %s on deep_model"
+          % ("/".join(sorted(FAST_CMDS)), "/".join(sorted(DEEP_CMDS))))
     return 0
 
 
@@ -189,7 +225,8 @@ def pipeline(args, kind, text):
     stack.announce()
     prompt = PROMPTS[kind] + "\n\n---\n" + text
     stack.done()
-    cfg = active(args)
+    cfg = active(args, kind)
+    print("route: %s -> %s (%s)" % (kind, cfg.get("model"), cfg.get("tier", "deep_model")))
     context = rag(text[:120]) if kind == "run" else ""
     if context:
         prompt += "\n\n--- repository context ---\n" + context
@@ -276,6 +313,18 @@ def cmd_research(args):
     return script("research.py", "query", args.text)
 
 
+def cmd_pack(args):
+    return script("context_pack.py", args.query)
+
+
+def cmd_learn(args):
+    return script("lessons.py", "add", args.tag, args.fix)
+
+
+def cmd_recall(args):
+    return script("lessons.py", "recall", args.query)
+
+
 def hook_path(dest):
     root = Path(dest or ".").resolve()
     git = root / ".git"
@@ -341,8 +390,11 @@ def cmd_dashboard(args):
 def cmd_status(args):
     cfg = load_cfg()
     name = cfg.get("provider") or detect()[0] or "none"
+    fast, deep = tiers(name)
     print("provider: %s" % name)
-    print("model: %s" % (cfg.get("model") or PROVIDERS.get(name, {}).get("model", "none")))
+    print("model: %s" % (cfg.get("model") or fast))
+    print("fast_model: %s (%s)" % (cfg.get("fast_model") or fast, "/".join(sorted(FAST_CMDS))))
+    print("deep_model: %s (%s)" % (cfg.get("deep_model") or deep, "/".join(sorted(DEEP_CMDS))))
     print("key set: %s" % ("yes" if cfg.get("key") else "no"))
     print("config: %s" % CFG)
     print("rules: %s" % (ROOT / "AGENTS.md"))
@@ -373,6 +425,13 @@ def build_parser():
     v.add_argument("--dest", default="")
     rs = sub.add_parser("research", help="gather evidence before acting")
     rs.add_argument("text")
+    pk = sub.add_parser("pack", help="one context bundle: chunks, callers, and the test file")
+    pk.add_argument("query")
+    ln = sub.add_parser("learn", help="store a verified fix for every later repository")
+    ln.add_argument("tag")
+    ln.add_argument("fix")
+    rc = sub.add_parser("recall", help="recall a stored fix for an error or keyword")
+    rc.add_argument("query")
     hk = sub.add_parser("hook", help="install or remove the pre-commit guard")
     hk.add_argument("action", choices=["install", "uninstall"])
     hk.add_argument("--dest", default="")
@@ -403,6 +462,12 @@ def main(argv=None):
         return cmd_verify(args)
     if args.cmd == "research":
         return cmd_research(args)
+    if args.cmd == "pack":
+        return cmd_pack(args)
+    if args.cmd == "learn":
+        return cmd_learn(args)
+    if args.cmd == "recall":
+        return cmd_recall(args)
     if args.cmd == "hook":
         return cmd_hook(args)
     if args.cmd == "dashboard":

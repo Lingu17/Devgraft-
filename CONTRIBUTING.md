@@ -22,7 +22,7 @@ devgraft is a rule set, so the repository follows its own rules and the test sui
 - No AI buzzwords from the Pillar 8 list outside a backtick-quoted specification.
 - Python standard library only. A pull request adding a dependency will be closed.
 - LF line endings, a trailing newline, and plain ASCII in every tracked file.
-- `AGENTS.md` stays at or under 75 lines. It is loaded on every request, so lines cost real money.
+- `AGENTS.md` stays at or under 78 lines. It is loaded on every request, so lines cost real money.
 
 ## Adding a pillar or a command
 

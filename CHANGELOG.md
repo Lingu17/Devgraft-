@@ -2,6 +2,23 @@
 
 All notable changes to devgraft. Dates are UTC. Created by Lingraj.
 
+## v6.0.0 - 2026-12-15
+
+Added
+- `scripts/context_pack.py`: one deduplicated bundle of top RAG chunks, cross-file callers, and the
+  matching test file under a 1,200 token budget, wired as `devgraft pack` and `devgraft_context_pack`.
+- `scripts/diff_oracle.py`: pre-edit and post-edit AST signature diff against `HEAD`, non-zero when a
+  breaking change still has callers outside the change.
+- `scripts/lessons.py`: cross-project lesson memory in `~/.devgraft/lessons.db`, wired as
+  `devgraft learn` and `devgraft recall` and `devgraft_recall_lessons`.
+- Pillar 38, zero-quota local offload, subagent delegation, and free-first model routing.
+- `fast_model` and `deep_model` in `~/.devgraft/config.json`, defaulting to zero-cost tiers.
+
+Changed
+- `scripts/verify_edit.py` runs guard, then the signature oracle, then the suite twice.
+- `install.sh`, `install.ps1`, and `uninstall.sh` carry the three new scripts.
+- `install.sh` and `uninstall.sh` normalize Windows paths, so Git Bash installs land where they should.
+
 ## v3.0.0 - 2026-12-15
 
 Added

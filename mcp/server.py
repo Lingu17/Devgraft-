@@ -4,7 +4,7 @@ import json, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "5.1.0"
+VERSION = "6.0.0"
 PROTOCOL = "2024-11-05"
 
 TOOLS = [
@@ -37,6 +37,15 @@ TOOLS = [
                      "properties": {"dest": {"type": "string"}}}},
     {"name": "devgraft_research",
      "description": "Gather the top 3 evidence items for an error or topic before acting (Pillar 37).",
+     "inputSchema": {"type": "object", "required": ["query"],
+                     "properties": {"query": {"type": "string"}}}},
+    {"name": "devgraft_context_pack",
+     "description": "One bundle for turn 1: top code chunks, cross-file callers, and the matching "
+                    "test file, deduplicated under a 1200 token budget.",
+     "inputSchema": {"type": "object", "required": ["query"],
+                     "properties": {"query": {"type": "string"}}}},
+    {"name": "devgraft_recall_lessons",
+     "description": "Recall verified fixes stored across every repository for an error or keyword.",
      "inputSchema": {"type": "object", "required": ["query"],
                      "properties": {"query": {"type": "string"}}}},
     {"name": "devgraft_save_state",
@@ -109,6 +118,28 @@ def tool_research(args):
     return run([sys.executable, str(script), "query", query])
 
 
+def tool_context_pack(args):
+    query = (args.get("query") or "").strip()
+    if not query:
+        return "query is required"
+    script = ROOT / "scripts" / "context_pack.py"
+    if not script.exists():
+        return "scripts/context_pack.py is not installed"
+    if not (Path.cwd() / ".rag_index.db").exists():
+        run([sys.executable, str(ROOT / "scripts" / "rag.py"), "index", "."])
+    return run([sys.executable, str(script), query])
+
+
+def tool_recall_lessons(args):
+    query = (args.get("query") or "").strip()
+    if not query:
+        return "query is required"
+    script = ROOT / "scripts" / "lessons.py"
+    if not script.exists():
+        return "scripts/lessons.py is not installed"
+    return run([sys.executable, str(script), "recall", query])
+
+
 def tool_doctor(args):
     cli = ROOT / "devgraft.py"
     if not cli.exists():
@@ -139,7 +170,9 @@ def tool_save_state(args):
 HANDLERS = {"devgraft_rag_search": tool_rag_search, "devgraft_rag_refs": tool_rag_refs,
             "devgraft_guard": tool_guard, "devgraft_verify": tool_verify,
             "devgraft_research": tool_research, "devgraft_doctor": tool_doctor,
-            "devgraft_get_rules": tool_get_rules, "devgraft_save_state": tool_save_state}
+            "devgraft_get_rules": tool_get_rules, "devgraft_save_state": tool_save_state,
+            "devgraft_context_pack": tool_context_pack,
+            "devgraft_recall_lessons": tool_recall_lessons}
 
 
 def reply(msg_id, result=None, error=None):
