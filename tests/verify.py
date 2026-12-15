@@ -736,6 +736,43 @@ def readme_hygiene(r):
     r.check("38 always-on pillars" in readme, "README.md: pillar total not 38")
 
 
+def windows_native(r):
+    """Windows has no python3 and MSYS prefers /c/Users, so both are pinned here."""
+    sh = read(os.path.join(ROOT, "install.sh"))
+    un = read(os.path.join(ROOT, "uninstall.sh"))
+    for rel, text in (("install.sh", sh), ("uninstall.sh", un)):
+        r.check("norm()" in text, "%s: no path normalizer" % rel)
+        r.check("[A-Za-z]:/*)" in text, "%s: drive letters not normalized" % rel)
+        r.check("tr 'A-Z' 'a-z'" in text, "%s: drive letter case not folded" % rel)
+    r.check('DEST="$(norm "$DEST")"' in sh, "install.sh: dest not normalized")
+    r.check('SRC="$(norm "$SRC")"' in sh, "install.sh: src not normalized")
+    r.check('DEST="$(norm "$DEST")"' in un, "uninstall.sh: dest not normalized")
+    for name in ("python3", "python", "py"):
+        r.check("for py in python3 python py" in sh, "install.sh: wrapper pins %s" % name)
+    r.check("no python interpreter on PATH" in sh, "install.sh: wrapper has no fallback message")
+    ps = read(os.path.join(ROOT, PS1))
+    for probe in ("where /q py && (py -3", "where /q python &&", "where /q python3 &&"):
+        r.check(probe in ps, "install.ps1: cmd wrapper missing %s" % probe)
+    r.check("no python interpreter on PATH" in ps, "install.ps1: no fallback message")
+    cli = read(os.path.join(ROOT, CLI))
+    r.check("for py in python3 python py" in cli, "devgraft.py: hook pins no interpreter probe")
+    r.check('"python3 \\"%s\\" --staged"' not in cli, "devgraft.py: hook still hardcodes python3")
+    r.check("sys.executable" in cli, "devgraft.py: subprocess not pinned to this interpreter")
+    ve = read(os.path.join(ROOT, VERIFY_EDIT))
+    r.check("sys.executable" in ve, "verify_edit.py: runner not pinned to this interpreter")
+    readme = read(os.path.join(ROOT, "README.md"))
+    for key in ["py devgraft.py", "python devgraft.py", "py tests/verify.py",
+                "Microsoft Store alias", "devgraft.cmd"]:
+        r.check(key in readme, "README.md: no windows note for %s" % key)
+    ci = read(os.path.join(ROOT, CI))
+    r.check("concurrency:" in ci, "ci.yml: a superseded run is not cancelled")
+    r.check("cancel-in-progress: true" in ci, "ci.yml: no cancel on supersede")
+    r.check("timeout-minutes:" in ci, "ci.yml: a hung runner has no timeout")
+    for raw, want in (("C:\\Users\\HP\\x", "/c/Users/HP/x"), ("D:/a/b", "/d/a/b"),
+                      ("/tmp/plain", "/tmp/plain"), ("rel/path", "rel/path")):
+        r.check(posix(raw) == want, "posix(%r) gave %r" % (raw, posix(raw)))
+
+
 def platform_audit(r):
     t, f = r.total, len(r.fails)
     r.link("assets 3d svgs", "4 valid animated svgs, embedded and on disk", lambda: hero_audit(r))
@@ -744,6 +781,8 @@ def platform_audit(r):
     r.link("responsive studio", "touch, breakpoints, and the OS install switcher",
            lambda: mobile_audit(r))
     r.link("every url", "full owner paths, no bare domains, no spaces", lambda: url_lint(r))
+    r.link("windows native", "drive letters, the python alias, and a bounded ci",
+           lambda: windows_native(r))
     r.link("README hygiene", "no url split by a space, no stale pillar count",
            lambda: readme_hygiene(r))
     r.mark("Cross-platform and hero graphic audit", t, f)
@@ -1553,8 +1592,11 @@ def seed_project(root, seed):
 
 
 def posix(path):
-    """Git Bash reads a backslash as an escape, so every path handed to bash is forward-slashed."""
-    return path.replace("\\", "/")
+    """Git Bash reads a backslash as an escape, and MSYS resolves /c/Users over C:/Users."""
+    out = path.replace("\\", "/")
+    if re.match(r"^[A-Za-z]:/", out):
+        return "/" + out[0].lower() + out[2:]
+    return out
 
 
 def install(root):
@@ -1635,6 +1677,27 @@ def rag_audit(r, work):
     r.mark("Local RAG indexing and retrieval audit", t, f)
 
 
+def idem_run(r, tag, root, seed):
+    """A missing pointer means the installer failed, so name the file rather than crashing."""
+    for rel in TARGETS + [".aider.conf.yml", ".cursor/rules/devgraft.mdc"]:
+        if not r.check(os.path.isfile(os.path.join(root, *rel.split("/"))),
+                       "%s: %s was never written" % (tag, rel)):
+            return False
+    for rel in TARGETS:
+        n = read(os.path.join(root, rel)).splitlines().count(PTR)
+        r.check(n == 1, "%s: %s has %d pointers" % (tag, rel, n))
+    conf = read(os.path.join(root, ".aider.conf.yml"))
+    r.check(conf.count("AGENTS.md") == 1, "%s: aider AGENTS.md duplicated" % tag)
+    r.check(conf.count("COMMANDS.md") == 1, "%s: aider COMMANDS.md duplicated" % tag)
+    mdc = read(os.path.join(root, ".cursor", "rules", "devgraft.mdc"))
+    r.check(mdc.count(PTR) == 1, "%s: mdc duplicated" % tag)
+    r.check(mdc.count("---") == 2, "%s: mdc frontmatter corrupt" % tag)
+    if ".gitignore" in seed:
+        gi = read(os.path.join(root, ".gitignore")).splitlines()
+        r.check(gi.count(".rag_index.db") == 1, "%s: gitignore duplicated" % tag)
+    return True
+
+
 def idempotency(r, work):
     t, f = r.total, len(r.fails)
     picks = ["react_cursorrules", "aider_flow", "aider_block", "all_pointers_present", "mixed_no_newline"]
@@ -1647,19 +1710,11 @@ def idempotency(r, work):
         for i in range(10):
             res = install(root)
             tag = "%s run %d" % (name, i + 1)
-            r.check(res.returncode == 0, "%s: exit %d" % (tag, res.returncode))
-            for rel in TARGETS:
-                n = read(os.path.join(root, rel)).splitlines().count(PTR)
-                r.check(n == 1, "%s: %s has %d pointers" % (tag, rel, n))
-            conf = read(os.path.join(root, ".aider.conf.yml"))
-            r.check(conf.count("AGENTS.md") == 1, "%s: aider AGENTS.md duplicated" % tag)
-            r.check(conf.count("COMMANDS.md") == 1, "%s: aider COMMANDS.md duplicated" % tag)
-            mdc = read(os.path.join(root, ".cursor", "rules", "devgraft.mdc"))
-            r.check(mdc.count(PTR) == 1, "%s: mdc duplicated" % tag)
-            r.check(mdc.count("---") == 2, "%s: mdc frontmatter corrupt" % tag)
-            if ".gitignore" in seed:
-                gi = read(os.path.join(root, ".gitignore")).splitlines()
-                r.check(gi.count(".rag_index.db") == 1, "%s: gitignore duplicated" % tag)
+            if not r.check(res.returncode == 0, "%s: exit %d, stderr %r"
+                           % (tag, res.returncode, res.stderr.strip()[-300:])):
+                break
+            if not idem_run(r, tag, root, seed):
+                break
     r.mark("Idempotency stress test", t, f)
 
 

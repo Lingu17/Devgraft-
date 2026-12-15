@@ -118,6 +118,18 @@ python3 devgraft.py dashboard                # provider, agents, index, guard, t
 python3 devgraft.py status                   # active provider, model, config path
 ```
 
+On Windows, plain `python3` hits the Microsoft Store alias and prints "Python was not found", so use
+`py` or `python` instead. Every command above works the same way:
+
+```powershell
+py devgraft.py doctor
+python devgraft.py pack "charge_card"
+py tests/verify.py
+```
+
+The installed `devgraft.cmd` wrapper tries `py -3`, then `python`, then `python3`, so once
+`%USERPROFILE%\.devgraft\bin` is on your `PATH` a plain `devgraft doctor` works with any of them.
+
 The installer also drops a wrapper at `~/.local/bin/devgraft` on POSIX and
 `%USERPROFILE%\.devgraft\bin\devgraft.cmd` on Windows, so plain `devgraft doctor` works once that
 directory is on your `PATH`. `pip install -e .` installs the same entry point from `pyproject.toml`.

@@ -178,7 +178,15 @@ function Install-Cli() {
     }
     New-Dir $bin
     $cli = Join-Path $Dest "devgraft.py"
-    Write-Lf (Join-Path $bin "devgraft.cmd") "@echo off`r`npython `"$cli`" %*`r`n"
+    $body = @(
+        "@echo off",
+        "where /q py && (py -3 `"$cli`" %* & exit /b %errorlevel%)",
+        "where /q python && (python `"$cli`" %* & exit /b %errorlevel%)",
+        "where /q python3 && (python3 `"$cli`" %* & exit /b %errorlevel%)",
+        "echo devgraft: no python interpreter on PATH 1>&2",
+        "exit /b 1"
+    ) -join "`r`n"
+    Write-Lf (Join-Path $bin "devgraft.cmd") ($body + "`r`n")
     Write-Output "cli: $bin\devgraft.cmd"
 }
 

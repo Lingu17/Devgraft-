@@ -24,7 +24,16 @@ while [ "$#" -gt 0 ]; do
 done
 
 # Git Bash hands through Windows paths verbatim, and a backslash is an escape to the shell.
-DEST="$(printf '%s' "$DEST" | tr '\\' '/')"
+# MSYS resolves /c/Users/... in every context, including redirections, so drive letters move there.
+norm() {
+  p="$(printf '%s' "$1" | tr '\\' '/')"
+  case "$p" in
+    [A-Za-z]:/*) p="/$(printf '%s' "${p%%:*}" | tr 'A-Z' 'a-z')${p#*:}" ;;
+  esac
+  printf '%s' "$p"
+}
+
+DEST="$(norm "$DEST")"
 
 drop_line() {
   f="$1"

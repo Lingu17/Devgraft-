@@ -33,8 +33,13 @@ if [ "$MODE" = "local" ] && [ -z "$SRC" ]; then
 fi
 
 # Git Bash hands through Windows paths verbatim, and a backslash is an escape to the shell.
+# MSYS resolves /c/Users/... in every context, including redirections, so drive letters move there.
 norm() {
-  printf '%s' "$1" | tr '\\' '/'
+  p="$(printf '%s' "$1" | tr '\\' '/')"
+  case "$p" in
+    [A-Za-z]:/*) p="/$(printf '%s' "${p%%:*}" | tr 'A-Z' 'a-z')${p#*:}" ;;
+  esac
+  printf '%s' "$p"
 }
 
 DEST="$(norm "$DEST")"
@@ -223,7 +228,14 @@ install_bin() {
   if ! mkdir -p "$bin" 2>/dev/null; then
     return 0
   fi
-  printf '#!/usr/bin/env bash\nexec python3 "%s/devgraft.py" "$@"\n' "$DEST" > "$bin/devgraft"
+  printf '%s\n' '#!/usr/bin/env bash' \
+    'for py in python3 python py; do' \
+    '  if command -v "$py" >/dev/null 2>&1; then' \
+    "    exec \"\$py\" \"$DEST/devgraft.py\" \"\$@\"" \
+    '  fi' \
+    'done' \
+    "printf 'devgraft: no python interpreter on PATH\\n' >&2" \
+    'exit 1' > "$bin/devgraft"
   chmod +x "$bin/devgraft"
   printf 'cli: %s/devgraft\n' "$bin"
 }

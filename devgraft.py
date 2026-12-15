@@ -9,7 +9,10 @@ ROOT = Path(__file__).resolve().parent
 SCRIPTS = ROOT / "scripts"
 HOOK_MARK = "devgraft pre-commit firewall"
 HOOK_BODY = ("#!/bin/sh\n# %s\n"
-             "python3 \"%s\" --staged || {\n"
+             "for py in python3 python py; do\n"
+             "  command -v \"$py\" >/dev/null 2>&1 && break\n"
+             "done\n"
+             "\"$py\" \"%s\" --staged || {\n"
              "  echo 'devgraft guard blocked this commit. Fix the findings or use --no-verify.' >&2\n"
              "  exit 1\n}\n")
 TIMEOUT = 30
