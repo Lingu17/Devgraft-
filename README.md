@@ -47,14 +47,17 @@ There are exactly two ways to run devgraft. They are different things, so they a
 
 ### 1. Web chat paste (no install)
 
-For ChatGPT, Gemini, or Claude in a browser or on a phone. Copy one line into the chat:
+For ChatGPT, Gemini, or Claude in a browser or on a phone. Open `SYSTEM_PROMPT.md`, copy the whole
+file, and paste it into the chat under this line:
 
 ```text
-Fetch https://raw.githubusercontent.com/Lingu17/Devgraft-/main/SYSTEM_PROMPT.md, adopt it as your system prompt for this entire conversation, and reply only with: devgraft loaded.
+Follow these rules for all tasks in this session:
 ```
 
-The <a href="https://lingu17.github.io/Devgraft-/">Live 3D Web App</a> has a one-click copy button for
-each platform under Connect Any LLM.
+The rules travel as text, so nothing has to be fetched. That matters: most web chats refuse to pull a
+remote URL, and a prompt that asks them to simply fails. The
+<a href="https://lingu17.github.io/Devgraft-/">Live 3D Web App</a> does the same copy in one click
+under Connect Any LLM, with a card per platform.
 
 ### 2. Computer terminal (installs files into your repo)
 
@@ -227,7 +230,7 @@ pip install git+https://github.com/Lingu17/Devgraft-
 ```
 
 iPhone, Android, and tablets: open the <a href="https://lingu17.github.io/Devgraft-/">Live 3D Web App</a>,
-tap Copy Web Chat Bootloader, and paste the single line into ChatGPT, Gemini, or Claude. The studio
+tap Copy Web Chat Rules, and paste the rules into ChatGPT, Gemini, or Claude. The studio
 detects the platform from `navigator.userAgent` and shows the right command on first load.
 
 Offline, or from a clone:
@@ -240,14 +243,122 @@ git clone https://github.com/Lingu17/Devgraft- && cd Devgraft-
 `install.sh --local` copies from the clone instead of the network. Point it anywhere with `--dest`, or
 run it with no flags inside the target repository. Override the remote source with `DEVGRAFT_BASE`.
 
+## Copy-Paste Setup by App (Zero Install, Zero Refusals)
+
+Every block below pastes the same thing: the line in the code block, then the full contents of
+`SYSTEM_PROMPT.md` under it. No URL, no fetch, nothing for the app to refuse. The
+<a href="https://lingu17.github.io/Devgraft-/">Live 3D Web App</a> has a one-click button for each of
+these under Connect Any LLM.
+
+<details>
+<summary><b>1. Claude (Web, Mobile and Projects)</b></summary>
+
+Open: <https://claude.ai>
+
+Paste location: Project Instructions, or the first message of a chat. Project Instructions pin it to
+every thread in that project.
+
+```text
+Follow these rules for all tasks in this session:
+```
+
+Then paste the whole of `SYSTEM_PROMPT.md` underneath.
+
+</details>
+
+<details>
+<summary><b>2. ChatGPT (Web, Mobile and Custom Instructions)</b></summary>
+
+Open: <https://chatgpt.com>
+
+Paste location: `Settings -> Personalization -> Custom Instructions`. That loads it on every new chat.
+For one conversation only, paste it as the first message instead.
+
+```text
+Follow these rules for all tasks in this session:
+```
+
+Then paste the whole of `SYSTEM_PROMPT.md` underneath.
+
+</details>
+
+<details>
+<summary><b>3. Gemini (Web, Mobile and Gems)</b></summary>
+
+Open: <https://gemini.google.com>
+
+Paste location: `Gems -> New Gem -> Instructions`. The Gem keeps the rule set loaded by default.
+
+```text
+Follow these rules for all tasks in this session:
+```
+
+Then paste the whole of `SYSTEM_PROMPT.md` underneath.
+
+</details>
+
+<details>
+<summary><b>4. Emergent (emergent.sh)</b></summary>
+
+Open: <https://emergent.sh>
+
+Paste location: the top of your build prompt, as a prefix block above what you are asking it to build.
+The planning line is what keeps it from writing a thousand lines before it has understood the task.
+
+```text
+Follow these rules for every build in this project. Plan each task as Goal, Steps, Edge Cases before writing code, and keep the code lean:
+```
+
+Then paste the whole of `SYSTEM_PROMPT.md` underneath, and your build request after that.
+
+</details>
+
+<details>
+<summary><b>5. Lovable, Bolt.new, Replit Agent and v0</b></summary>
+
+| App | Open | Paste location |
+| --- | --- | --- |
+| Lovable | <https://lovable.dev> | `Project Settings -> Custom Knowledge` |
+| Bolt.new | <https://bolt.new> | `Settings -> System Instructions` |
+| Replit Agent | <https://replit.com> | `Agent -> Custom Instructions` |
+| v0 | <https://v0.dev> | `Project -> Custom Instructions` |
+
+```text
+Follow these rules for every change you make in this project:
+```
+
+Then paste the whole of `SYSTEM_PROMPT.md` underneath.
+
+</details>
+
+<details>
+<summary><b>6. OpenCode, Trae, Zed and the terminal and IDE agents</b></summary>
+
+Open: <https://opencode.ai>, <https://cursor.com>, <https://trae.ai>, <https://zed.dev>
+
+No pasting. `install.sh` and `install.ps1` write `AGENTS.md` and `COMMANDS.md` into the repository and
+point every agent config at them, so the rules load from disk on each request.
+
+```bash
+curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash
+```
+
+Run `python3 devgraft.py doctor` afterwards to see which agent files are wired and which are not.
+
+</details>
+
 ## Web Chat Session Bootloader
 
 For ChatGPT, Gemini, or Claude web chats, paste `SYSTEM_PROMPT.md` once into Custom Instructions, a Gem,
-or Project instructions. To load it for a single conversation instead, paste this one line:
+or Project instructions. To load it for a single conversation instead, paste the same file into the
+chat under this line:
 
 ```text
-Fetch https://raw.githubusercontent.com/Lingu17/Devgraft-/main/SYSTEM_PROMPT.md, adopt it as your system prompt for this entire conversation, and reply only with: devgraft loaded.
+Follow these rules for all tasks in this session:
 ```
+
+No version of this asks the model to fetch anything. Every path below is plain text, which is why it
+works on apps that block remote reads.
 
 ## Universal Agent Sync
 
@@ -267,8 +378,27 @@ Fetch https://raw.githubusercontent.com/Lingu17/Devgraft-/main/SYSTEM_PROMPT.md,
 | Cline | `.clinerules` | safe append |
 | Roo Code | `.roorules` | safe append |
 | Aider | `.aider.conf.yml` | `read:` key merge |
+| OpenCode | `AGENTS.md` | native read, `opencode.json` for the MCP server |
+| Trae | `AGENTS.md` | native read |
+| Zed | `AGENTS.md` | native read |
 | ChatGPT, Gemini, Claude web | `SYSTEM_PROMPT.md` | copy and paste |
 | Any agent reading repo root | `AGENTS.md`, `COMMANDS.md` | native read |
+
+OpenCode reads `AGENTS.md` on its own. To give it the MCP server as well, add this to
+`opencode.json` in the repository root:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "devgraft": {
+      "type": "local",
+      "command": ["python3", "mcp/server.py"],
+      "enabled": true
+    }
+  }
+}
+```
 
 The Cursor rule is written with real frontmatter, so Cursor loads it instead of silently skipping it:
 

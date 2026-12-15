@@ -70,13 +70,15 @@ IMG_SRC = re.compile(r'<img src="([^"]+)"')
 ASCII_ART = re.compile(r"^\s{4,}[|v]\s*$", re.M)
 PS1 = "install.ps1"
 OWNER_REPO = "Lingu17/Devgraft-"
+# github.com also hosts product pages that are not repositories.
+GH_PRODUCT = {"features/copilot"}
 URL_ANY = re.compile(r"https://[^\s\"'`<>)\]}]+")
 URL_SPLIT = re.compile(r"https://[^\s`\"'<>)\]]*\s+[A-Za-z0-9_.-]+/")
 IEX_SPLIT = re.compile(r"\|\s*iex\s+-\s")
 STALE_COUNTS = ["35 pillars", "35 Pillars", "capped at 75 lines"]
 PS_INSTALL = "irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1"
 DEAD_HOSTS = ["https://" + "githubusercontent.com", "https://" + "github.io"]
-PATH_RULES = {"github.com": ("/Lingu17/Devgraft-", "/search"),
+PATH_RULES = {"github.com": ("/Lingu17/Devgraft-", "/search", "/features"),
               "api.github.com": ("/search",),
               "api.stackexchange.com": ("/2.3",),
               "stackoverflow.com": ("/search",),
@@ -105,6 +107,20 @@ PS1_KEYS = ["#Requires -Version 5.1", "[switch]$Local", "$ErrorActionPreference"
 XPLAT_KEYS = ["install.ps1", "PowerShell", "iPhone", "Android", "tablets", "Git Bash",
               "irm https://", "navigator.userAgent"]
 WEB = "docs/index.html"
+EMBED = re.compile(r'<script type="text/plain" id="system-prompt">.*?</script>', re.S)
+RULES_PREFIX = "Follow these rules for all tasks in this session:"
+COPY_BUTTONS = ["claude", "chatgpt", "gemini", "emergent", "lovable", "bolt", "replit", "v0",
+                "opencode", "cursor", "claudecode", "geminicli", "copilot", "trae", "zed",
+                "full", "raw"]
+APP_LINKS = {"Claude": "https://claude.ai", "ChatGPT": "https://chatgpt.com",
+             "Gemini": "https://gemini.google.com", "Emergent": "https://emergent.sh",
+             "Lovable": "https://lovable.dev", "Bolt.new": "https://bolt.new",
+             "Replit Agent": "https://replit.com", "v0": "https://v0.dev",
+             "OpenCode": "https://opencode.ai", "Cursor": "https://cursor.com"}
+PLATFORMS = ["Claude", "ChatGPT", "Gemini", "Emergent", "Lovable", "Bolt", "Replit", "v0"]
+PASTE_SPOTS = ["Project Instructions", "Settings -> Personalization -> Custom Instructions",
+               "Gems -> New Gem -> Instructions", "Custom Knowledge", "System Instructions",
+               "Custom Instructions", "build prompt"]
 WEB_IDS = ["lattice", "status-badge", "motion-toggle", "repo-link", "eta-bar", "eta-stages",
            "eta-summary", "cmdk", "cmdk-open", "cmdk-input", "cmdk-list", "key-toggle",
            "key-drawer", "m-bar-tokens", "m-bar-lines", "module-a", "module-b",
@@ -112,16 +128,22 @@ WEB_IDS = ["lattice", "status-badge", "motion-toggle", "repo-link", "eta-bar", "
            "wb-in", "wb-out", "wb-run", "wb-copy", "m-tokens", "m-lines", "preset-grid",
            "demo-before", "demo-after", "pillar-filter", "pillar-grid", "agent-grid",
            "install-cmd", "copy-install", "copy-bootloader", "hero-stage", "module-llm",
-           "copy-claude", "copy-chatgpt", "copy-gemini", "copy-raw", "open-prompt", "llm-status"]
+           "copy-claude", "copy-chatgpt", "copy-gemini", "copy-raw", "open-prompt", "llm-status",
+           "copy-emergent", "copy-lovable", "copy-bolt", "copy-replit", "copy-v0", "copy-opencode",
+           "copy-full", "app-filter", "app-grid"]
 FULLBLEED = ["max-width:100%", "padding:0 clamp(20px,3vw,48px) 96px",
              "grid-template-columns:minmax(0,1.05fr)", ".hero-copy", ".hero-stage",
              "stageShift", "rig.position.x"]
 NO_CLAMP = ["max-width:1200px", "max-width:1240px", "max-width:880px"]
-LLM_LABELS = ["Connect Any LLM", "Copy for Claude", "Copy for ChatGPT", "Copy for Gemini",
-              "Copy Raw URL", "View on GitHub", "Web or Projects", "Chat or Custom Instructions",
-              "Web or Gems", "SYSTEM_PROMPT.md"]
-LLM_KEYS = ["LLM_COPY", "flashCopy", "claude:", "chatgpt:", "gemini:", "raw:",
-            "adopt it as your system prompt", "devgraft loaded",
+LLM_LABELS = ["Connect Any App", "Copy Rules for Claude", "Copy Rules for ChatGPT",
+              "Copy Rules for Gemini", "Copy Setup for Emergent", "Copy Setup for Lovable",
+              "Copy Setup for Bolt.new", "Copy Setup for Replit Agent", "Copy Setup for v0",
+              "Copy Setup for OpenCode", "Copy Full SYSTEM_PROMPT.md", "Copy Raw URL",
+              "View on GitHub", "Where to paste", "Web, Mobile and Projects",
+              "Web &amp; Mobile Chats", "AI App Builders", "IDEs &amp; CLIs", "SYSTEM_PROMPT.md"]
+LLM_KEYS = ["LLM_COPY", "flashCopy", "claude:", "chatgpt:", "gemini:", "raw:", "emergent:",
+            "lovable:", "bolt:", "replit:", "v0:", "opencode:", "full:", "FULL_RULES",
+            "EMERGENT_PREFIX", "BUILDER_PREFIX", "OPENCODE_JSON", "app-filter", "app-grid",
             "https://github.com/Lingu17/Devgraft-/blob/main/SYSTEM_PROMPT.md"]
 WEB_MODES = ["/prompt", "/trim", "/human", "/review"]
 WEB_DEMOS = ["Messy Thought -> Spec", "36-Line AI Bloat -> 3-Line Human Code",
@@ -129,7 +151,9 @@ WEB_DEMOS = ["Messy Thought -> Spec", "36-Line AI Bloat -> 3-Line Human Code",
 WEB_AGENTS = ["Gemini CLI", "Claude Code", "Cursor", "GitHub Copilot", "Windsurf", "Cline",
               "Roo Code", "Codex", "Aider"]
 WEB_HOSTS = {"cdnjs.cloudflare.com", "generativelanguage.googleapis.com", "api.groq.com",
-             "raw.githubusercontent.com", "github.com"}
+             "raw.githubusercontent.com", "github.com", "claude.ai", "chatgpt.com",
+             "gemini.google.com", "emergent.sh", "lovable.dev", "bolt.new", "replit.com",
+             "v0.dev", "opencode.ai", "cursor.com", "trae.ai", "zed.dev"}
 REPO_URL = "https://github.com/Lingu17/Devgraft-"
 PAGES_URL = "https://lingu17.github.io/Devgraft-/"
 URL_TOKEN = re.compile(r"https://([a-z0-9.-]+)")
@@ -221,6 +245,8 @@ def run(cmd, cwd=None, env=None):
 def strip_quoted(rel, text):
     if rel.endswith(".md"):
         return CODE_SPAN.sub("", FENCE.sub("", text))
+    if rel == WEB:
+        return EMBED.sub("", text)
     return text
 
 
@@ -450,7 +476,7 @@ def web_modules(r, text):
     for a in WEB_AGENTS:
         r.check('"%s"' % a in text, "web: missing agent %s" % a)
     r.check("curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash" in text, "web: no install command")
-    r.check("SYSTEM_PROMPT.md, adopt it as your system prompt" in text, "web: no bootloader text")
+    r.check("var BOOTLOADER = FULL_RULES;" in text, "web: bootloader does not carry the rules")
     r.check("Token savings" in text, "web: no token metric")
     r.check("Line reduction" in text, "web: no line metric")
 
@@ -476,6 +502,77 @@ def web_safety(r, text):
     r.check("rgba(255,255,255,0.08)" in text, "web: hairline border")
 
 
+def web_clipboard(r, text):
+    """A web chat refuses to fetch a url, so the button has to carry the rules themselves."""
+    block = EMBED.search(text)
+    r.check(block is not None, "web: SYSTEM_PROMPT.md not embedded for the copy buttons")
+    if block:
+        body = block.group(0)
+        inner = body[body.index(">") + 1:body.rindex("</script>")]
+        r.check(inner.strip() == read(os.path.join(ROOT, "SYSTEM_PROMPT.md")).strip(),
+                "web: embedded rules drifted from SYSTEM_PROMPT.md")
+        r.check("Pillar 38 " in inner, "web: embedded rules are stale")
+        r.check(len(inner) > 12000, "web: embedded rules truncated")
+    r.check('RULES_PREFIX = "%s"' % RULES_PREFIX in text, "web: no clipboard prefix")
+    r.check('var FULL_RULES = RULES_PREFIX + "\\n\\n" + RULES' in text,
+            "web: prefix not joined to the rules")
+    r.check('el("system-prompt").textContent' in text, "web: rules never read from the dom")
+    start = text.find("var LLM_COPY")
+    table = text[start:text.find("};", start)] if start >= 0 else ""
+    r.check(bool(table), "web: LLM_COPY table missing")
+    for name in ("claude", "chatgpt", "gemini"):
+        r.check("%s: FULL_RULES," % name in table, "web: %s button still copies a link" % name)
+    r.check("Fetch " not in table, "web: a copy button still sends a fetch instruction")
+    r.check('raw: RAW + "/SYSTEM_PROMPT.md"' in table, "web: raw button should stay a url")
+    r.check("Raw url copied" in text, "web: raw copy has no distinct message")
+    r.check("of rules copied" in text, "web: no size feedback on a rules copy")
+
+
+def app_cards(r, text):
+    """A card with no payload copies undefined, so ids and keys are matched both ways."""
+    grid = text[text.find('<div class="llm" id="app-grid">'):text.find('id="llm-status"')]
+    r.check(bool(grid), "web: app grid missing")
+    ids = sorted(set(re.findall(r'id="copy-([a-z0-9]+)"', grid)))
+    start = text.find("var LLM_COPY")
+    table = text[start:text.find("};", start)] if start >= 0 else ""
+    keys = sorted(set(re.findall(r"^  ([a-z0-9]+):", table, re.M)))
+    r.check(ids == sorted(COPY_BUTTONS), "web: copy button ids drifted %r" % ids)
+    r.check(keys == sorted(COPY_BUTTONS), "web: LLM_COPY keys drifted %r" % keys)
+    for name in COPY_BUTTONS:
+        r.check(name in ids, "web: no card for %s" % name)
+        r.check(name in keys, "web: no clipboard payload for %s" % name)
+    for name, url in sorted(APP_LINKS.items()):
+        r.check('href="%s" rel="noopener" target="_blank">Open %s</a>' % (url, name) in text,
+                "web: no outbound link for %s" % name)
+    for cat in ("chat", "builder", "ide"):
+        r.check('data-cat="%s"' % cat in text, "web: no card in category %s" % cat)
+        r.check('role="tab" data-cat="%s"' % cat in text, "web: no filter tab for %s" % cat)
+    r.check(grid.count('class="llm-card" data-cat=') == len(COPY_BUTTONS),
+            "web: a card is missing its category")
+    r.check(grid.count("Where to paste:") >= 15, "web: cards without paste instructions")
+    r.check("OPENCODE_JSON" in text and "opencode.ai/config.json" in text,
+            "web: opencode config not offered")
+
+
+def no_fetch_prompts(r):
+    for rel in ("README.md", WEB, "SYSTEM_PROMPT.md"):
+        text = read(os.path.join(ROOT, rel))
+        r.check("Fetch https://" not in text, "%s: a fetch prompt remains" % rel)
+        r.check("Fetch " + '"' + " + RAW" not in text, "%s: a built fetch prompt remains" % rel)
+    readme = read(os.path.join(ROOT, "README.md"))
+    r.check("Copy-Paste Setup by App" in readme, "README.md: no per-app setup section")
+    for name in PLATFORMS + ["OpenCode", "Trae", "Zed"]:
+        r.check(name in readme, "README.md: no setup block for %s" % name)
+    for name, url in sorted(APP_LINKS.items()):
+        r.check(url in readme, "README.md: no link for %s" % name)
+    for spot in PASTE_SPOTS:
+        r.check(spot in readme, "README.md: paste location %s missing" % spot)
+    r.check(readme.count("<details>") >= 6, "README.md: setup blocks are not collapsible")
+    r.check(readme.count("<details>") == readme.count("</details>"),
+            "README.md: unbalanced details blocks")
+    r.check(RULES_PREFIX in readme, "README.md: no prefix line to paste")
+
+
 def web_audit(r):
     t, f = r.total, len(r.fails)
     text = read(os.path.join(ROOT, WEB))
@@ -487,6 +584,12 @@ def web_audit(r):
            lambda: web_modules(r, text))
     r.link("key handling", "localStorage only, approved hosts, no eval",
            lambda: web_safety(r, text))
+    r.link("llm clipboard", "every button carries the rules, not a url",
+           lambda: web_clipboard(r, text))
+    r.link("app cards", "a card, a payload, and a link for every platform",
+           lambda: app_cards(r, text))
+    r.link("zero fetch prompts", "no remote read for any app to refuse",
+           lambda: no_fetch_prompts(r))
     readme = read(os.path.join(ROOT, "README.md"))
     r.check("Live 3D Web App" in readme, "README.md: no live app section")
     r.check(PAGES_URL in readme, "README.md: no pages url")
@@ -549,6 +652,8 @@ def placeholder_audit(r):
         for stale in STALE:
             r.check(stale not in low, "%s: placeholder %s" % (rel, stale))
         for owner_repo in sorted(set(GH_URL.findall(text))):
+            if owner_repo in GH_PRODUCT:
+                continue
             r.check(owner_repo == OWNER_REPO, "%s: wrong repo url %s" % (rel, owner_repo))
         for owner_repo in sorted(set(RAW_URL.findall(text))):
             r.check(owner_repo == OWNER_REPO, "%s: wrong raw url %s" % (rel, owner_repo))
@@ -929,7 +1034,7 @@ def llm_bar(r):
         r.check(key in text, "web: llm bar missing %s" % key)
     for key in LLM_KEYS:
         r.check(key in text, "web: llm copy missing %s" % key)
-    for name in ("claude", "chatgpt", "gemini", "raw"):
+    for name in COPY_BUTTONS:
         r.check('id="copy-%s"' % name in text, "web: no %s copy button" % name)
     r.check('"Copied"' in text, "web: no copied feedback")
     r.check(text.count("flashCopy(") >= 4, "web: copy feedback not wired to every button")
@@ -1228,8 +1333,13 @@ def doctor_loop(r, work):
     with open(os.path.join(root, ".gitignore"), "w", encoding="utf-8") as fh:
         fh.write("dist\n")
     res = install(root)
-    r.check(res.returncode == 0, "doctor loop: install exit %d" % res.returncode)
-    mdc = read(os.path.join(root, ".cursor", "rules", "devgraft.mdc")).split("---")
+    r.check(res.returncode == 0, "doctor loop: install exit %d, stderr %r"
+            % (res.returncode, res.stderr.strip()[-300:]))
+    rule = os.path.join(root, ".cursor", "rules", "devgraft.mdc")
+    if not r.check(os.path.isfile(rule), "doctor loop: no mdc written, stdout %r"
+                   % res.stdout.strip()[-300:]):
+        return
+    mdc = read(rule).split("---")
     r.check(len(mdc) >= 3, "doctor loop: mdc frontmatter blocks")
     front = [l for l in mdc[1].strip().splitlines() if l.strip()]
     r.check(len(front) == 2, "doctor loop: frontmatter key count")
@@ -1977,7 +2087,7 @@ def write_report(r, secs):
 def main():
     r = Report()
     t0 = time.time()
-    work = tempfile.mkdtemp(prefix="devgraft_verify_")
+    work = os.path.realpath(tempfile.mkdtemp(prefix="devgraft_verify_"))
     try:
         static_audit(r)
         pipeline_audit(r)
