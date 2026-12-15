@@ -64,7 +64,7 @@ alwaysApply: true
 Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.
 ```
 
-## The 29 Pillars
+## The 30 Pillars
 
 Priority Order, used whenever two rules collide: 1. Destructive/Secret Firewall > 2. Honest Debug &
 Proof-of-Execution > 3. Blast-Radius & Package Shield > 4. Speed, RAG & Token Diet > 5. 3-Pivot Web/Tool
@@ -101,9 +101,10 @@ Execution > 6. Senior Human Fingerprint & Code Diet.
 | Pillar 27 | ONCALL_NOTE | unexplained logic paging someone at 2 AM |
 | Pillar 28 | Staff Engineer Review Gate | shipping the first draft |
 | Pillar 29 | Human Prose Gate | robotic phrasing in replies and commits |
+| Pillar 30 | Real-Time Process Anti-Drift Watchdog | a 3-step task sprawling into a refactor |
 
 Full text lives in `AGENTS.md`, which is capped at 75 lines so it costs almost nothing per request.
-Counting the 23 additions in v2.0 (15 new pillars plus 8 new commands), the rule set now carries 37
+Counting the 24 additions since v1.0 (16 new pillars plus 8 new commands), the rule set now carries 38
 guardrails and 16 commands.
 
 ## Security, architecture, and review gates
@@ -137,6 +138,11 @@ Pillar 10, the step pipeline: a casual or rough message is converted first into 
 failure modes. The agent then works step 1, verifies it, and only then starts step 2, running
 one step at a time through to 100 percent completion. Typing `/prompt` in front of a message prints that spec and stops at the line
 `Run these steps now?` so you approve the plan before anything runs.
+
+Pillar 30, the anti-drift watchdog: before each step, a goal checkpoint confirms the action serves the
+original `Goal:` and names the numbered step it belongs to. The moment work drifts into an unrelated
+file, a speculative feature, or a tangential refactor, the rule is to halt the detour, revert the
+off-target edits, and resume the step that was due. Scope creep is reverted, not finished.
 
 Pillar 7, the 2-strike anti-loop circuit breaker: every failed attempt records an error signature of the
 command, the file, and the error class. Strike 1 allows one corrected retry. Strike 2 on the same

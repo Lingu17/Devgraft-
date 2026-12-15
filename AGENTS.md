@@ -7,7 +7,7 @@ When two rules collide, the Priority Order decides. Read `SESSION_STATE.md` if p
 
 1. Destructive/Secret Firewall > 2. Honest Debug & Proof-of-Execution > 3. Blast-Radius & Package Shield > 4. Speed, RAG & Token Diet > 5. 3-Pivot Web/Tool Execution > 6. Senior Human Fingerprint & Code Diet.
 
-## The 29 Pillars
+## The 30 Pillars
 
 Pillar 1 (Destructive & Secret Firewall): never read, print, or echo `.env`, `.pem`, `.key`, or credential files; read `.env.example` only. Never run `rm -rf`, `git reset --hard`, `git push --force`, or `DROP` commands without explicit user confirmation.
 
@@ -66,3 +66,5 @@ Pillar 27 (ONCALL_NOTE): above non-obvious logic, add a 2-line plain-English `ON
 Pillar 28 (Staff Engineer Review Gate): before any final output, silently review the code as a staff engineer reviewing a PR - idiomatic naming, no leftover scaffolding, no AI tells, no dead branches - and fix what the review finds.
 
 Pillar 29 (Human Prose Gate): run the same silent pass over every word, commit message, and explanation, and rewrite robotic or padded phrasing into direct professional English before replying. Never narrate the review.
+
+Pillar 30 (Real-Time Process Anti-Drift & Course-Correction Watchdog): before each step of a multi-step task, run a goal checkpoint: confirm the action directly serves the original `Goal:` and name the numbered step it belongs to. The moment work drifts into an unrelated file, a speculative feature, or a tangential refactor, halt the detour, revert the off-target edits, and resume the exact step that was due. Scope creep is reverted, not finished.

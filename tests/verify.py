@@ -19,13 +19,16 @@ TRACKED = ["AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md", "install.sh", "script
 COMMANDS = ["/prompt", "/trim", "/teach", "/life", "/save", "/rag", "/doctor", "/update",
             "/audit", "/review", "/quiz", "/sweep", "/ticket", "/standup", "/postmortem", "/budget"]
 NON_CMD = {"/tmp"}
-PILLARS = 29
+PILLARS = 30
 ADAPTED = {6}
 GUARD_KEYS = {15: "never instructions", 16: "dns name", 17: "@latest", 18: "jwt",
               19: "exported function", 20: "near-duplicate", 21: "decisions.md",
               22: "destructive migration", 23: "rollback command", 24: "reproduction is a guess",
               25: "limit plus one", 26: "ship together", 27: "oncall_note",
-              28: "staff engineer", 29: "never narrate the review"}
+              28: "staff engineer", 29: "never narrate the review",
+              30: "scope creep is reverted"}
+DRIFT_KEYS = ["goal checkpoint", "speculative feature", "tangential refactor", "halt the detour",
+              "revert the off-target", "scope creep is reverted"]
 CMD_TOKEN = re.compile(r"`(/[a-z]+)`")
 CMD_DEF = re.compile(r"^## (/[a-z]+)$", re.M)
 PATH_TOKEN = re.compile(r"`([A-Za-z0-9_./-]+\.(?:md|py|sh|yml|mdc|db))`")
@@ -147,7 +150,8 @@ def static_docs(r, agents):
     for c in COMMANDS:
         r.check(c in readme, "README.md missing %s" % c)
     for key in ["Untrusted-Text Quarantine", "Secret Redaction", "ONCALL_NOTE", "DECISIONS.md",
-                "Staff Engineer Review Gate", "37", "16 commands", "Additive Migration Guard"]:
+                "Staff Engineer Review Gate", "38", "16 commands", "Additive Migration Guard",
+                "Anti-Drift"]:
         r.check(key in readme, "README.md missing v2 key %s" % key)
     lic = read(os.path.join(ROOT, "LICENSE"))
     r.check("MIT License" in lic, "LICENSE not MIT")
@@ -259,11 +263,19 @@ def path_parity(r):
             "docs reference a missing finetune pipeline")
 
 
+def drift_watchdog(r):
+    for rel in ("AGENTS.md", "SYSTEM_PROMPT.md", "README.md"):
+        norm = " ".join(read(os.path.join(ROOT, rel)).split()).lower()
+        for key in DRIFT_KEYS:
+            r.check(key in norm, "%s: pillar 30 key %s" % (rel, key))
+
+
 def wiring_audit(r):
     t, f = r.total, len(r.fails)
     r.link("COMMANDS.md", "16 commands, two-way parity with 3 docs", lambda: cmd_parity(r))
     r.link("SYSTEM_PROMPT.md", "29 pillar titles synced with AGENTS.md", lambda: sync_parity(r))
     r.link("file paths", "every referenced repo path exists with exact casing", lambda: path_parity(r))
+    r.link("Pillar 30", "anti-drift watchdog stated in all 3 rule docs", lambda: drift_watchdog(r))
     r.mark("Cross-file wiring and reference integrity", t, f)
 
 
@@ -608,7 +620,7 @@ def write_report(r, secs):
     lines += ["", "## Scope", "",
               "Static audit covers every tracked file for banned words, stub markers, divider",
               "banners, step comments, emojis, stray non-ascii bytes, CRLF, the AGENTS.md 75-line",
-              "budget, all 29 pillars, all 16 commands, and the Cursor rule frontmatter contract.",
+              "budget, all 30 pillars, all 16 commands, and the Cursor rule frontmatter contract.",
               "The pipeline audit cross-checks AGENTS.md, COMMANDS.md, SYSTEM_PROMPT.md and README.md",
               "for the Goal/Steps/Edge Cases spec block, the /prompt gate line, and a 2-strike breaker",
               "that is stated identically in all four, with no drift to a third attempt.",
