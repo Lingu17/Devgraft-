@@ -5,6 +5,7 @@ import json
 import re
 import xml.etree.ElementTree as ET
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -1101,6 +1102,24 @@ def ui_audit(r):
     r.mark("Full-bleed layout and LLM connect audit", t, f)
 
 
+def rag_paths(r, root, rag):
+    """A backslash in the index makes every search header unmatchable off Linux."""
+    out = run([sys.executable, rag, "search", "rotate_keys"], cwd=root)
+    r.check("\\" not in out.stdout, "rag: a stored path carries os.sep %r" % out.stdout[:160])
+    db = os.path.join(root, ".rag_index.db")
+    if not r.check(os.path.isfile(db), "rag: no index to inspect"):
+        return
+    cx = sqlite3.connect(db)
+    rows = [row[0] for row in cx.execute("SELECT DISTINCT p FROM c")]
+    xref = [row[0] for row in cx.execute("SELECT DISTINCT path FROM xref")]
+    cx.close()
+    r.check(bool(rows), "rag: index holds no chunks")
+    for stored in rows + xref:
+        r.check("\\" not in stored, "rag: %r stored with a backslash" % stored)
+        r.check(not os.path.isabs(stored), "rag: %r stored as an absolute path" % stored)
+    r.check("relname" in read(os.path.join(ROOT, RAG)), "rag.py: no path normalizer")
+
+
 def rag_v3_static(r):
     text = read(os.path.join(ROOT, RAG))
     for key in RAG_KEYS:
@@ -1148,6 +1167,7 @@ def rag_v3_runtime(r, work):
 
 
 def rag_v3_queries(r, root, rag):
+    rag_paths(r, root, rag)
     out = run([sys.executable, rag, "search", "rotate_keys"], cwd=root)
     r.check(out.returncode == 0, "rag v3: search exit")
     head = [l for l in out.stdout.splitlines() if re.match(r"^\S+:\d+-\d+$", l)]

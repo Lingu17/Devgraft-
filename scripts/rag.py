@@ -19,6 +19,11 @@ def files(root):
                 yield os.path.join(base, n)
 
 
+def relname(path, root):
+    """Windows relpath yields app\\api.py, which no caller and no test can match."""
+    return os.path.relpath(path, root).replace(os.sep, "/")
+
+
 def read(path):
     with open(path, encoding="utf-8", errors="replace") as fh:
         return fh.read()
@@ -140,7 +145,7 @@ def trace(cx, root):
         return 0
     n = 0
     for path in files(root):
-        rel = os.path.relpath(path, root)
+        rel = relname(path, root)
         for i, line in enumerate(read(path).splitlines(), 1):
             for word in set(WORD.findall(line)):
                 if word in defs:
@@ -154,14 +159,14 @@ def index(root):
     seen, fresh, kept = set(), 0, 0
     for path in files(root):
         seen.add(path)
-        rel = os.path.relpath(path, root)
+        rel = relname(path, root)
         if not stale(cx, path):
             kept += 1
             continue
         fresh += put(cx, rel, path, read(path))
     gone = prune(cx, seen)
     for path in gone:
-        cx.execute("DELETE FROM c WHERE p=?", (os.path.relpath(path, root),))
+        cx.execute("DELETE FROM c WHERE p=?", (relname(path, root),))
     refs = trace(cx, root) if (fresh or gone) else -1
     cx.commit()
     cx.close()
