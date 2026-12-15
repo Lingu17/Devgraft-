@@ -28,10 +28,10 @@ jobs:
         shell: bash
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
@@ -44,18 +44,23 @@ jobs:
       - name: Name the failing assertions
         if: failure()
         run: |
-          if [ -f VERIFICATION_REPORT.md ]; then
-            sed -n '/## Sections/,$p' VERIFICATION_REPORT.md | tail -n 80
-          else
-            echo "the suite crashed before it could write VERIFICATION_REPORT.md"
-          fi
+          {
+            echo "## ${{ matrix.os }} failures"
+            echo '```text'
+            if [ -f VERIFICATION_REPORT.md ]; then
+              sed -n '/## Result/,$p' VERIFICATION_REPORT.md | head -n 60
+            else
+              echo "the suite crashed before it could write VERIFICATION_REPORT.md"
+            fi
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Prove the suite reproduces (Pillar 33)
         run: python3 tests/verify.py
 
       - name: Upload the report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: verification-report-${{ matrix.os }}
           path: VERIFICATION_REPORT.md

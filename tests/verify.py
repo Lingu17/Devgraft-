@@ -1307,7 +1307,8 @@ def dryrun_audit(r, work):
 def ci_audit(r):
     text = read(os.path.join(ROOT, CI))
     for key in ["name: CI", "on:", "push:", "pull_request:", "ubuntu-latest", "macos-latest",
-                "windows-latest", "actions/checkout@v4", "actions/setup-python@v5",
+                "windows-latest", "actions/checkout@v7", "actions/setup-python@v7",
+                "actions/upload-artifact@v7", "GITHUB_STEP_SUMMARY",
                 "python3 tests/verify.py", "scripts/guard.py", "shell: bash"]:
         r.check(key in text, "ci.yml: missing %s" % key)
     r.check(text.count("python3 tests/verify.py") >= 2, "ci.yml: suite not run twice")
