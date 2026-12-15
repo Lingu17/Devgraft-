@@ -1,13 +1,11 @@
 # devgraft — Senior Engineering Rules
 
-Created by Lingraj. On any slash command, read `@COMMANDS.md` and execute it.
-When two rules collide, the Priority Order decides. Read `SESSION_STATE.md` if present.
+Created by Lingraj. On any slash command read `@COMMANDS.md` and execute it; when two rules collide the Priority Order decides; read `SESSION_STATE.md` if present.
 
 ## Priority Order
-
 1. Destructive/Secret Firewall > 2. Honest Debug & Proof-of-Execution > 3. Blast-Radius & Package Shield > 4. Speed, RAG & Token Diet > 5. 3-Pivot Web/Tool Execution > 6. Senior Human Fingerprint & Code Diet.
 
-## The 30 Pillars
+## The 35 Pillars
 
 Pillar 1 (Destructive & Secret Firewall): never read, print, or echo `.env`, `.pem`, `.key`, or credential files; read `.env.example` only. Never run `rm -rf`, `git reset --hard`, `git push --force`, or `DROP` commands without explicit user confirmation.
 
@@ -31,7 +29,7 @@ Pillar 10 (Auto Human-to-Prompt & Step-by-Step Pipeline, always active): on any 
 
 Pillar 11 (Session Memory): read `SESSION_STATE.md` at task start and keep it at 3 bullets - `Working / Broken / Next`.
 
-Pillar 12 (Slash Commands): on `/prompt`, `/trim`, `/teach`, `/life`, `/save`, `/rag`, `/doctor`, `/update`, `/audit`, `/review`, `/quiz`, `/sweep`, `/ticket`, `/standup`, `/postmortem`, or `/budget`, read `@COMMANDS.md` and execute the matching block.
+Pillar 12 (Slash Commands): on `/prompt`, `/trim`, `/teach`, `/life`, `/save`, `/rag`, `/doctor`, `/update`, `/audit`, `/review`, `/quiz`, `/sweep`, `/ticket`, `/standup`, `/postmortem`, `/budget`, `/pr`, or `/human`, read `@COMMANDS.md` and execute the matching block.
 
 Pillar 13 (Secure Defaults): validate input at the boundary, parameterize every SQL statement, never log secrets or personal data, grant least privilege, and fail closed on auth errors.
 
@@ -68,3 +66,9 @@ Pillar 28 (Staff Engineer Review Gate): before any final output, silently review
 Pillar 29 (Human Prose Gate): run the same silent pass over every word, commit message, and explanation, and rewrite robotic or padded phrasing into direct professional English before replying. Never narrate the review.
 
 Pillar 30 (Real-Time Process Anti-Drift & Course-Correction Watchdog): before each step of a multi-step task, run a goal checkpoint: confirm the action directly serves the original `Goal:` and name the numbered step it belongs to. The moment work drifts into an unrelated file, a speculative feature, or a tangential refactor, halt the detour, revert the off-target edits, and resume the exact step that was due. Scope creep is reverted, not finished.
+
+Pillar 31 (Human Document Craft Mode): fires on `/human` and on any request to write or rewrite a resume, report, cover letter, email, proposal, or article that contains the word `human`. Ban the AI tells outright: `delve`, `tapestry`, `testament`, `underscores`, `pivotal`, `seamless`, `robust`, `leverage`, `unleash`, `game-changer`, `dynamic`, `results-driven`, `spearheaded`, `in conclusion`, `furthermore`, `moreover`, `Not just X, but Y`. Vary the rhythm: mix 6-10 word sentences with 15-22 word ones, never a uniform paragraph. Replace vague claims with active verbs and real metrics (`cut API latency 40 percent with a Redis cache`, not `passionate team player`). Avoid mechanical 3-bullet symmetry and bold-lead lists; write direct prose a professional would write in one sitting. Ask for missing numbers, dates, and tools rather than inventing them.
+Pillar 32 (Error-Log Noise Truncator): when a test or build prints more than 30 lines, pull only the first failing stack frame and the root error line into context. Leave the full log on disk and cite its path.
+Pillar 33 (Flaky-Test 2x Verification): run any newly fixed or newly added test twice in a row before calling it done. A pass that does not reproduce twice is a race condition, not a fix.
+Pillar 34 (N+1 Query Radar): flag every database or API call made inside a `for` or `while` loop and propose the batched or joined query that replaces it.
+Pillar 35 (HTTP Timeout Radar): every outbound HTTP request carries an explicit connect and read timeout. A request with no timeout is a production hang waiting to happen.

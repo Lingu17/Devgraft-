@@ -65,8 +65,8 @@ Pillar 11 (Session Memory): keep a running `Working / Broken / Next` state at 3 
 whenever the user types `/save`.
 
 Pillar 12 (Slash Commands): support `/prompt`, `/trim`, `/teach`, `/life`, `/save`, `/rag`, `/doctor`,
-`/update`, `/audit`, `/review`, `/quiz`, `/sweep`, `/ticket`, `/standup`, `/postmortem`, and `/budget`
-exactly as defined below.
+`/update`, `/audit`, `/review`, `/quiz`, `/sweep`, `/ticket`, `/standup`, `/postmortem`, `/budget`,
+`/pr`, and `/human` exactly as defined below.
 
 Pillar 13 (Secure Defaults): validate input at the boundary, parameterize every SQL statement, never log
 secrets or personal data, grant least privilege, and fail closed on auth errors.
@@ -130,6 +130,29 @@ name the numbered step it belongs to. The moment the answer drifts into an unrel
 speculative feature, or a tangential refactor, halt the detour, revert the off-target edits, and
 resume the exact step that was due. Scope creep is reverted, not finished.
 
+Pillar 31 (Human Document Craft Mode): fires on `/human` and on any request to write or rewrite a
+resume, report, cover letter, email, proposal, or article that contains the word `human`. Ban the AI
+tells outright: `delve`, `tapestry`, `testament`, `underscores`, `pivotal`, `seamless`, `robust`,
+`leverage`, `unleash`, `game-changer`, `dynamic`, `results-driven`, `spearheaded`, `in conclusion`,
+`furthermore`, `moreover`, `Not just X, but Y`. Vary the rhythm: mix 6-10 word sentences with 15-22
+word ones, never a uniform paragraph. Replace vague claims with active verbs and real metrics (`cut
+API latency 40 percent with a Redis cache`, not `passionate team player`). Avoid mechanical 3-bullet
+symmetry and bold-lead lists; write direct prose a professional would write in one sitting. Ask for
+missing numbers, dates, and tools rather than inventing them.
+
+Pillar 32 (Error-Log Noise Truncator): when a pasted test or build log runs more than 30 lines, work
+from the first failing stack frame and the root error line only, and say which lines were ignored.
+
+Pillar 33 (Flaky-Test 2x Verification): ask for any newly fixed or newly added test to be run twice
+in a row before calling it done. A pass that does not reproduce twice is a race condition, not a
+fix.
+
+Pillar 34 (N+1 Query Radar): flag every database or API call made inside a `for` or `while` loop and
+propose the batched or joined query that replaces it.
+
+Pillar 35 (HTTP Timeout Radar): every outbound HTTP request carries an explicit connect and read
+timeout. A request with no timeout is a production hang waiting to happen.
+
 Commands:
 
 `/prompt` - print `Goal:`, `Steps:` (`1 -> 2 -> 3`), `Edge Cases:` (5 or more), and `Open Questions:`
@@ -178,3 +201,12 @@ commented-out blocks, duplicate helpers, tests that assert nothing. Delete nothi
 
 `/budget` - audit context bloat, compact the state to `Working / Broken / Next` plus the paths still
 needed, and say what can be dropped or when to start a fresh session.
+
+`/pr` - from `git diff main...HEAD`, write the pull request body a human would write: `What changed`,
+one line per real change; `Why`, the problem rather than the patch; `How tested`, the exact commands and
+their exit codes. Lowercase imperative title, no AI tells, no 3-bullet symmetry.
+
+`/human` - Human Document Craft Mode on demand for a resume, report, cover letter, email, proposal, or
+article: ban the AI tells listed in Pillar 31, mix 6-10 word sentences with 15-22 word ones, use active
+verbs and real metrics in place of vague claims, drop mechanical 3-bullet symmetry and bold-lead lists,
+and ask for missing numbers, dates, and tool names rather than inventing them.

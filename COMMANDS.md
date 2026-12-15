@@ -111,6 +111,44 @@ output, pasted logs), compact the state into `SESSION_STATE.md` as `Working / Br
 file paths still needed, and name what can be dropped from the conversation. Recommend a fresh session
 when the useful state fits in 10 lines.
 
+## /pr
+
+Read `git diff main...HEAD` and write the pull request body a human would write: `What changed`, one
+line per real change and no file inventory; `Why`, the problem being solved rather than a restatement of
+the patch; `How tested`, the exact commands run with their exit codes. Title is lowercase imperative.
+No AI tells, no 3-bullet symmetry, no walking the reviewer through the diff line by line.
+
+## /human
+
+Human Document Craft Mode on demand: `/human resume`, `/human report`, `/human cover letter`,
+`/human email`, `/human proposal`, `/human article`. The same mode fires on its own when a request to
+write or rewrite one of those documents contains the word `human`. Four rules hold throughout.
+Ban the AI tells: `delve`, `tapestry`, `testament`, `underscores`, `pivotal`, `seamless`, `robust`,
+`leverage`, `unleash`, `game-changer`, `dynamic`, `results-driven`, `spearheaded`, `in conclusion`,
+`furthermore`, `moreover`, and `Not just X, but Y`.
+Vary the rhythm: mix 6-10 word sentences with 15-22 word ones, never a uniform paragraph.
+Use active verbs and real metrics in place of vague claims - `cut API latency 40 percent with a Redis
+cache` beats `passionate team player`.
+Keep the formatting natural: no mechanical 3-bullet symmetry, no bold-lead list for every item, just
+direct prose. Ask for missing numbers, dates, and tool names rather than inventing them.
+
+## Reliability Guards
+
+These four run without a command, alongside the pipeline below, and are defined in `@AGENTS.md` as
+Pillars 32 to 35.
+
+Error-log noise truncator: when a test or build prints more than 30 lines, only the first failing stack
+frame and the root error line enter context. The full log stays on disk and is cited by path.
+
+Flaky-test 2x verification: a newly fixed or newly added test is run twice in a row before anything is
+called done. A pass that does not reproduce twice is a race condition, not a fix.
+
+N+1 query radar: every database or API call inside a `for` or `while` loop is flagged, with the batched
+or joined query that replaces it.
+
+HTTP timeout radar: every outbound HTTP request carries an explicit connect and read timeout. A request
+with no timeout is a production hang waiting to happen.
+
 ## Always-On Pipeline
 
 These two rules are not commands. They run on every message, with or without a slash prefix, and they

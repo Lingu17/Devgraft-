@@ -64,7 +64,7 @@ alwaysApply: true
 Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.
 ```
 
-## The 30 Pillars
+## The 35 Pillars
 
 Priority Order, used whenever two rules collide: 1. Destructive/Secret Firewall > 2. Honest Debug &
 Proof-of-Execution > 3. Blast-Radius & Package Shield > 4. Speed, RAG & Token Diet > 5. 3-Pivot Web/Tool
@@ -102,10 +102,34 @@ Execution > 6. Senior Human Fingerprint & Code Diet.
 | Pillar 28 | Staff Engineer Review Gate | shipping the first draft |
 | Pillar 29 | Human Prose Gate | robotic phrasing in replies and commits |
 | Pillar 30 | Real-Time Process Anti-Drift Watchdog | a 3-step task sprawling into a refactor |
+| Pillar 31 | Human Document Craft Mode | resumes and reports that read as machine-written |
+| Pillar 32 | Error-Log Noise Truncator | 400 lines of log pasted to find one error |
+| Pillar 33 | Flaky-Test 2x Verification | a race condition shipped as a fix |
+| Pillar 34 | N+1 Query Radar | a query inside a loop reaching production |
+| Pillar 35 | HTTP Timeout Radar | an outbound call with no timeout |
 
 Full text lives in `AGENTS.md`, which is capped at 75 lines so it costs almost nothing per request.
-Counting the 24 additions since v1.0 (16 new pillars plus 8 new commands), the rule set now carries 38
-guardrails and 16 commands.
+v2.1 carries 35 always-on pillars and 18 on-demand commands, 53 rules in total.
+
+## Human document mode and reliability guards
+
+v2.1 adds five pillars. Pillar 31 is Human Document Craft Mode. It fires on `/human` and on any request
+to write or rewrite a resume, report, cover letter, email, proposal, or article that contains the word
+`human`. The mode bans the AI tells (`delve`, `testament`, `pivotal`, `results-driven`, `spearheaded`,
+`in conclusion`, `furthermore`, `moreover`, and the rest of the list in `AGENTS.md`), varies sentence
+rhythm by mixing 6-10 word sentences with 15-22 word ones, swaps vague claims for active verbs and real
+metrics, and drops mechanical 3-bullet symmetry and bold-lead lists. Missing numbers, dates, and tool
+names are asked for, never invented.
+
+Four reliability guards run alongside it. Pillar 32 truncates error-log noise: past 30 lines of output,
+only the first failing stack frame and the root error line enter context, with the full log cited by
+path. Pillar 33 runs any newly fixed test twice in a row, because a pass that does not reproduce twice
+is a race condition rather than a fix. Pillar 34 is the N+1 query radar, flagging database and API calls
+inside `for` and `while` loops. Pillar 35 requires an explicit connect and read timeout on every
+outbound HTTP request.
+
+The `/pr` command uses them: it reads `git diff main...HEAD` and writes `What changed`, `Why`, and
+`How tested` in the voice of the engineer who made the change.
 
 ## Security, architecture, and review gates
 
@@ -152,7 +176,7 @@ different library or stdlib approach, or split the step into smaller sub-steps.
 
 ## Commands
 
-All sixteen cost nothing until you type them.
+All eighteen cost nothing until you type them.
 
 | Command | Effect |
 | --- | --- |
@@ -172,6 +196,8 @@ All sixteen cost nothing until you type them.
 | `/standup` | `Shipped / Blocked / Next` from `git log` and `SESSION_STATE.md` |
 | `/postmortem` | messy logs turned into a blameless timeline and checklist |
 | `/budget` | context bloat audit and a compacted `SESSION_STATE.md` |
+| `/pr` | a PR body from `git diff main...HEAD`: `What changed`, `Why`, `How tested` |
+| `/human` | Human Document Craft Mode for a resume, report, email, or article |
 
 Definitions live in `COMMANDS.md`.
 

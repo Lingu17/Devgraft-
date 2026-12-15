@@ -17,22 +17,30 @@ PAYLOAD = ["AGENTS.md", "COMMANDS.md", "scripts/rag.py"]
 TRACKED = ["AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md", "install.sh", "scripts/rag.py",
            "benchmarks/before_after.md", "tests/verify.py", "README.md", "LICENSE"]
 COMMANDS = ["/prompt", "/trim", "/teach", "/life", "/save", "/rag", "/doctor", "/update",
-            "/audit", "/review", "/quiz", "/sweep", "/ticket", "/standup", "/postmortem", "/budget"]
+            "/audit", "/review", "/quiz", "/sweep", "/ticket", "/standup", "/postmortem", "/budget",
+            "/pr", "/human"]
 NON_CMD = {"/tmp"}
-PILLARS = 30
+PILLARS = 35
 ADAPTED = {6}
 GUARD_KEYS = {15: "never instructions", 16: "dns name", 17: "@latest", 18: "jwt",
               19: "exported function", 20: "near-duplicate", 21: "decisions.md",
               22: "destructive migration", 23: "rollback command", 24: "reproduction is a guess",
               25: "limit plus one", 26: "ship together", 27: "oncall_note",
               28: "staff engineer", 29: "never narrate the review",
-              30: "scope creep is reverted"}
+              30: "scope creep is reverted", 31: "human document craft",
+              32: "first failing stack frame", 33: "race condition, not a fix",
+              34: "batched or joined query", 35: "production hang"}
+HUMAN_KEYS = ["human document craft", "cover letter", "6-10 word", "15-22 word",
+              "active verbs and real metrics", "3-bullet symmetry"]
+GEM_KEYS = ["first failing stack frame", "twice in a row", "explicit connect and read timeout", "n+1"]
+PR_KEYS = ["git diff main...head", "what changed", "how tested"]
+RULE_DOCS = ["AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md", "README.md"]
 DRIFT_KEYS = ["goal checkpoint", "speculative feature", "tangential refactor", "halt the detour",
               "revert the off-target", "scope creep is reverted"]
 CMD_TOKEN = re.compile(r"`(/[a-z]+)`")
 CMD_DEF = re.compile(r"^## (/[a-z]+)$", re.M)
 PATH_TOKEN = re.compile(r"`([A-Za-z0-9_./-]+\.(?:md|py|sh|yml|mdc|db))`")
-PILLAR_HEAD = re.compile(r"Pillar (\d+) \(([^)]*)\)")
+PILLAR_HEAD = re.compile(r"^Pillar (\d+) \(([^)]*)\)", re.M)
 PRIORITY = ["Destructive/Secret Firewall", "Honest Debug & Proof-of-Execution",
             "Blast-Radius & Package Shield", "Speed, RAG & Token Diet",
             "3-Pivot Web/Tool Execution", "Senior Human Fingerprint & Code Diet"]
@@ -150,8 +158,8 @@ def static_docs(r, agents):
     for c in COMMANDS:
         r.check(c in readme, "README.md missing %s" % c)
     for key in ["Untrusted-Text Quarantine", "Secret Redaction", "ONCALL_NOTE", "DECISIONS.md",
-                "Staff Engineer Review Gate", "38", "16 commands", "Additive Migration Guard",
-                "Anti-Drift"]:
+                "Staff Engineer Review Gate", "53", "18 on-demand commands", "Anti-Drift",
+                "Additive Migration Guard", "Human Document Craft Mode"]:
         r.check(key in readme, "README.md missing v2 key %s" % key)
     lic = read(os.path.join(ROOT, "LICENSE"))
     r.check("MIT License" in lic, "LICENSE not MIT")
@@ -213,12 +221,8 @@ def pipeline_audit(r):
 
 
 def pillar_titles(rel):
-    out = {}
-    for b in [" ".join(x.split()) for x in read(os.path.join(ROOT, rel)).split("\n\n")]:
-        m = PILLAR_HEAD.match(b)
-        if m:
-            out[int(m.group(1))] = m.group(2)
-    return out
+    found = PILLAR_HEAD.findall(read(os.path.join(ROOT, rel)))
+    return {int(n): title for n, title in found}
 
 
 def cmd_parity(r):
@@ -270,12 +274,25 @@ def drift_watchdog(r):
             r.check(key in norm, "%s: pillar 30 key %s" % (rel, key))
 
 
+def human_mode(r):
+    for rel in RULE_DOCS:
+        norm = " ".join(read(os.path.join(ROOT, rel)).split()).lower()
+        for key in HUMAN_KEYS:
+            r.check(key in norm, "%s: human mode key %s" % (rel, key))
+        for key in GEM_KEYS:
+            r.check(key in norm, "%s: reliability key %s" % (rel, key))
+        if rel != "AGENTS.md":
+            for key in PR_KEYS:
+                r.check(key in norm, "%s: pr key %s" % (rel, key))
+
+
 def wiring_audit(r):
     t, f = r.total, len(r.fails)
     r.link("COMMANDS.md", "16 commands, two-way parity with 3 docs", lambda: cmd_parity(r))
     r.link("SYSTEM_PROMPT.md", "29 pillar titles synced with AGENTS.md", lambda: sync_parity(r))
     r.link("file paths", "every referenced repo path exists with exact casing", lambda: path_parity(r))
     r.link("Pillar 30", "anti-drift watchdog stated in all 3 rule docs", lambda: drift_watchdog(r))
+    r.link("Pillars 31-35", "human doc mode and reliability guards in all 4 docs", lambda: human_mode(r))
     r.mark("Cross-file wiring and reference integrity", t, f)
 
 
@@ -620,7 +637,7 @@ def write_report(r, secs):
     lines += ["", "## Scope", "",
               "Static audit covers every tracked file for banned words, stub markers, divider",
               "banners, step comments, emojis, stray non-ascii bytes, CRLF, the AGENTS.md 75-line",
-              "budget, all 30 pillars, all 16 commands, and the Cursor rule frontmatter contract.",
+              "budget, all 35 pillars, all 18 commands, and the Cursor rule frontmatter contract.",
               "The pipeline audit cross-checks AGENTS.md, COMMANDS.md, SYSTEM_PROMPT.md and README.md",
               "for the Goal/Steps/Edge Cases spec block, the /prompt gate line, and a 2-strike breaker",
               "that is stated identically in all four, with no drift to a third attempt.",
