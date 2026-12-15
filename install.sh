@@ -7,16 +7,18 @@ BASE="${DEVGRAFT_BASE:-https://raw.githubusercontent.com/Lingu17/Devgraft-/main}
 MODE="remote"
 SRC=""
 DEST="$PWD"
-PAYLOAD="AGENTS.md COMMANDS.md scripts/rag.py devgraft.py mcp/server.py"
+PAYLOAD="AGENTS.md COMMANDS.md scripts/rag.py scripts/guard.py scripts/verify_edit.py scripts/research.py devgraft.py mcp/server.py"
+DRY="no"
 TARGETS="GEMINI.md CLAUDE.md .cursorrules .github/copilot-instructions.md .windsurfrules .clinerules .roorules"
 
 usage() {
-  printf '%s\n' "usage: install.sh [--local] [--src DIR] [--dest DIR]"
+  printf '%s\n' "usage: install.sh [--local] [--dry-run] [--src DIR] [--dest DIR]"
 }
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --local) MODE="local" ;;
+    --dry-run) DRY="yes" ;;
     --src) SRC="${2:-}"; MODE="local"; shift ;;
     --dest) DEST="${2:-}"; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -29,6 +31,10 @@ if [ "$MODE" = "local" ] && [ -z "$SRC" ]; then
   SRC="$(cd "$(dirname "$0")" && pwd)"
 fi
 
+tag() {
+  printf '%-26s %s\n' "$1" "$2"
+}
+
 fetch() {
   rel="$1"
   out="$DEST/$rel"
@@ -37,9 +43,21 @@ fetch() {
       printf 'missing local source: %s\n' "$SRC/$rel" >&2
       exit 1
     fi
+    if [ -f "$out" ] && cmp -s "$SRC/$rel" "$out"; then
+      tag "[SKIP - ALREADY SYNCED]" "$rel"
+      return 0
+    fi
+    tag "[CREATE]" "$rel"
+    if [ "$DRY" = "yes" ]; then
+      return 0
+    fi
     if [ "$SRC/$rel" != "$out" ]; then
       cp "$SRC/$rel" "$out"
     fi
+    return 0
+  fi
+  tag "[CREATE]" "$rel"
+  if [ "$DRY" = "yes" ]; then
     return 0
   fi
   if command -v curl >/dev/null 2>&1; then
@@ -57,12 +75,22 @@ fetch() {
 add_exact() {
   f="$1"
   txt="$2"
+  rel="${f#$DEST/}"
+  if [ -f "$f" ] && grep -Fqx "$txt" "$f"; then
+    tag "[SKIP - ALREADY SYNCED]" "$rel"
+    return 0
+  fi
+  if [ -f "$f" ]; then
+    tag "[APPEND]" "$rel"
+  else
+    tag "[CREATE]" "$rel"
+  fi
+  if [ "$DRY" = "yes" ]; then
+    return 0
+  fi
   d="$(dirname "$f")"
   if [ ! -d "$d" ]; then
     mkdir -p "$d"
-  fi
-  if [ -f "$f" ] && grep -Fqx "$txt" "$f"; then
-    return 0
   fi
   if [ -s "$f" ] && [ -n "$(tail -c 1 "$f")" ]; then
     printf '\n' >> "$f"
@@ -72,7 +100,16 @@ add_exact() {
 
 write_mdc() {
   f="$DEST/.cursor/rules/devgraft.mdc"
-  printf -- '---\ndescription: devgraft Senior Engineer Rules\nalwaysApply: true\n---\n%s\n' "$PTR" > "$f"
+  body="$(printf -- '---\ndescription: devgraft Senior Engineer Rules\nalwaysApply: true\n---\n%s' "$PTR")"
+  if [ -f "$f" ] && [ "$(cat "$f")" = "$body" ]; then
+    tag "[SKIP - ALREADY SYNCED]" ".cursor/rules/devgraft.mdc"
+    return 0
+  fi
+  tag "[CREATE]" ".cursor/rules/devgraft.mdc"
+  if [ "$DRY" = "yes" ]; then
+    return 0
+  fi
+  printf '%s\n' "$body" > "$f"
 }
 
 add_read_item() {
@@ -94,6 +131,18 @@ add_read_item() {
 
 aider_cfg() {
   f="$DEST/.aider.conf.yml"
+  if [ -f "$f" ] && grep -Fq "AGENTS.md" "$f" && grep -Fq "COMMANDS.md" "$f"; then
+    tag "[SKIP - ALREADY SYNCED]" ".aider.conf.yml"
+    return 0
+  fi
+  if [ -f "$f" ]; then
+    tag "[APPEND]" ".aider.conf.yml"
+  else
+    tag "[CREATE]" ".aider.conf.yml"
+  fi
+  if [ "$DRY" = "yes" ]; then
+    return 0
+  fi
   if [ ! -f "$f" ]; then
     printf 'read: [AGENTS.md, COMMANDS.md]\n' > "$f"
     return 0
@@ -112,7 +161,13 @@ aider_cfg() {
   done
 }
 
-mkdir -p "$DEST" "$DEST/scripts" "$DEST/mcp" "$DEST/.cursor/rules" "$DEST/.github"
+if [ "$DRY" = "yes" ]; then
+  printf '%s\n' "devgraft dry run: no file will be written." ""
+fi
+
+if [ "$DRY" != "yes" ]; then
+  mkdir -p "$DEST" "$DEST/scripts" "$DEST/mcp" "$DEST/.cursor/rules" "$DEST/.github"
+fi
 
 for rel in $PAYLOAD; do
   fetch "$rel"
@@ -135,6 +190,10 @@ install_bin() {
   if [ -z "${HOME:-}" ]; then
     return 0
   fi
+  if [ "$DRY" = "yes" ]; then
+    tag "[CREATE]" "$bin/devgraft"
+    return 0
+  fi
   if ! mkdir -p "$bin" 2>/dev/null; then
     return 0
   fi
@@ -144,6 +203,11 @@ install_bin() {
 }
 
 install_bin
+
+if [ "$DRY" = "yes" ]; then
+  printf '%s\n' "" "Dry run complete. Rerun without --dry-run to apply."
+  exit 0
+fi
 
 printf '%s\n' "Welcome to devgraft" "Created by Lingraj" \
   "Synced across Gemini, Claude, Cursor, Copilot, Windsurf, Cline, Roo, Codex, and Aider."

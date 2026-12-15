@@ -272,7 +272,7 @@ footer{border-top:1px solid var(--hair);margin:56px 0 0;padding:26px 0 0;
     </svg>
     <span class="wordmark">devgraft <i>studio</i></span>
   </span>
-  <span class="badge" id="status-badge">v3.0 | 36 Pillars | 4,000+ Verified Checks</span>
+  <span class="badge" id="status-badge">v5.1 | 37 Pillars | 4,550+ Verified Checks</span>
   <span class="nav-sp"></span>
   <button class="btn" id="nav-menu" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">Menu</button>
   <span class="nav-links" id="nav-links">
@@ -287,7 +287,7 @@ footer{border-top:1px solid var(--hair);margin:56px 0 0;padding:26px 0 0;
 
 <header class="hero">
   <div class="hero-copy">
-    <span class="eyebrow">v3.0 - CLI, MCP server, and 36 pillars</span>
+    <span class="eyebrow">v5.1 - CLI, MCP server, and 37 pillars</span>
     <h1>Senior engineering instincts, <em>grafted onto every agent</em>.</h1>
     <p class="lede">One rule set for Codex, Claude Code, Gemini CLI, Cursor, Copilot, Windsurf, Cline,
     Roo, and Aider. Zero dependencies, zero build step, and a verification suite that has to exit clean
@@ -297,7 +297,7 @@ footer{border-top:1px solid var(--hair);margin:56px 0 0;padding:26px 0 0;
       <a class="btn" href="#module-d">Get the install command</a>
     </div>
     <div class="stats">
-      <span class="stat"><span class="v">36</span><span class="k"> pillars</span></span>
+      <span class="stat"><span class="v">37</span><span class="k"> pillars</span></span>
       <span class="stat"><span class="v">18</span><span class="k"> slash commands</span></span>
       <span class="stat"><span class="v">-87.2%</span><span class="k"> token burn</span></span>
       <span class="stat"><span class="v">0</span><span class="k"> dependencies</span></span>
@@ -455,7 +455,7 @@ footer{border-top:1px solid var(--hair);margin:56px 0 0;padding:26px 0 0;
 <section class="panel" id="module-c">
   <div class="sec-head">
     <h2>Guardrail inspector</h2>
-    <span class="tag">36 pillars</span>
+    <span class="tag">37 pillars</span>
   </div>
   <p class="sub">Filter the rule set. Selecting a card pulses the core on the stage behind this page.</p>
   <div class="row" style="margin-bottom:16px">
@@ -469,7 +469,9 @@ footer{border-top:1px solid var(--hair);margin:56px 0 0;padding:26px 0 0;
     <h2>Install dock</h2>
     <span class="tag">os aware</span>
   </div>
-  <p class="sub">Your platform is detected on load. Pick the agents you run and copy the exact command.</p>
+  <p class="sub">Two different things, listed apart. <b>Web chat paste</b> installs nothing and lives in
+  the Connect Any LLM section above. <b>Computer terminal</b> writes the rule files into a repository on
+  your machine, which is what this section does. Your platform is detected on load.</p>
   <div class="agents" id="agent-grid"></div>
   <div class="row" id="os-tabs" role="tablist" style="margin-bottom:14px">
     <button class="btn on" role="tab" data-os="unix">macOS / Linux</button>
@@ -480,8 +482,12 @@ footer{border-top:1px solid var(--hair);margin:56px 0 0;padding:26px 0 0;
   <pre class="out" id="install-cmd" style="min-height:0"></pre>
   <div class="row" style="margin-top:12px">
     <button class="btn primary" id="copy-install">Copy Install Command</button>
+    <button class="btn" id="copy-dryrun">Copy Inspect-First (--dry-run)</button>
     <button class="btn" id="copy-bootloader">Copy Web Chat Bootloader</button>
   </div>
+  <p class="note">Inspect-first prints <span class="kbd">[CREATE]</span>
+  <span class="kbd">[APPEND]</span> <span class="kbd">[SKIP - ALREADY SYNCED]</span> for every target
+  and writes nothing to disk.</p>
   <p class="status" id="install-status"></p>
 </section>
 
@@ -1103,7 +1109,8 @@ var PILLARS = [
   {n:"Pillar 31", h:"Human Document Engine", b:"Resumes and reports with real metrics, varied sentence rhythm, and none of the AI tells.", k:"writing resume /human"},
   {n:"Pillar 33", h:"Flaky-Test 2x", b:"A newly fixed test runs twice. A pass that does not reproduce is a race condition.", k:"testing reliability /pr"},
   {n:"Pillar 28", h:"Staff Self-Review", b:"A silent staff engineer pass over code and prose before anything is returned.", k:"review quality /trim"},
-  {n:"Pillar 36", h:"Live Execution Stack and ETA", b:"The numbered stack and the time left are shown before step 1 runs, then updated as each step lands.", k:"progress eta stack /standup"}
+  {n:"Pillar 36", h:"Live Execution Stack and ETA", b:"The numbered stack and the time left are shown before step 1 runs, then updated as each step lands.", k:"progress eta stack /standup"},
+  {n:"Pillar 37", h:"Autonomous Research Loop", b:"On strike 2 or an unnamed error, gather two independent sources, then restate Goal, Evidence, and Steps before acting.", k:"research evidence /research"}
 ];
 
 var cgrid = el("pillar-grid");
@@ -1221,6 +1228,14 @@ renderInstall();
 
 el("copy-install").addEventListener("click", function(){
   copyText(el("install-cmd").textContent, "install-status", "Install command copied.");
+});
+var DRY_CMD = {
+  unix: "curl -sL " + RAW + "/install.sh | bash -s -- --dry-run",
+  win: "irm " + RAW + "/install.ps1 | iex -DryRun",
+  mobile: BOOTLOADER
+};
+el("copy-dryrun").addEventListener("click", function(){
+  copyText(DRY_CMD[osPick], "install-status", "Inspect-first command copied. It writes nothing.");
 });
 el("copy-bootloader").addEventListener("click", function(){
   copyText(BOOTLOADER, "install-status", "Web chat bootloader copied.");

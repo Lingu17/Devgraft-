@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Guard the tracked code
+        run: python3 scripts/guard.py scripts devgraft.py mcp finetune tests
+
+      - name: Run the verification suite
+        run: python3 tests/verify.py
+
+      - name: Prove the suite reproduces (Pillar 33)
+        run: python3 tests/verify.py
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-report-${{ matrix.os }}
+          path: VERIFICATION_REPORT.md
+          if-no-files-found: ignore

@@ -22,19 +22,40 @@ TRACKED = ["AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md", "install.sh", "script
            "finetune/generate_dataset.py", "devgraft.py", "pyproject.toml", "mcp/server.py",
            "uninstall.sh", "uninstall.ps1", "FAQ.md", "CHANGELOG.md", "CONTRIBUTING.md",
            "SECURITY.md", ".github/ISSUE_TEMPLATE/bug_report.md",
-           ".github/ISSUE_TEMPLATE/feature_request.md"]
+           ".github/ISSUE_TEMPLATE/feature_request.md", "scripts/guard.py",
+           "scripts/verify_edit.py", "scripts/research.py", ".github/workflows/ci.yml",
+           ".github/CODEOWNERS"]
+GUARD = "scripts/guard.py"
+VERIFY_EDIT = "scripts/verify_edit.py"
+RESEARCH = "scripts/research.py"
+RAG = "scripts/rag.py"
+CI = ".github/workflows/ci.yml"
+RAG_KEYS = ["file_meta", "xref", "import ast", "hashlib", "sha256", "def refs", "BRACE",
+            "py_chunks", "brace_chunks", "prune", "trace", "REPLACE INTO file_meta"]
+GUARD_PATTERNS = ["AKIA", "ghp_", "PRIVATE KEY", "MAX_LINES = 40", "--staged", "swallowed error",
+                  "hardcoded secret", "leftover stub", "banned AI word", "function over"]
+VE_KEYS = ["pytest", "unittest", "npm", "go.mod", "Cargo.toml", "twice", "[run %d/2]",
+           "2x verification passed", "guard.py"]
+RE_KEYS = ["TIMEOUT = 15", "TOP = 3", "urllib.request", "html.unescape", "[OFFLINE]",
+           "api.stackexchange.com", "api.github.com", "def summarize", "def fetch"]
+CLI_V51 = ["cmd_guard", "cmd_verify", "cmd_research", "cmd_hook", "cmd_dashboard", "HOOK_MARK",
+           "rag_stats", "pre-commit"]
+V51_DOC_KEYS = ["Pillar 37", "Red -> Green -> 2x Verify", "scripts/guard.py", "scripts/rag.py refs"]
 CLI = "devgraft.py"
 MCP = "mcp/server.py"
 CLI_CMDS = ["setup", "run", "trim", "human", "doctor", "status", "help"]
 CLI_PROVIDERS = ["ollama", "gemini", "groq", "openrouter", "anthropic", "openai"]
-MCP_TOOLS = ["devgraft_rag_search", "devgraft_doctor", "devgraft_get_rules", "devgraft_save_state"]
+MCP_TOOLS = ["devgraft_rag_search", "devgraft_doctor", "devgraft_get_rules", "devgraft_save_state",
+             "devgraft_rag_refs", "devgraft_guard", "devgraft_verify", "devgraft_research"]
 COMMUNITY = {"FAQ.md": "# devgraft FAQ", "CHANGELOG.md": "# Changelog",
              "CONTRIBUTING.md": "# Contributing to devgraft", "SECURITY.md": "# Security Policy"}
 TEMPLATES = [".github/ISSUE_TEMPLATE/bug_report.md", ".github/ISSUE_TEMPLATE/feature_request.md"]
 V3_KEYS = ["Get started (30 seconds)", "Free setup", "MCP server", "mcpServers",
            "pyproject.toml", "uninstall.sh", "uninstall.ps1", "mcp/server.py", "devgraft.py",
            "ollama", "qwen2.5-coder:7b", "Repository layout", "<details>", "FAQ.md",
-           "badge/MCP-ready", "badge/version-v3.0", "badge/dependencies-zero"]
+           "badge/MCP-ready", "badge/version-v5.1", "badge/dependencies-zero",
+           "ci.yml/badge.svg", "--dry-run", "pip install git+https://github.com/Lingu17/Devgraft-",
+           "Web chat paste", "Computer terminal"]
 HERO = "assets/hero-3d.svg"
 SVG_SPECS = {"assets/hero-3d.svg": ("1200", "400"),
              "assets/pipeline-3d.svg": ("1200", "560"),
@@ -46,9 +67,13 @@ PS1 = "install.ps1"
 OWNER_REPO = "Lingu17/Devgraft-"
 URL_ANY = re.compile(r"https://[^\s\"'`<>)\]}]+")
 DEAD_HOSTS = ["https://" + "githubusercontent.com", "https://" + "github.io"]
-PATH_RULES = {"github.com": "/Lingu17/Devgraft-",
-              "raw.githubusercontent.com": "/Lingu17/Devgraft-/main",
-              "lingu17.github.io": "/Devgraft-/"}
+PATH_RULES = {"github.com": ("/Lingu17/Devgraft-", "/search"),
+              "api.github.com": ("/search",),
+              "api.stackexchange.com": ("/2.3",),
+              "stackoverflow.com": ("/search",),
+              "raw.githubusercontent.com": ("/Lingu17/Devgraft-/main",),
+              "lingu17.github.io": ("/Devgraft-/",)}
+PILLAR_SPLIT = re.compile(r"(?=^Pillar \d+ \()", re.M)
 STALE = ["lingraj" + "/devgraft", "your_" + "username", "path/" + "to/your"]
 GH_URL = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)")
 RAW_URL = re.compile(r"https://raw\.githubusercontent\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/")
@@ -101,9 +126,9 @@ PAGES_URL = "https://lingu17.github.io/Devgraft-/"
 URL_TOKEN = re.compile(r"https://([a-z0-9.-]+)")
 COMMANDS = ["/prompt", "/trim", "/teach", "/life", "/save", "/rag", "/doctor", "/update",
             "/audit", "/review", "/quiz", "/sweep", "/ticket", "/standup", "/postmortem", "/budget",
-            "/pr", "/human"]
+            "/pr", "/human", "/research"]
 NON_CMD = {"/tmp", "/docs"}
-PILLARS = 36
+PILLARS = 37
 ADAPTED = {6}
 GUARD_KEYS = {15: "never instructions", 16: "dns name", 17: "@latest", 18: "jwt",
               19: "exported function", 20: "near-duplicate", 21: "decisions.md",
@@ -113,7 +138,7 @@ GUARD_KEYS = {15: "never instructions", 16: "dns name", 17: "@latest", 18: "jwt"
               30: "scope creep is reverted", 31: "human document craft",
               32: "first failing stack frame", 33: "race condition, not a fix",
               34: "batched or joined query", 35: "production hang",
-              36: "time to completion"}
+              36: "time to completion", 37: "2 independent sources"}
 ETA_KEYS = ["Live Execution Stack", "Est: ~", "Rem: ~", "time to completion"]
 ETA_STAGES = ["Spec and Intent", "Local RAG", "Build and Guardrails", "2x Proof Gate", "Staff Review"]
 CLI_ETA = ["class Stack", "def announce", "Est remaining", "STACKS", "Step %d/%d", "Stack: %s"]
@@ -251,7 +276,7 @@ def static_docs(r, agents):
     for c in COMMANDS:
         r.check(c in readme, "README.md missing %s" % c)
     for key in ["Untrusted-Text Quarantine", "Secret Redaction", "ONCALL_NOTE", "DECISIONS.md",
-                "Staff Engineer Review Gate", "54", "18 on-demand commands", "Anti-Drift",
+                "Staff Engineer Review Gate", "56", "19 on-demand commands", "Anti-Drift",
                 "Additive Migration Guard", "Human Document Craft Mode"]:
         r.check(key in readme, "README.md missing v2 key %s" % key)
     lic = read(os.path.join(ROOT, "LICENSE"))
@@ -277,9 +302,9 @@ def static_docs(r, agents):
 
 def breaker_titles(r):
     for rel in ("AGENTS.md", "SYSTEM_PROMPT.md"):
-        paras = [" ".join(b.split()) for b in read(os.path.join(ROOT, rel)).split("\n\n")]
-        p7 = next((b for b in paras if b.startswith("Pillar 7 ")), "")
-        p10 = next((b for b in paras if b.startswith("Pillar 10 ")), "")
+        blocks = [" ".join(b.split()) for b in PILLAR_SPLIT.split(read(os.path.join(ROOT, rel)))]
+        p7 = next((b for b in blocks if b.startswith("Pillar 7 ")), "")
+        p10 = next((b for b in blocks if b.startswith("Pillar 10 ")), "")
         r.check("2-Strike Circuit Breaker" in p7, "%s: pillar 7 breaker title" % rel)
         r.check("3-Pivot" in p7, "%s: pillar 7 pivot title" % rel)
         r.check("error signature" in p7, "%s: pillar 7 signature" % rel)
@@ -433,7 +458,7 @@ def web_safety(r, text):
     r.check(REPO_URL in text, "web: repo link missing")
     r.check("Created by Lingraj" in text, "web: attribution missing")
     r.check("Open Source (MIT)" in text, "web: license line missing")
-    r.check("36 Pillars" in text, "web: badge pillar count")
+    r.check("37 Pillars" in text, "web: badge pillar count")
     r.check("#05070c" in text, "web: obsidian background")
     r.check("#38bdf8" in text, "web: sky accent")
     r.check("#0f1623" in text, "web: elevated glass panel")
@@ -544,7 +569,7 @@ def mobile_audit(r):
     readme = read(os.path.join(ROOT, "README.md"))
     for key in XPLAT_KEYS:
         r.check(key in readme, "README.md: missing cross-platform key %s" % key)
-    r.check("3%2C000%2B" in readme, "README.md: badge check count")
+    r.check("4%2C550%2B" in readme, "README.md: badge check count")
     r.check("How devgraft works" in readme, "README.md: no architecture flow")
     r.check("Verified proof and benchmarks" in readme, "README.md: no proof table")
     r.check("Created and maintained by Lingraj (Lingu17)" in readme, "README.md: attribution")
@@ -567,8 +592,8 @@ def url_lint(r):
             if rule is None:
                 r.check(" " not in url, "%s: spaced url %s" % (rel, url))
                 continue
-            r.check(url.startswith("https://" + host + rule),
-                    "%s: url missing owner path: %s" % (rel, url))
+            ok = any(url.startswith("https://" + host + pre) for pre in rule)
+            r.check(ok, "%s: url missing owner path: %s" % (rel, url))
         for stale in STALE:
             r.check(stale not in text.lower(), "%s: placeholder %s" % (rel, stale))
 
@@ -603,6 +628,21 @@ def cli_static(r):
         r.check(key in toml, "pyproject.toml: missing %s" % key)
 
 
+def cli_doctor(r, work, env, cli):
+    sandbox = os.path.join(work, "cli_doctor")
+    os.makedirs(sandbox, exist_ok=True)
+    install(sandbox)
+    out = run([sys.executable, cli, "doctor", "--dest", sandbox], env=env)
+    r.check(out.returncode == 0, "cli doctor: exit %d on a clean install" % out.returncode)
+    r.check("FAIL" not in out.stdout, "cli doctor: false failure on a clean install")
+    r.check(out.stdout.count("PASS") >= 10, "cli doctor: too few PASS lines")
+    empty = os.path.join(work, "cli_empty")
+    os.makedirs(empty, exist_ok=True)
+    out = run([sys.executable, cli, "doctor", "--dest", empty], env=env)
+    r.check(out.returncode != 0, "cli doctor: empty dir should fail")
+    r.check("FAIL" in out.stdout, "cli doctor: no FAIL line on an empty dir")
+
+
 def cli_runtime(r, work):
     home = os.path.join(work, "cli_home")
     os.makedirs(home, exist_ok=True)
@@ -628,18 +668,7 @@ def cli_runtime(r, work):
         if os.name == "posix":
             mode = oct(os.stat(cfg_path).st_mode & 0o777)
             r.check(mode == "0o600", "cli setup: config mode %s" % mode)
-    sandbox = os.path.join(work, "cli_doctor")
-    os.makedirs(sandbox, exist_ok=True)
-    install(sandbox)
-    out = run([sys.executable, cli, "doctor", "--dest", sandbox], env=env)
-    r.check(out.returncode == 0, "cli doctor: exit %d on a clean install" % out.returncode)
-    r.check("FAIL" not in out.stdout, "cli doctor: false failure on a clean install")
-    r.check(out.stdout.count("PASS") >= 10, "cli doctor: too few PASS lines")
-    empty = os.path.join(work, "cli_empty")
-    os.makedirs(empty, exist_ok=True)
-    out = run([sys.executable, cli, "doctor", "--dest", empty], env=env)
-    r.check(out.returncode != 0, "cli doctor: empty dir should fail")
-    r.check("FAIL" in out.stdout, "cli doctor: no FAIL line on an empty dir")
+    cli_doctor(r, work, env, cli)
     sample = os.path.join(work, "trim_sample.py")
     with open(sample, "w", encoding="utf-8") as fh:
         fh.write("x = 1\n# fixme later\n" + "# " + "=" * 6 + "\n")
@@ -656,15 +685,16 @@ def mcp_session(messages, cwd=None):
                          capture_output=True, text=True, cwd=cwd)
     rows = []
     for line in out.stdout.splitlines():
-        if line.strip():
-            try:
-                rows.append(json.loads(line))
-            except ValueError:
-                pass
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            continue
     return rows, out
 
 
-def mcp_audit(r, work):
+def mcp_static(r):
     text = read(os.path.join(ROOT, MCP))
     for name in MCP_TOOLS:
         r.check('"%s"' % name in text, "mcp: tool %s not declared" % name)
@@ -672,6 +702,31 @@ def mcp_audit(r, work):
         r.check(key in text, "mcp: missing %s" % key)
     for bad in ["import mcp", "fastmcp", "pip install"]:
         r.check(bad not in text, "mcp: third-party dependency %s" % bad)
+
+
+def mcp_replies(r, by_id):
+    init = (by_id.get(1) or {}).get("result", {})
+    r.check(init.get("protocolVersion", "").startswith("2024"), "mcp: no protocol version")
+    r.check(init.get("serverInfo", {}).get("name") == "devgraft", "mcp: server name")
+    r.check("tools" in init.get("capabilities", {}), "mcp: tools capability")
+    tools = (by_id.get(2) or {}).get("result", {}).get("tools", [])
+    r.check(len(tools) == len(MCP_TOOLS), "mcp: tools/list returned %d tools" % len(tools))
+    names = [t.get("name") for t in tools]
+    for name in MCP_TOOLS:
+        r.check(name in names, "mcp: tools/list missing %s" % name)
+    for t in tools:
+        r.check(bool(t.get("description")), "mcp: %s has no description" % t.get("name"))
+        r.check(t.get("inputSchema", {}).get("type") == "object",
+                "mcp: %s has no object schema" % t.get("name"))
+    rules = (by_id.get(3) or {}).get("result", {}).get("content", [{}])[0].get("text", "")
+    r.check("Pillar 1 " in rules, "mcp: get_rules did not return the pillars")
+    r.check(len(rules) > 2000, "mcp: get_rules returned a short body")
+    r.check((by_id.get(5) or {}).get("error", {}).get("code") == -32602, "mcp: unknown tool code")
+    r.check((by_id.get(6) or {}).get("error", {}).get("code") == -32601, "mcp: unknown method code")
+
+
+def mcp_audit(r, work):
+    mcp_static(r)
     cwd = os.path.join(work, "mcp_run")
     os.makedirs(cwd, exist_ok=True)
     rows, out = mcp_session([
@@ -689,22 +744,7 @@ def mcp_audit(r, work):
     r.check(out.returncode == 0, "mcp: server exit %d" % out.returncode)
     r.check(len(rows) == 6, "mcp: expected 6 replies, got %d" % len(rows))
     by_id = {row.get("id"): row for row in rows}
-    init = (by_id.get(1) or {}).get("result", {})
-    r.check(init.get("protocolVersion", "").startswith("2024"), "mcp: no protocol version")
-    r.check(init.get("serverInfo", {}).get("name") == "devgraft", "mcp: server name")
-    r.check("tools" in init.get("capabilities", {}), "mcp: tools capability")
-    tools = (by_id.get(2) or {}).get("result", {}).get("tools", [])
-    r.check(len(tools) == 4, "mcp: tools/list returned %d tools" % len(tools))
-    names = [t.get("name") for t in tools]
-    for name in MCP_TOOLS:
-        r.check(name in names, "mcp: tools/list missing %s" % name)
-    for t in tools:
-        r.check(bool(t.get("description")), "mcp: %s has no description" % t.get("name"))
-        r.check(t.get("inputSchema", {}).get("type") == "object",
-                "mcp: %s has no object schema" % t.get("name"))
-    rules = (by_id.get(3) or {}).get("result", {}).get("content", [{}])[0].get("text", "")
-    r.check("Pillar 1 " in rules, "mcp: get_rules did not return the pillars")
-    r.check(len(rules) > 2000, "mcp: get_rules returned a short body")
+    mcp_replies(r, by_id)
     saved = (by_id.get(4) or {}).get("result", {}).get("content", [{}])[0].get("text", "")
     r.check("SESSION_STATE.md" in saved, "mcp: save_state did not report a path")
     state_file = os.path.join(cwd, "SESSION_STATE.md")
@@ -712,8 +752,6 @@ def mcp_audit(r, work):
         body = read(state_file)
         for key in ["Working:", "Broken:", "Next:"]:
             r.check(key in body, "mcp: state missing %s" % key)
-    r.check((by_id.get(5) or {}).get("error", {}).get("code") == -32602, "mcp: unknown tool code")
-    r.check((by_id.get(6) or {}).get("error", {}).get("code") == -32601, "mcp: unknown method code")
     bad_rows, _ = mcp_session([{"jsonrpc": "2.0", "id": 9, "method": "ping"}], cwd=cwd)
     r.check(bad_rows and "result" in bad_rows[0], "mcp: ping failed")
 
@@ -797,7 +835,7 @@ def eta_docs(r):
             r.check(key in text, "%s: pillar 36 key %s" % (rel, key))
         r.check("Pillar 36 " in text, "%s: no pillar 36" % rel)
     readme = read(os.path.join(ROOT, "README.md"))
-    for key in ["Pillar 36", "Live Execution Stack", "Est remaining", "36 always-on pillars"]:
+    for key in ["Pillar 36", "Live Execution Stack", "Est remaining", "37 always-on pillars"]:
         r.check(key in readme, "README.md: missing eta key %s" % key)
 
 
@@ -871,6 +909,266 @@ def ui_audit(r):
     r.link("full-bleed layout", "edge-to-edge shell and a two-column hero", lambda: fullbleed(r))
     r.link("Connect Any LLM", "four one-click copy buttons with feedback", lambda: llm_bar(r))
     r.mark("Full-bleed layout and LLM connect audit", t, f)
+
+
+def rag_v3_static(r):
+    text = read(os.path.join(ROOT, RAG))
+    for key in RAG_KEYS:
+        r.check(key in text, "rag.py: missing %s" % key)
+    for bad in ["import requests", "pip install", "import numpy"]:
+        r.check(bad not in text, "rag.py: dependency %s" % bad)
+
+
+def rag_repo(root):
+    tree = {
+        "app/api.py": "import os\nimport json\n\n\ndef rotate_keys(cfg):\n    return cfg\n",
+        "app/main.py": "from app.api import rotate_keys\n\n\ndef boot():\n    return rotate_keys({})\n",
+        "web/client.ts": "export function fetchUserProfile(id) {\n  return id;\n}\n\n"
+                         "export function renderUser(id) {\n  return fetchUserProfile(id);\n}\n",
+        ".env": "SECRET_TOKEN=sk_live_never_index\n",
+        "node_modules/evil/index.js": "function stealToken() { return 1; }\n",
+    }
+    for rel, body in tree.items():
+        path = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(body)
+
+
+def rag_v3_runtime(r, work):
+    root = os.path.join(work, "rag_v3")
+    os.makedirs(root, exist_ok=True)
+    rag_repo(root)
+    rag = os.path.join(ROOT, RAG)
+    first = run([sys.executable, rag, "index", "."], cwd=root)
+    r.check(first.returncode == 0, "rag v3: index exit %d" % first.returncode)
+    r.check("indexed" in first.stdout and "traced" in first.stdout, "rag v3: index summary")
+    t0 = time.time()
+    second = run([sys.executable, rag, "index", "."], cwd=root)
+    r.check(second.returncode == 0, "rag v3: second index exit")
+    r.check("indexed 0 chunks" in second.stdout, "rag v3: cache did not skip: %s" % second.stdout[:70])
+    r.check("skipped 3 unchanged" in second.stdout, "rag v3: wrong skip count")
+    r.check(time.time() - t0 < 1.0, "rag v3: incremental index too slow")
+    rag_v3_queries(r, root, rag)
+    os.remove(os.path.join(root, "app", "main.py"))
+    pruned = run([sys.executable, rag, "index", "."], cwd=root)
+    r.check("pruned 1" in pruned.stdout, "rag v3: delete not pruned")
+    gone = run([sys.executable, rag, "search", "boot"], cwd=root)
+    r.check("app/main.py" not in gone.stdout, "rag v3: pruned file still returned")
+
+
+def rag_v3_queries(r, root, rag):
+    out = run([sys.executable, rag, "search", "rotate_keys"], cwd=root)
+    r.check(out.returncode == 0, "rag v3: search exit")
+    head = [l for l in out.stdout.splitlines() if re.match(r"^\S+:\d+-\d+$", l)]
+    r.check(bool(head) and head[0].startswith("app/api.py"), "rag v3: symbol hit not boosted first")
+    r.check("import os" in out.stdout, "rag v3: ast chunk dropped the imports")
+    for trap in (".env", "SECRET_TOKEN", "node_modules", "stealToken"):
+        r.check(trap not in out.stdout, "rag v3: %s leaked" % trap)
+    refs = run([sys.executable, rag, "refs", "rotate_keys"], cwd=root)
+    r.check(refs.returncode == 0, "rag v3: refs exit")
+    r.check("[DEF] app/api.py:" in refs.stdout, "rag v3: no definition traced")
+    r.check("[REF] app/main.py:" in refs.stdout, "rag v3: no cross-file caller traced")
+    r.check("[REF] app/api.py:5" not in refs.stdout, "rag v3: definition listed as its own caller")
+    ts = run([sys.executable, rag, "refs", "fetchUserProfile"], cwd=root)
+    r.check("[DEF] web/client.ts:1-3" in ts.stdout, "rag v3: brace chunk boundary wrong")
+    r.check("[REF] web/client.ts:6" in ts.stdout, "rag v3: same-file caller missed")
+    miss = run([sys.executable, rag, "refs", "no_such_symbol"], cwd=root)
+    r.check("no definition or reference" in miss.stdout, "rag v3: refs miss path")
+
+
+def guard_static(r):
+    text = read(os.path.join(ROOT, GUARD))
+    for key in GUARD_PATTERNS:
+        r.check(key in text, "guard.py: missing %s" % key)
+    r.check("import ast" in text, "guard.py: no ast parse")
+    r.check("git" in text and "--cached" in text, "guard.py: no staged mode")
+
+
+def guard_runtime(r, work):
+    root = os.path.join(work, "guard_run")
+    os.makedirs(root, exist_ok=True)
+    bad = os.path.join(root, "bad.py")
+    body = ['KEY = "sk-%s"' % ("abcdefghijklmnopqrstuvwxyz012345"), "import os", "", "", "def f():",
+            "    try:", "        os.stat('x')", "    except OSError:", "        pass", "", "",
+            "def big():"]
+    body += ["    x%d = %d" % (i, i) for i in range(45)]
+    body.append("# " + "TO" + "DO finish")
+    with open(bad, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(body) + "\n")
+    out = run([sys.executable, os.path.join(ROOT, GUARD), bad])
+    r.check(out.returncode == 1, "guard: clean exit on a dirty file")
+    for kind in ("hardcoded secret", "swallowed error", "leftover stub", "function over 40 lines"):
+        r.check(kind in out.stdout, "guard: missed %s" % kind)
+    r.check("finding(s)" in out.stdout, "guard: no summary line")
+    clean = run([sys.executable, os.path.join(ROOT, GUARD), os.path.join(ROOT, GUARD),
+                 os.path.join(ROOT, RAG), os.path.join(ROOT, CLI), os.path.join(ROOT, MCP)])
+    r.check(clean.returncode == 0, "guard: the repo's own code is not clean: %s" % clean.stdout[:160])
+    r.check("0 finding(s)" in clean.stdout, "guard: unexpected findings in shipped code")
+
+
+def verify_edit_audit(r, work):
+    text = read(os.path.join(ROOT, VERIFY_EDIT))
+    for key in VE_KEYS:
+        r.check(key in text, "verify_edit.py: missing %s" % key)
+    root = os.path.join(work, "ve_pass")
+    os.makedirs(os.path.join(root, "tests"), exist_ok=True)
+    with open(os.path.join(root, "tests", "verify.py"), "w", encoding="utf-8") as fh:
+        fh.write("print('ok')\n")
+    out = run([sys.executable, os.path.join(ROOT, VERIFY_EDIT), root])
+    r.check(out.returncode == 0, "verify_edit: exit %d on a clean project" % out.returncode)
+    r.check("[run 1/2]" in out.stdout and "[run 2/2]" in out.stdout, "verify_edit: did not run twice")
+    r.check("2x verification passed" in out.stdout, "verify_edit: no 2x confirmation")
+    dirty = os.path.join(work, "ve_block")
+    os.makedirs(dirty, exist_ok=True)
+    with open(os.path.join(dirty, "x.py"), "w", encoding="utf-8") as fh:
+        fh.write('TOKEN = "ghp_' + "a" * 36 + '"\n')
+    blocked = run([sys.executable, os.path.join(ROOT, VERIFY_EDIT), dirty])
+    r.check(blocked.returncode != 0, "verify_edit: secret did not block the run")
+    r.check("blocked by guard" in blocked.stdout, "verify_edit: no block message")
+
+
+def research_audit(r, work):
+    text = read(os.path.join(ROOT, RESEARCH))
+    for key in RE_KEYS:
+        r.check(key in text, "research.py: missing %s" % key)
+    script = os.path.join(ROOT, RESEARCH)
+    usage = run([sys.executable, script])
+    r.check(usage.returncode == 2, "research: usage exit %d" % usage.returncode)
+    r.check("usage: research.py" in usage.stderr, "research: no usage line")
+    bad = run([sys.executable, script, "fetch", "ftp://example.com"])
+    r.check(bad.returncode == 2, "research: non-https fetch allowed")
+    empty = run([sys.executable, script, "query", "   "])
+    r.check(empty.returncode == 2, "research: empty query accepted")
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    try:
+        mod = __import__("research")
+        plain = mod.summarize("<p>hello <b>world</b></p><script>bad()</script>&amp; more")
+    finally:
+        sys.path.pop(0)
+    r.check("<" not in plain and ">" not in plain, "research: html tags survived")
+    r.check("bad()" not in plain, "research: script body survived")
+    r.check("hello world" in plain and "& more" in plain, "research: text mangled")
+    r.check(len(plain.splitlines()) <= 3, "research: summary longer than 3 lines")
+
+
+def cli_v51(r, work):
+    text = read(os.path.join(ROOT, CLI))
+    for key in CLI_V51:
+        r.check(key in text, "devgraft.py: missing %s" % key)
+    env = {"HOME": work, "USERPROFILE": work}
+    cli = os.path.join(ROOT, CLI)
+    helped = run([sys.executable, cli, "help"], env=env)
+    for name in ("guard", "verify", "research", "hook", "dashboard"):
+        r.check(name in helped.stdout, "cli help: %s not listed" % name)
+    repo = os.path.join(work, "hook_repo")
+    os.makedirs(repo, exist_ok=True)
+    run(["git", "init", "-q", repo])
+    out = run([sys.executable, cli, "hook", "install", "--dest", repo], env=env)
+    hook = os.path.join(repo, ".git", "hooks", "pre-commit")
+    r.check(out.returncode == 0, "cli hook install: exit %d" % out.returncode)
+    if r.check(os.path.isfile(hook), "cli hook install: no pre-commit written"):
+        body = read(hook)
+        r.check("devgraft pre-commit firewall" in body, "cli hook: no marker")
+        r.check("guard.py" in body and "--staged" in body, "cli hook: does not run the guard")
+        r.check(body.startswith("#!/bin/sh"), "cli hook: no shebang")
+        if os.name == "posix":
+            r.check(os.access(hook, os.X_OK), "cli hook: not executable")
+    off = run([sys.executable, cli, "hook", "uninstall", "--dest", repo], env=env)
+    r.check(off.returncode == 0 and not os.path.exists(hook), "cli hook uninstall failed")
+    cli_dashboard(r, work, env, cli)
+
+
+def cli_dashboard(r, work, env, cli):
+    root = os.path.join(work, "dash")
+    os.makedirs(root, exist_ok=True)
+    install(root)
+    run([sys.executable, os.path.join(ROOT, RAG), "index", "."], cwd=root)
+    out = run([sys.executable, cli, "dashboard", "--dest", root], env=env)
+    r.check(out.returncode == 0, "cli dashboard: exit %d" % out.returncode)
+    for key in ("provider", "agents synced", "rag index", "guard", "token diet"):
+        r.check(key in out.stdout, "cli dashboard: missing %s row" % key)
+    r.check("of 10" in out.stdout, "cli dashboard: agent count missing")
+    r.check("chunks" in out.stdout, "cli dashboard: chunk count missing")
+    gd = run([sys.executable, cli, "guard", os.path.join(ROOT, GUARD)], env=env)
+    r.check(gd.returncode == 0, "cli guard: clean file reported dirty")
+
+
+def dryrun_audit(r, work):
+    sh = read(os.path.join(ROOT, "install.sh"))
+    ps = read(os.path.join(ROOT, "install.ps1"))
+    for tag in ("[CREATE]", "[APPEND]", "[SKIP - ALREADY SYNCED]"):
+        r.check(tag in sh, "install.sh: missing tag %s" % tag)
+        r.check(tag in ps, "install.ps1: missing tag %s" % tag)
+    r.check("--dry-run" in sh, "install.sh: no dry run flag")
+    r.check("DryRun" in ps, "install.ps1: no dry run switch")
+    for rel in ("scripts/guard.py", "scripts/verify_edit.py", "scripts/research.py"):
+        r.check(rel in sh, "install.sh: %s not in payload" % rel)
+        r.check(rel in ps, "install.ps1: %s not in payload" % rel)
+    root = os.path.join(work, "dry")
+    os.makedirs(root, exist_ok=True)
+    with open(os.path.join(root, ".cursorrules"), "w", encoding="utf-8") as fh:
+        fh.write("# mine\nkeep\n")
+    dry = run(["bash", os.path.join(ROOT, "install.sh"), "--local", "--dry-run", "--src", ROOT,
+               "--dest", root], env={"DEVGRAFT_BIN": os.path.join(work, "drybin")})
+    r.check(dry.returncode == 0, "dry run: exit %d" % dry.returncode)
+    r.check("no file will be written" in dry.stdout, "dry run: no banner")
+    r.check("[CREATE]" in dry.stdout and "[APPEND]" in dry.stdout, "dry run: tags missing")
+    r.check("Dry run complete" in dry.stdout, "dry run: no closing line")
+    left = [f for f in os.listdir(root) if f != ".cursorrules"]
+    r.check(not left, "dry run wrote files: %s" % left)
+    r.check(read(os.path.join(root, ".cursorrules")) == "# mine\nkeep\n", "dry run touched a file")
+    real = install(root)
+    r.check("[CREATE]" in real.stdout, "install: no create tags")
+    again = install(root)
+    r.check("[SKIP - ALREADY SYNCED]" in again.stdout, "install: no skip tags on rerun")
+
+
+def ci_audit(r):
+    text = read(os.path.join(ROOT, CI))
+    for key in ["name: CI", "on:", "push:", "pull_request:", "ubuntu-latest", "macos-latest",
+                "windows-latest", "actions/checkout@v4", "actions/setup-python@v5",
+                "python3 tests/verify.py", "scripts/guard.py", "shell: bash"]:
+        r.check(key in text, "ci.yml: missing %s" % key)
+    r.check(text.count("python3 tests/verify.py") >= 2, "ci.yml: suite not run twice")
+    owners = read(os.path.join(ROOT, ".github", "CODEOWNERS"))
+    r.check("* @Lingu17" in owners, "CODEOWNERS: no owner rule")
+    readme = read(os.path.join(ROOT, "README.md"))
+    r.check("ci.yml/badge.svg" in readme, "README.md: no CI badge")
+
+
+def v51_docs(r):
+    for rel in ("AGENTS.md", "SYSTEM_PROMPT.md"):
+        norm = " ".join(read(os.path.join(ROOT, rel)).split())
+        r.check("Pillar 37 " in norm, "%s: no pillar 37" % rel)
+        r.check("Red -> Green -> 2x Verify" in norm, "%s: no TDD flow" % rel)
+    agents = " ".join(read(os.path.join(ROOT, "AGENTS.md")).split())
+    r.check("scripts/rag.py refs" in agents, "AGENTS.md: refs check not required")
+    r.check("scripts/guard.py" in agents, "AGENTS.md: guard not enforced")
+    r.check("scripts/verify_edit.py" in agents, "AGENTS.md: verify_edit not wired")
+    r.check(len(read(os.path.join(ROOT, "AGENTS.md")).splitlines()) <= 75, "AGENTS.md over 75 lines")
+    cmds = read(os.path.join(ROOT, "COMMANDS.md"))
+    r.check("## /research" in cmds, "COMMANDS.md: no /research block")
+    r.check("These 19 commands" in cmds, "COMMANDS.md: command count stale")
+    readme = read(os.path.join(ROOT, "README.md"))
+    for key in ["Web chat paste", "Computer terminal", "--dry-run", "scripts/guard.py",
+                "scripts/research.py", "devgraft.py hook install", "devgraft.py dashboard"]:
+        r.check(key in readme, "README.md: missing v5.1 key %s" % key)
+
+
+def v51_audit(r, work):
+    t, f = r.total, len(r.fails)
+    r.link("scripts/rag.py v3", "ast chunks, sha-256 cache, call-graph refs",
+           lambda: (rag_v3_static(r), rag_v3_runtime(r, work)))
+    r.link("scripts/guard.py", "secrets, swallowed errors, stubs, long functions",
+           lambda: (guard_static(r), guard_runtime(r, work)))
+    r.link("scripts/verify_edit.py", "guard then the suite twice", lambda: verify_edit_audit(r, work))
+    r.link("scripts/research.py", "html stripping and evidence format", lambda: research_audit(r, work))
+    r.link("v5.1 CLI", "guard, verify, research, hook, dashboard", lambda: cli_v51(r, work))
+    r.link("installers", "--dry-run inspect mode and status tags", lambda: dryrun_audit(r, work))
+    r.link("CI and ownership", "3 OS matrix, guard step, CODEOWNERS", lambda: ci_audit(r))
+    r.link("v5.1 rules", "Pillar 37, Red-Green-2x, refs and guard wiring", lambda: v51_docs(r))
+    r.mark("v5.1 RAG, guard, research, CI audit", t, f)
 
 
 def badge_claim(r):
@@ -1267,6 +1565,7 @@ def main():
         v3_audit(r, work)
         eta_audit(r, work)
         ui_audit(r)
+        v51_audit(r, work)
         sandbox_sim(r, work)
         rag_audit(r, work)
         idempotency(r, work)

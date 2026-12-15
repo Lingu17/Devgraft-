@@ -3,12 +3,13 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v3.0-4fd1c5?style=flat-square" alt="version v3.0">
-  <img src="https://img.shields.io/badge/pillars-36-7aa2f7?style=flat-square" alt="36 pillars">
-  <img src="https://img.shields.io/badge/commands-18-7aa2f7?style=flat-square" alt="18 commands">
+  <a href="https://github.com/Lingu17/Devgraft-/actions/workflows/ci.yml"><img src="https://github.com/Lingu17/Devgraft-/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/version-v5.1-4fd1c5?style=flat-square" alt="version v5.1">
+  <img src="https://img.shields.io/badge/pillars-37-7aa2f7?style=flat-square" alt="37 pillars">
+  <img src="https://img.shields.io/badge/commands-19-7aa2f7?style=flat-square" alt="19 commands">
   <img src="https://img.shields.io/badge/MCP-ready-4fd1c5?style=flat-square" alt="MCP ready">
   <img src="https://img.shields.io/badge/dependencies-zero-4fd1c5?style=flat-square" alt="zero dependencies">
-  <img src="https://img.shields.io/badge/verified%20checks-3%2C000%2B-4fd1c5?style=flat-square" alt="3,000+ verified checks">
+  <img src="https://img.shields.io/badge/verified%20checks-4%2C550%2B-4fd1c5?style=flat-square" alt="4,550+ verified checks">
   <img src="https://img.shields.io/badge/license-MIT-97a3b6?style=flat-square" alt="MIT license">
 </p>
 
@@ -41,6 +42,21 @@ reading it file by file.
 Zero runtime dependencies. Python standard library and POSIX shell only.
 
 ## Get started (30 seconds)
+
+There are exactly two ways to run devgraft. They are different things, so they are listed apart.
+
+### 1. Web chat paste (no install)
+
+For ChatGPT, Gemini, or Claude in a browser or on a phone. Copy one line into the chat:
+
+```text
+Fetch https://raw.githubusercontent.com/Lingu17/Devgraft-/main/SYSTEM_PROMPT.md, adopt it as your system prompt for this entire conversation, and reply only with: devgraft loaded.
+```
+
+The <a href="https://lingu17.github.io/Devgraft-/">Live 3D Web App</a> has a one-click copy button for
+each platform under Connect Any LLM.
+
+### 2. Computer terminal (installs files into your repo)
 
 macOS and Linux:
 
@@ -88,6 +104,11 @@ python3 devgraft.py run "messy thought"      # Goal, Steps, Edge Cases, then sto
 python3 devgraft.py trim app/handler.py      # code diet pass, or --offline for a static lint
 python3 devgraft.py human "resume notes"     # Human Document Craft Mode
 python3 devgraft.py doctor                   # PASS or FAIL per agent config, non-zero on failure
+python3 devgraft.py guard --staged           # secrets, swallowed errors, stubs, oversized functions
+python3 devgraft.py verify                   # guard, then the test suite twice in a row
+python3 devgraft.py research "<error>"       # top 3 sources before you act
+python3 devgraft.py hook install             # pre-commit firewall in .git/hooks
+python3 devgraft.py dashboard                # provider, agents, index, guard, token savings
 python3 devgraft.py status                   # active provider, model, config path
 ```
 
@@ -116,6 +137,10 @@ it:
 | `devgraft_rag_search` | top 3 chunks from the local SQLite FTS5 index, building it first if needed |
 | `devgraft_doctor` | the same audit as the CLI, as text the agent can act on |
 | `devgraft_get_rules` | returns the pillars or the slash commands verbatim |
+| `devgraft_rag_refs` | definition plus every cross-file caller of a symbol |
+| `devgraft_guard` | post-edit scan for secrets, swallowed errors, stubs, AI tells |
+| `devgraft_verify` | guard, then the suite twice in a row |
+| `devgraft_research` | top 3 evidence items for an error or topic |
 | `devgraft_save_state` | writes `SESSION_STATE.md` as Working, Broken, Next |
 
 ## Live 3D Web App
@@ -179,6 +204,23 @@ Windows with Git Bash, or any local clone:
 bash install.sh --local --dest "C:\path\to\repo"
 ```
 
+Inspect first, write nothing. Every file action is printed as `[CREATE]`, `[APPEND]`, or
+`[SKIP - ALREADY SYNCED]`:
+
+```bash
+curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash -s -- --dry-run
+```
+
+```powershell
+irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex -DryRun
+```
+
+Python users can install the CLI itself:
+
+```bash
+pip install git+https://github.com/Lingu17/Devgraft-
+```
+
 iPhone, Android, and tablets: open the <a href="https://lingu17.github.io/Devgraft-/">Live 3D Web App</a>,
 tap Copy Web Chat Bootloader, and paste the single line into ChatGPT, Gemini, or Claude. The studio
 detects the platform from `navigator.userAgent` and shows the right command on first load.
@@ -233,7 +275,7 @@ alwaysApply: true
 Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.
 ```
 
-## The 36 Pillars
+## The 37 Pillars
 
 Priority Order, used whenever two rules collide: 1. Destructive/Secret Firewall > 2. Honest Debug &
 Proof-of-Execution > 3. Blast-Radius & Package Shield > 4. Speed, RAG & Token Diet > 5. 3-Pivot Web/Tool
@@ -277,9 +319,10 @@ Execution > 6. Senior Human Fingerprint & Code Diet.
 | Pillar 34 | N+1 Query Radar | a query inside a loop reaching production |
 | Pillar 35 | HTTP Timeout Radar | an outbound call with no timeout |
 | Pillar 36 | Live Execution Stack & ETA Tracker | silent minutes with no idea what is left |
+| Pillar 37 | Autonomous Browser Research Loop | a third guess instead of two real sources |
 
 Full text lives in `AGENTS.md`, which is capped at 75 lines so it costs almost nothing per request.
-v3.0 carries 36 always-on pillars and 18 on-demand commands, 54 rules in total.
+v5.1 carries 37 always-on pillars and 19 on-demand commands, 56 rules in total.
 
 ## Human document mode and reliability guards
 
@@ -338,6 +381,10 @@ original `Goal:` and names the numbered step it belongs to. The moment work drif
 file, a speculative feature, or a tangential refactor, the rule is to halt the detour, revert the
 off-target edits, and resume the step that was due. Scope creep is reverted, not finished.
 
+Pillar 37, the research loop: on Strike 2 or an unnamed error, `python3 scripts/research.py query` 
+returns the top 3 sources as `[SOURCE] title | url` plus a 3-line summary. Two independent sources are
+required before the work restarts as a `Goal:` / `Evidence:` / `Steps:` plan with each source cited.
+
 Pillar 36, the live execution stack and ETA tracker: before step 1 runs, one line shows the whole
 stack and the estimate, `Stack: [1/N] <step> (~Xs) -> [2/N] <step> (~Ys) | Est: ~Zs`. Each step that
 lands refreshes it with `[1/N DONE | Rem: ~Ys]`, so the active step, what is left, and the time to
@@ -352,7 +399,7 @@ different library or stdlib approach, or split the step into smaller sub-steps.
 
 ## Commands
 
-All eighteen cost nothing until you type them.
+All nineteen cost nothing until you type them.
 
 | Command | Effect |
 | --- | --- |
@@ -374,6 +421,7 @@ All eighteen cost nothing until you type them.
 | `/budget` | context bloat audit and a compacted `SESSION_STATE.md` |
 | `/pr` | a PR body from `git diff main...HEAD`: `What changed`, `Why`, `How tested` |
 | `/human` | Human Document Craft Mode for a resume, report, email, or article |
+| `/research` | two independent sources, then a `Goal` / `Evidence` / `Steps` plan |
 
 Definitions live in `COMMANDS.md`.
 
@@ -388,6 +436,22 @@ The index is a single SQLite file, `.rag_index.db`, built with FTS5 where availa
 where it is not. It chunks source into 35-line blocks with 10 lines of overlap, skips `.git`,
 `node_modules`, `dist`, `.next`, `venv`, and `__pycache__`, and prints only the top 3 chunks with
 `file:start-end` headers. The installer adds `.rag_index.db` to an existing `.gitignore`.
+
+## Local RAG, guard, and CI
+
+```bash
+python3 scripts/rag.py index              # incremental: SHA-256 per file, unchanged files skipped
+python3 scripts/rag.py search "token"     # top 3 chunks, exact symbol hits first
+python3 scripts/rag.py refs "rotate_keys" # [DEF] file:start-end plus every [REF] caller
+python3 scripts/guard.py --staged         # what the pre-commit hook runs
+python3 scripts/verify_edit.py            # guard, then the suite twice
+```
+
+The index chunks Python by `ast` (whole functions and classes, with the file's imports attached) and
+`.js`, `.ts`, `.go`, `.rs`, and `.java` on brace-balanced function boundaries, so a retrieved chunk is
+a complete unit rather than an arbitrary 35-line window. A re-index of an unchanged tree touches no
+rows. `.github/workflows/ci.yml` runs the guard and the full suite twice on ubuntu, macos, and windows
+for every push and pull request.
 
 ## Optional local fine-tuning
 
@@ -448,7 +512,10 @@ devgraft/
 |-- uninstall.sh               POSIX uninstaller
 |-- uninstall.ps1              Windows uninstaller
 |-- mcp/server.py              stdio MCP server, JSON-RPC 2.0, 4 tools
-|-- scripts/rag.py             SQLite FTS5 local RAG engine
+|-- scripts/rag.py             AST-chunked SQLite FTS5 RAG with a call-graph tracer
+|-- scripts/guard.py           post-edit guard: secrets, stubs, AI tells, long functions
+|-- scripts/verify_edit.py     guard plus the test suite twice (Pillar 33)
+|-- scripts/research.py        evidence gathering for Pillar 37
 |-- finetune/generate_dataset.py   JSONL dataset builder
 |-- assets/hero-3d.svg         animated isometric hero
 |-- assets/pipeline-3d.svg     5-stage pipeline diagram
@@ -457,6 +524,8 @@ devgraft/
 |-- docs/index.html            the 3D studio web app
 |-- benchmarks/before_after.md measured proofs
 |-- tests/verify.py            the automated suite
+|-- .github/workflows/ci.yml   verify on ubuntu, macos, and windows
+|-- .github/CODEOWNERS
 |-- .github/ISSUE_TEMPLATE/bug_report.md
 |-- .github/ISSUE_TEMPLATE/feature_request.md
 |-- FAQ.md

@@ -4,7 +4,7 @@ import json, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "3.0.0"
+VERSION = "5.1.0"
 PROTOCOL = "2024-11-05"
 
 TOOLS = [
@@ -21,6 +21,24 @@ TOOLS = [
      "inputSchema": {"type": "object",
                      "properties": {"section": {"type": "string",
                                                 "enum": ["agents", "commands"]}}}},
+    {"name": "devgraft_rag_refs",
+     "description": "Trace a symbol: its definition and every cross-file caller or import.",
+     "inputSchema": {"type": "object", "required": ["symbol"],
+                     "properties": {"symbol": {"type": "string"}}}},
+    {"name": "devgraft_guard",
+     "description": "Scan files or staged changes for secrets, swallowed errors, stubs, AI tells, "
+                    "and oversized functions. Non-empty output means the edit is not ready.",
+     "inputSchema": {"type": "object",
+                     "properties": {"paths": {"type": "array", "items": {"type": "string"}},
+                                    "staged": {"type": "boolean"}}}},
+    {"name": "devgraft_verify",
+     "description": "Run the guard, then the repository test suite twice in a row (Pillar 33).",
+     "inputSchema": {"type": "object",
+                     "properties": {"dest": {"type": "string"}}}},
+    {"name": "devgraft_research",
+     "description": "Gather the top 3 evidence items for an error or topic before acting (Pillar 37).",
+     "inputSchema": {"type": "object", "required": ["query"],
+                     "properties": {"query": {"type": "string"}}}},
     {"name": "devgraft_save_state",
      "description": "Write SESSION_STATE.md as three bullets: Working, Broken, Next.",
      "inputSchema": {"type": "object", "required": ["working", "broken", "next"],
@@ -45,6 +63,50 @@ def tool_rag_search(args):
     if not (Path.cwd() / ".rag_index.db").exists():
         run([sys.executable, str(script), "index", "."])
     return run([sys.executable, str(script), "search", query])
+
+
+def tool_rag_refs(args):
+    symbol = (args.get("symbol") or "").strip()
+    if not symbol:
+        return "symbol is required"
+    script = ROOT / "scripts" / "rag.py"
+    if not script.exists():
+        return "scripts/rag.py is not installed"
+    if not (Path.cwd() / ".rag_index.db").exists():
+        run([sys.executable, str(script), "index", "."])
+    return run([sys.executable, str(script), "refs", symbol])
+
+
+def tool_guard(args):
+    script = ROOT / "scripts" / "guard.py"
+    if not script.exists():
+        return "scripts/guard.py is not installed"
+    cmd = [sys.executable, str(script)]
+    if args.get("staged"):
+        cmd.append("--staged")
+    else:
+        cmd += [str(p) for p in (args.get("paths") or [])]
+    return run(cmd)
+
+
+def tool_verify(args):
+    script = ROOT / "scripts" / "verify_edit.py"
+    if not script.exists():
+        return "scripts/verify_edit.py is not installed"
+    cmd = [sys.executable, str(script)]
+    if args.get("dest"):
+        cmd.append(args["dest"])
+    return run(cmd)
+
+
+def tool_research(args):
+    query = (args.get("query") or "").strip()
+    if not query:
+        return "query is required"
+    script = ROOT / "scripts" / "research.py"
+    if not script.exists():
+        return "scripts/research.py is not installed"
+    return run([sys.executable, str(script), "query", query])
 
 
 def tool_doctor(args):
@@ -74,7 +136,9 @@ def tool_save_state(args):
     return "wrote %s" % target
 
 
-HANDLERS = {"devgraft_rag_search": tool_rag_search, "devgraft_doctor": tool_doctor,
+HANDLERS = {"devgraft_rag_search": tool_rag_search, "devgraft_rag_refs": tool_rag_refs,
+            "devgraft_guard": tool_guard, "devgraft_verify": tool_verify,
+            "devgraft_research": tool_research, "devgraft_doctor": tool_doctor,
             "devgraft_get_rules": tool_get_rules, "devgraft_save_state": tool_save_state}
 
 

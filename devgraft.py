@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """devgraft CLI: spec, trim, human, and doctor against any provider. Standard library only."""
-import argparse, json, os, stat, subprocess, sys, time, urllib.error, urllib.request
+import argparse, json, os, sqlite3, stat, subprocess, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
 HOME = Path.home() / ".devgraft"
 CFG = HOME / "config.json"
 ROOT = Path(__file__).resolve().parent
+SCRIPTS = ROOT / "scripts"
+HOOK_MARK = "devgraft pre-commit firewall"
+HOOK_BODY = ("#!/bin/sh\n# %s\n"
+             "python3 \"%s\" --staged || {\n"
+             "  echo 'devgraft guard blocked this commit. Fix the findings or use --no-verify.' >&2\n"
+             "  exit 1\n}\n")
 TIMEOUT = 30
 OLLAMA = "http://localhost:11434"
 
@@ -247,6 +253,91 @@ def cmd_doctor(args):
     return 1 if bad else 0
 
 
+def script(name, *rest, **kw):
+    path = SCRIPTS / name
+    if not path.exists():
+        print("missing %s: reinstall devgraft" % path, file=sys.stderr)
+        return 1
+    cmd = [sys.executable, str(path)] + [a for a in rest if a]
+    if kw.get("quiet"):
+        return subprocess.run(cmd, capture_output=True, text=True).returncode
+    return subprocess.run(cmd).returncode
+
+
+def cmd_guard(args):
+    return script("guard.py", *(["--staged"] if args.staged else list(args.paths)))
+
+
+def cmd_verify(args):
+    return script("verify_edit.py", args.dest)
+
+
+def cmd_research(args):
+    return script("research.py", "query", args.text)
+
+
+def hook_path(dest):
+    root = Path(dest or ".").resolve()
+    git = root / ".git"
+    if not git.is_dir():
+        return None
+    hooks = git / "hooks"
+    hooks.mkdir(parents=True, exist_ok=True)
+    return hooks / "pre-commit"
+
+
+def cmd_hook(args):
+    path = hook_path(args.dest)
+    if path is None:
+        print("not a git repository: run devgraft hook inside one", file=sys.stderr)
+        return 1
+    if args.action == "uninstall":
+        if path.exists() and HOOK_MARK in path.read_text(encoding="utf-8", errors="replace"):
+            path.unlink()
+            print("removed %s" % path)
+            return 0
+        print("no devgraft hook at %s" % path)
+        return 0
+    path.write_text(HOOK_BODY % (HOOK_MARK, SCRIPTS / "guard.py"), encoding="utf-8")
+    if os.name == "posix":
+        path.chmod(0o755)
+    print("installed %s\nguard runs on staged files before every commit" % path)
+    return 0
+
+
+def rag_stats(root):
+    db = Path(root) / ".rag_index.db"
+    if not db.exists():
+        return 0, 0, 0
+    cx = sqlite3.connect(str(db))
+    try:
+        files = cx.execute("SELECT COUNT(*) FROM file_meta").fetchone()[0]
+        chunks = cx.execute("SELECT COUNT(*) FROM c").fetchone()[0]
+        size = cx.execute("SELECT SUM(LENGTH(b)) FROM c").fetchone()[0] or 0
+    except sqlite3.Error:
+        return 0, 0, 0
+    cx.close()
+    return files, chunks, size
+
+
+def cmd_dashboard(args):
+    root = Path(args.dest or ".").resolve()
+    cfg = load_cfg()
+    synced = [rel for rel in DOCTOR_FILES if (root / rel).exists()]
+    files, chunks, size = rag_stats(root)
+    guard = script("guard.py", str(root), quiet=True)
+    avg = (size / chunks) if chunks else 0
+    saved = 100 - (avg * 3 / size * 100) if size else 0
+    print("provider      : %s (%s)" % (cfg.get("provider") or detect()[0] or "none",
+                                       cfg.get("model") or "unset"))
+    print("agents synced : %d of %d (%s)" % (len(synced), len(DOCTOR_FILES),
+                                             ", ".join(synced) or "none"))
+    print("rag index     : %d files, %d chunks, %d KB" % (files, chunks, size // 1024))
+    print("guard         : %s" % ("clean" if guard == 0 else "findings, run devgraft guard"))
+    print("token diet    : a 3-chunk answer reads about %.1f percent less than the index" % saved)
+    return 0
+
+
 def cmd_status(args):
     cfg = load_cfg()
     name = cfg.get("provider") or detect()[0] or "none"
@@ -275,6 +366,18 @@ def build_parser():
     h.add_argument("text")
     d = sub.add_parser("doctor", help="audit agent configs in this directory")
     d.add_argument("--dest", default="")
+    g = sub.add_parser("guard", help="scan files or staged changes for findings")
+    g.add_argument("paths", nargs="*")
+    g.add_argument("--staged", action="store_true")
+    v = sub.add_parser("verify", help="guard, then run the test suite twice")
+    v.add_argument("--dest", default="")
+    rs = sub.add_parser("research", help="gather evidence before acting")
+    rs.add_argument("text")
+    hk = sub.add_parser("hook", help="install or remove the pre-commit guard")
+    hk.add_argument("action", choices=["install", "uninstall"])
+    hk.add_argument("--dest", default="")
+    db = sub.add_parser("dashboard", help="provider, agents, index, guard, and savings")
+    db.add_argument("--dest", default="")
     sub.add_parser("status", help="show the active provider")
     sub.add_parser("help", help="show this help")
     return ap
@@ -294,6 +397,16 @@ def main(argv=None):
         return cmd_doctor(args)
     if args.cmd == "trim":
         return cmd_trim(args)
+    if args.cmd == "guard":
+        return cmd_guard(args)
+    if args.cmd == "verify":
+        return cmd_verify(args)
+    if args.cmd == "research":
+        return cmd_research(args)
+    if args.cmd == "hook":
+        return cmd_hook(args)
+    if args.cmd == "dashboard":
+        return cmd_dashboard(args)
     return pipeline(args, args.cmd, args.text)
 
 
