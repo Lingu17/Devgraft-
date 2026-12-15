@@ -146,7 +146,7 @@ def rag(query):
 
 
 def tiers(name):
-    fallback = PROVIDERS.get(name, {}).get("model", "")
+    fallback = PROVIDERS.get(name, {}).get("model", "") or "none"
     return TIERS.get(name, (fallback, fallback))
 
 
@@ -314,6 +314,9 @@ def cmd_research(args):
 
 
 def cmd_pack(args):
+    """Turn 1 has no index yet, so build one rather than sending the user away."""
+    if not (Path.cwd() / ".rag_index.db").exists():
+        script("rag.py", "index", ".", quiet=True)
     return script("context_pack.py", args.query)
 
 
@@ -377,13 +380,15 @@ def cmd_dashboard(args):
     guard = script("guard.py", str(root), quiet=True)
     avg = (size / chunks) if chunks else 0
     saved = 100 - (avg * 3 / size * 100) if size else 0
+    diet = ("a 3-chunk answer reads about %.1f percent less than the index" % saved
+            if chunks else "no index yet, run python3 scripts/rag.py index .")
     print("provider      : %s (%s)" % (cfg.get("provider") or detect()[0] or "none",
                                        cfg.get("model") or "unset"))
     print("agents synced : %d of %d (%s)" % (len(synced), len(DOCTOR_FILES),
                                              ", ".join(synced) or "none"))
     print("rag index     : %d files, %d chunks, %d KB" % (files, chunks, size // 1024))
     print("guard         : %s" % ("clean" if guard == 0 else "findings, run devgraft guard"))
-    print("token diet    : a 3-chunk answer reads about %.1f percent less than the index" % saved)
+    print("token diet    : %s" % diet)
     return 0
 
 

@@ -649,13 +649,17 @@ failure. Measured savings are in `benchmarks/before_after.md`.
 
 ## What the installer does to an existing repo
 
-- Copies `AGENTS.md`, `COMMANDS.md`, and `scripts/rag.py` into the repo root.
+- Copies `AGENTS.md`, `COMMANDS.md`, `devgraft.py`, `mcp/server.py`, and the seven scripts
+  (`scripts/rag.py`, `scripts/guard.py`, `scripts/verify_edit.py`, `scripts/research.py`,
+  `scripts/context_pack.py`, `scripts/diff_oracle.py`, `scripts/lessons.py`) into the repo.
 - Writes `.cursor/rules/devgraft.mdc` with valid YAML frontmatter.
 - Appends one pointer line to seven agent files, creating only what is missing, and fixing a missing
   trailing newline before appending so nothing is glued onto your last rule.
 - Merges `AGENTS.md` and `COMMANDS.md` into the `read:` key of `.aider.conf.yml` without touching your
   other keys, in flow, block, or scalar YAML style.
 - Appends `.rag_index.db` to `.gitignore` only if `.gitignore` already exists.
+- Appends one Zero-Quota Local Offload line to `~/.claude/CLAUDE.md` when `$HOME` is writable.
+- Drops a CLI wrapper at `~/.local/bin/devgraft`, or `%USERPROFILE%\.devgraft\bin` on Windows.
 - Prints a three-line confirmation and exits 0.
 
 Run it twice and nothing changes: pointer lines are matched whole-line before any write.

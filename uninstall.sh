@@ -73,7 +73,7 @@ if [ -f "$DEST/.gitignore" ]; then
 fi
 
 rm -f "$DEST/.rag_index.db"
-rmdir "$DEST/.cursor/rules" "$DEST/.cursor" "$DEST/mcp" "$DEST/scripts" 2>/dev/null || true
+rmdir "$DEST/.cursor/rules" "$DEST/.cursor" "$DEST/mcp" "$DEST/scripts" "$DEST/.github" 2>/dev/null || true
 
 if [ "$PURGE" = "yes" ]; then
   rm -rf "${HOME:-/nonexistent}/.devgraft"

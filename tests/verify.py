@@ -15,6 +15,10 @@ PTR = "Read and strictly follow @AGENTS.md and @COMMANDS.md in project root."
 TARGETS = ["GEMINI.md", "CLAUDE.md", ".cursorrules", ".github/copilot-instructions.md",
            ".windsurfrules", ".clinerules", ".roorules"]
 PAYLOAD = ["AGENTS.md", "COMMANDS.md", "scripts/rag.py"]
+PAYLOAD_ALL = ["scripts/rag.py", "scripts/guard.py", "scripts/verify_edit.py",
+               "scripts/research.py", "scripts/context_pack.py",
+               "scripts/diff_oracle.py", "scripts/lessons.py", "devgraft.py",
+               "mcp/server.py"]
 TRACKED = ["AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md", "install.sh", "scripts/rag.py",
            "benchmarks/before_after.md", "tests/verify.py", "README.md", "LICENSE",
            "docs/index.html", "install.ps1", "assets/hero-3d.svg",
@@ -2026,6 +2030,47 @@ def v6_mcp_and_web(r, work):
     r.check(seed > web.find("var DEMOS = ["), "web: pre-population runs before the demos exist")
 
 
+def cold_start(r, work):
+    """Turn 1 on a fresh clone: no config, no index, nothing built yet."""
+    root = os.path.join(work, "cold")
+    os.makedirs(os.path.join(root, "src"), exist_ok=True)
+    with open(os.path.join(root, "src", "api.py"), "w", encoding="utf-8") as fh:
+        fh.write("def charge(uid, amount):\n    return uid, amount\n")
+    home = os.path.join(work, "cold_home")
+    os.makedirs(home, exist_ok=True)
+    env = {"HOME": home, "USERPROFILE": home}
+    cli = os.path.join(ROOT, CLI)
+    install(root)
+    st = run([sys.executable, cli, "status"], cwd=root, env=env)
+    r.check(st.returncode == 0, "cold: status exit %d" % st.returncode)
+    for line in ("model: none", "fast_model: none", "deep_model: none"):
+        r.check(line in st.stdout, "cold: status prints a blank field, wanted %r" % line)
+    r.check("model: \n" not in st.stdout, "cold: status left a field empty")
+    dash = run([sys.executable, cli, "dashboard"], cwd=root, env=env)
+    r.check(dash.returncode == 0, "cold: dashboard exit %d" % dash.returncode)
+    r.check("no index yet" in dash.stdout, "cold: dashboard claims savings with no index")
+    r.check("0.0 percent" not in dash.stdout, "cold: dashboard prints a meaningless percentage")
+    pack = run([sys.executable, cli, "pack", "charge"], cwd=root, env=env)
+    r.check(pack.returncode == 0, "cold: pack exit %d on a repo with no index" % pack.returncode)
+    r.check("[CODE]" in pack.stdout, "cold: pack returned no chunk after building the index")
+    r.check("no index" not in pack.stdout + pack.stderr, "cold: pack sent the user away")
+    r.check(os.path.isfile(os.path.join(root, ".rag_index.db")), "cold: pack built no index")
+
+
+def shipped_docs(r):
+    readme = read(os.path.join(ROOT, "README.md"))
+    start = readme.find("## What the installer does")
+    body = readme[start:readme.find("##", start + 4)] if start >= 0 else ""
+    r.check(bool(body), "README.md: no installer section")
+    for rel in PAYLOAD_ALL:
+        r.check("`%s`" % rel in body, "README.md: installer list omits %s" % rel)
+    gitignore = read(os.path.join(ROOT, ".gitignore")).split()
+    r.check("outputs/" in gitignore, ".gitignore: outputs/ not ignored")
+    r.check(".rag_index.db" in gitignore, ".gitignore: index not ignored")
+    un = read(os.path.join(ROOT, "uninstall.sh"))
+    r.check('"$DEST/.github"' in un, "uninstall.sh: leaves an empty .github behind")
+
+
 def v6_audit(r, work):
     t, f = r.total, len(r.fails)
     r.link("scripts/context_pack.py", "one bundle of chunks, callers, and the test file",
@@ -2041,6 +2086,10 @@ def v6_audit(r, work):
            lambda: v6_installers(r, work))
     r.link("v6 MCP and studio", "two new tools and synced web counters",
            lambda: v6_mcp_and_web(r, work))
+    r.link("cold start", "status, dashboard, and pack on a repo with nothing built",
+           lambda: cold_start(r, work))
+    r.link("shipped docs", "installer list, gitignore, and clean removal",
+           lambda: shipped_docs(r))
     r.mark("v6.0 context pack, oracle, lessons, routing audit", t, f)
 
 
