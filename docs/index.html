@@ -22,9 +22,10 @@
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
-body{min-height:100vh;-webkit-font-smoothing:antialiased;line-height:1.55}
-#lattice{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden}
+body{min-height:100vh;-webkit-font-smoothing:antialiased;line-height:1.55;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%}
+#lattice{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;touch-action:pan-y}
 .shell{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 20px 72px}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
@@ -37,7 +38,11 @@ nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;
   border:1px solid var(--hair);border-radius:999px;padding:4px 10px;white-space:nowrap}
 .nav-sp{flex:1}
 .btn{font-family:var(--mono);font-size:12px;color:var(--ink);background:rgba(255,255,255,0.03);
-  border:1px solid var(--hair);border-radius:8px;padding:7px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+  border:1px solid var(--hair);border-radius:8px;padding:7px 12px;cursor:pointer;
+  min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;
+  transition:border-color .15s,background .15s}
+#nav-menu{display:none}
+.nav-links{display:flex;gap:10px;align-items:center}
 .btn:hover{border-color:var(--hair-2);background:rgba(255,255,255,0.06)}
 .btn[aria-pressed="true"],.btn.on{border-color:var(--accent);color:var(--accent)}
 .btn.primary{border-color:rgba(79,209,197,0.4);color:var(--accent)}
@@ -50,12 +55,12 @@ section.panel{background:var(--panel);backdrop-filter:blur(16px);-webkit-backdro
   border:1px solid var(--hair);border-radius:14px;padding:22px;margin:0 0 22px}
 .panel h2{font-size:13px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.09em;
   color:var(--ink-3);margin:0 0 4px;font-weight:500}
-.panel h3{font-size:20px;margin:0 0 6px;font-weight:600;letter-spacing:-0.01em}
+.panel h3{font-size:clamp(17px,2.4vw,21px);margin:0 0 6px;font-weight:600;letter-spacing:-0.01em}
 .panel p.sub{color:var(--ink-2);font-size:14px;margin:0 0 18px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 textarea,input[type=text],input[type=password],select{
   width:100%;background:rgba(0,0,0,0.3);color:var(--ink);border:1px solid var(--hair);
-  border-radius:10px;padding:11px 12px;font-family:var(--mono);font-size:13px;line-height:1.5}
+  border-radius:10px;padding:11px 12px;font-family:var(--mono);font-size:16px;line-height:1.5}
 textarea{min-height:132px;resize:vertical}
 textarea:focus,input:focus,select:focus{outline:none;border-color:var(--hair-2)}
 label.lbl{display:block;font-family:var(--mono);font-size:11px;color:var(--ink-3);
@@ -93,8 +98,37 @@ footer{border-top:1px solid var(--hair);margin:48px 0 0;padding:22px 0 0;
 .status{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin:10px 0 0;min-height:16px}
 .status.err{color:var(--danger)}
 .status.ok{color:var(--accent)}
-@media (max-width:760px){.grid-2{grid-template-columns:1fr}.key-row{grid-template-columns:1fr}
-  nav{gap:10px;flex-wrap:wrap}.badge{order:3;width:100%;text-align:center}}
+@media (min-width:1280px){.shell{max-width:1240px}.cards{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:768px) and (max-width:1024px){
+  .shell{padding:0 18px 56px}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .presets{grid-template-columns:repeat(2,1fr)}
+  .agents{grid-template-columns:repeat(3,1fr)}
+  .key-row{grid-template-columns:1fr 1fr}
+}
+@media (max-width:767px){
+  .shell{padding:0 14px 48px}
+  .grid-2{grid-template-columns:1fr}
+  .key-row{grid-template-columns:1fr}
+  .presets,.cards,.agents{grid-template-columns:1fr}
+  .metrics{flex-direction:column}
+  header.hero{padding:34px 0 26px}
+  section.panel{padding:16px;border-radius:12px}
+  nav{gap:8px;flex-wrap:wrap;padding:10px 14px;margin:0 -14px 24px}
+  #nav-menu{display:inline-flex}
+  .nav-links{display:none;width:100%;flex-direction:column;align-items:stretch;gap:8px;padding:6px 0 2px}
+  .nav-links.open{display:flex}
+  .nav-links .btn,.nav-links a{width:100%}
+  .badge{order:3;width:100%;text-align:center}
+  pre.out{font-size:12px;max-height:300px}
+  .row .btn{flex:1}
+}
+@media (max-width:480px){
+  h1{font-size:clamp(24px,8vw,32px)}
+  .lede{font-size:15px}
+  .wordmark{font-size:14px}
+  pre.out{font-size:11.5px}
+}
 @media (prefers-reduced-motion:reduce){.preset:hover{transform:none}}
 </style>
 </head>
@@ -106,8 +140,11 @@ footer{border-top:1px solid var(--hair);margin:48px 0 0;padding:22px 0 0;
   <span class="wordmark"><b>devgraft</b> studio</span>
   <span class="badge" id="status-badge">v2.1 | 35 Pillars | 3,000+ Verified Checks</span>
   <span class="nav-sp"></span>
-  <button class="btn" id="motion-toggle" aria-pressed="true" title="Pause or resume the 3D lattice">Motion: on</button>
-  <a class="btn" id="repo-link" href="https://github.com/Lingu17/Devgraft-" rel="noopener" target="_blank">GitHub</a>
+  <button class="btn" id="nav-menu" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">Menu</button>
+  <span class="nav-links" id="nav-links">
+    <button class="btn" id="motion-toggle" aria-pressed="true" title="Pause or resume the 3D lattice">Motion: on</button>
+    <a class="btn" id="repo-link" href="https://github.com/Lingu17/Devgraft-" rel="noopener" target="_blank">GitHub</a>
+  </span>
 </nav>
 
 <header class="hero">
@@ -212,7 +249,12 @@ footer{border-top:1px solid var(--hair);margin:48px 0 0;padding:22px 0 0;
   <p class="sub">Pick your agents. The installer writes one pointer line into each file it already
   understands and leaves your own rules untouched.</p>
   <div class="agents" id="agent-grid"></div>
-  <label class="lbl" for="install-cmd">Terminal command</label>
+  <div class="tabs" id="os-tabs" role="tablist">
+    <button class="btn on" role="tab" data-os="unix">macOS / Linux</button>
+    <button class="btn" role="tab" data-os="win">Windows PowerShell</button>
+    <button class="btn" role="tab" data-os="mobile">iPhone &amp; Android Web Apps</button>
+  </div>
+  <label class="lbl" for="install-cmd">Install command for your platform</label>
   <pre class="out" id="install-cmd" style="min-height:0"></pre>
   <div class="row" style="margin-top:12px">
     <button class="btn primary" id="copy-install">Copy Install Command</button>
@@ -233,6 +275,11 @@ footer{border-top:1px solid var(--hair);margin:48px 0 0;padding:22px 0 0;
 "use strict";
 
 var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var MOBILE = window.innerWidth <= 767;
+var UA = (navigator.userAgent || "");
+var IS_IOS = /iPhone|iPad|iPod/i.test(UA);
+var IS_ANDROID = /Android/i.test(UA);
+var IS_WINDOWS = /Windows NT/i.test(UA);
 var canvas = document.getElementById("lattice");
 var state = "idle";
 var stateUntil = 0;
@@ -255,7 +302,7 @@ var engine = (function(){
   } catch (err) {
     return null;
   }
-  gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, MOBILE ? 1.5 : 2));
   var scene = new THREE.Scene();
   var cam = new THREE.PerspectiveCamera(52, 1, 0.1, 100);
   cam.position.z = 10;
@@ -272,7 +319,7 @@ var engine = (function(){
   );
   scene.add(inner);
 
-  var COUNT = 220;
+  var COUNT = MOBILE ? 90 : 220;
   var home = new Float32Array(COUNT * 3);
   var pos = new Float32Array(COUNT * 3);
   var i, r, a, b;
@@ -393,6 +440,19 @@ window.addEventListener("mousemove", function(e){
   pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
   pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
 });
+canvas.addEventListener("touchstart", function(e){
+  if (!e.touches.length) return;
+  pointer.x = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
+  pointer.y = (e.touches[0].clientY / window.innerHeight) * 2 - 1;
+}, {passive:true});
+canvas.addEventListener("touchmove", function(e){
+  if (!e.touches.length) return;
+  pointer.x = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
+  pointer.y = (e.touches[0].clientY / window.innerHeight) * 2 - 1;
+}, {passive:true});
+window.addEventListener("orientationchange", function(){
+  window.setTimeout(resizeAll, 160);
+});
 window.addEventListener("scroll", function(){
   var max = Math.max(document.body.scrollHeight - window.innerHeight, 1);
   scrollT = Math.min(window.scrollY / max, 1);
@@ -407,6 +467,13 @@ if (scene3d){
   scene3d.frame();
   loop();
 }
+
+var navMenu = document.getElementById("nav-menu");
+var navLinks = document.getElementById("nav-links");
+navMenu.addEventListener("click", function(){
+  var open = navLinks.classList.toggle("open");
+  navMenu.setAttribute("aria-expanded", open ? "true" : "false");
+});
 
 var motionBtn = document.getElementById("motion-toggle");
 motionBtn.addEventListener("click", function(){
@@ -721,15 +788,42 @@ function picked(){
     .map(function(i){ return i.value; });
 }
 
+var OS_CMD = {
+  unix: "curl -sL https://githubusercontent.com | bash",
+  win: "irm https://githubusercontent.com | iex",
+  mobile: BOOTLOADER
+};
+var osPick = IS_IOS || IS_ANDROID ? "mobile" : (IS_WINDOWS ? "win" : "unix");
+
 function renderInstall(){
   var sel = picked();
-  var cmd = "curl -sL https://githubusercontent.com | bash";
+  var cmd = OS_CMD[osPick];
   var files = AGENTS.filter(function(a){ return sel.indexOf(a.id) >= 0; })
     .map(function(a){ return a.file; }).join(", ");
-  el("install-cmd").textContent = sel.length
-    ? cmd + "\n\n# writes: " + files
-    : cmd + "\n\n# select at least one agent to see the files it writes";
+  var tail;
+  if (osPick === "mobile"){
+    tail = "\n\n# paste this one line into ChatGPT, Gemini, or Claude on your phone";
+  } else if (!sel.length){
+    tail = "\n\n# select at least one agent to see the files it writes";
+  } else {
+    tail = "\n\n# writes: " + files;
+  }
+  el("install-cmd").textContent = cmd + tail;
 }
+
+var osTabs = el("os-tabs").querySelectorAll("button");
+Array.prototype.forEach.call(osTabs, function(b){
+  if (b.getAttribute("data-os") === osPick){
+    Array.prototype.forEach.call(osTabs, function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+  }
+  b.addEventListener("click", function(){
+    Array.prototype.forEach.call(osTabs, function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    osPick = b.getAttribute("data-os");
+    renderInstall();
+  });
+});
 renderInstall();
 
 el("copy-install").addEventListener("click", function(){

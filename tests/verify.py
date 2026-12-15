@@ -3,6 +3,7 @@
 import os
 import json
 import re
+import xml.etree.ElementTree as ET
 import shutil
 import subprocess
 import sys
@@ -16,7 +17,32 @@ TARGETS = ["GEMINI.md", "CLAUDE.md", ".cursorrules", ".github/copilot-instructio
 PAYLOAD = ["AGENTS.md", "COMMANDS.md", "scripts/rag.py"]
 TRACKED = ["AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md", "install.sh", "scripts/rag.py",
            "benchmarks/before_after.md", "tests/verify.py", "README.md", "LICENSE",
-           "docs/index.html"]
+           "docs/index.html", "install.ps1", "assets/hero-3d.svg",
+           "finetune/generate_dataset.py"]
+HERO = "assets/hero-3d.svg"
+PS1 = "install.ps1"
+OWNER_REPO = "Lingu17/Devgraft-"
+STALE = ["lingraj" + "/devgraft", "your_" + "username", "path/" + "to/your"]
+GH_URL = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)")
+RAW_URL = re.compile(r"https://raw\.githubusercontent\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/")
+PAGES_RE = re.compile(r"https://([a-z0-9-]+)\.github\.io/([A-Za-z0-9_.-]+)/")
+MOBILE_KEYS = ["touch-action:pan-y", "touchstart", "touchmove", "{passive:true}",
+               "MOBILE ? 1.5 : 2", "MOBILE ? 90 : 220", "overflow-x:hidden",
+               "font-size:16px", "min-height:44px", "clamp(", "orientationchange",
+               "navigator.userAgent", "iPhone|iPad|iPod", "Android", "Windows NT",
+               "nav-menu", "aria-expanded", "nav-links",
+               'data-os="unix"', 'data-os="win"', 'data-os="mobile"',
+               "irm https://githubusercontent.com | iex"]
+BREAKPOINTS = ["@media (max-width:480px)", "@media (max-width:767px)",
+               "@media (min-width:768px) and (max-width:1024px)", "@media (min-width:1280px)"]
+PS1_KEYS = ["#Requires -Version 5.1", "[switch]$Local", "$ErrorActionPreference", "$Dest",
+            "Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.",
+            "description: devgraft Senior Engineer Rules", "alwaysApply: true",
+            ".cursor/rules", ".aider.conf.yml", ".rag_index.db", "scripts/rag.py",
+            "Invoke-WebRequest", "UTF8Encoding($false)", "Welcome to devgraft",
+            "Created by Lingraj", "DEVGRAFT_BASE"]
+XPLAT_KEYS = ["install.ps1", "PowerShell", "iPhone", "Android", "tablets", "Git Bash",
+              "irm https://", "navigator.userAgent"]
 WEB = "docs/index.html"
 WEB_IDS = ["lattice", "status-badge", "motion-toggle", "repo-link", "module-a", "module-b",
            "module-c", "module-d", "provider", "api-key", "save-key", "clear-key", "mode-tabs",
@@ -56,7 +82,7 @@ DRIFT_KEYS = ["goal checkpoint", "speculative feature", "tangential refactor", "
               "revert the off-target", "scope creep is reverted"]
 CMD_TOKEN = re.compile(r"`(/[a-z]+)`")
 CMD_DEF = re.compile(r"^## (/[a-z]+)$", re.M)
-PATH_TOKEN = re.compile(r"`([A-Za-z0-9_./-]+\.(?:md|py|sh|yml|mdc|db|html))`")
+PATH_TOKEN = re.compile(r"`([A-Za-z0-9_./-]+\.(?:md|py|sh|ps1|yml|mdc|db|html|svg))`")
 PILLAR_HEAD = re.compile(r"^Pillar (\d+) \(([^)]*)\)", re.M)
 PRIORITY = ["Destructive/Secret Firewall", "Honest Debug & Proof-of-Execution",
             "Blast-Radius & Package Shield", "Speed, RAG & Token Diet",
@@ -379,6 +405,87 @@ def web_audit(r):
     r.check(PAGES_URL in readme, "README.md: no pages url")
     r.check("`docs/index.html`" in readme, "README.md: app file not referenced")
     r.mark("Interactive 3D studio app audit", t, f)
+
+
+def hero_audit(r):
+    text = read(os.path.join(ROOT, HERO))
+    try:
+        root = ET.fromstring(text)
+        parsed = True
+    except ET.ParseError:
+        root = None
+        parsed = False
+    r.check(parsed, "hero: svg does not parse as xml")
+    if parsed:
+        r.check(root.tag.endswith("svg"), "hero: root is not svg")
+        r.check(root.get("viewBox") == "0 0 1200 360", "hero: viewBox")
+        r.check(root.get("width") == "1200" and root.get("height") == "360", "hero: size")
+        r.check(root.get("role") == "img", "hero: no img role")
+        r.check(bool(root.get("aria-label")), "hero: no aria-label")
+    for key in ["<style>", "@keyframes", "prefers-reduced-motion", "#07090d", "#4fd1c5",
+                "devgraft", "Created by Lingraj", "Senior Engineering Instincts",
+                "<title>", "<desc>"]:
+        r.check(key in text, "hero: missing %s" % key)
+    for anim in ["jit1", "flow", "spin", "breathe", "pulse"]:
+        r.check("@keyframes " + anim in text, "hero: missing animation %s" % anim)
+    body = text.replace('xmlns="http://www.w3.org/2000/svg"', "")
+    for bad in ["<script", "foreignObject", "xlink:href", "http://", "https://", "<image",
+                "href="]:
+        r.check(bad not in body, "hero: external or unsafe node %s" % bad)
+
+
+def placeholder_audit(r):
+    for rel in TRACKED:
+        text = read(os.path.join(ROOT, rel))
+        low = text.lower()
+        for stale in STALE:
+            r.check(stale not in low, "%s: placeholder %s" % (rel, stale))
+        for owner_repo in sorted(set(GH_URL.findall(text))):
+            r.check(owner_repo == OWNER_REPO, "%s: wrong repo url %s" % (rel, owner_repo))
+        for owner_repo in sorted(set(RAW_URL.findall(text))):
+            r.check(owner_repo == OWNER_REPO, "%s: wrong raw url %s" % (rel, owner_repo))
+        for user, repo in sorted(set(PAGES_RE.findall(text))):
+            r.check(user == "lingu17" and repo == "Devgraft-", "%s: wrong pages url" % rel)
+
+
+def ps1_audit(r):
+    text = read(os.path.join(ROOT, PS1))
+    raw = open(os.path.join(ROOT, PS1), "rb").read()
+    for key in PS1_KEYS:
+        r.check(key in text, "install.ps1: missing %s" % key)
+    for t in TARGETS:
+        r.check('"%s"' % t in text, "install.ps1: missing target %s" % t)
+    r.check(text.count("{") == text.count("}"), "install.ps1: unbalanced braces")
+    r.check(text.count("(") == text.count(")"), "install.ps1: unbalanced parens")
+    r.check(b"\r\n" not in raw, "install.ps1: CRLF line endings")
+    r.check(text.count("function ") >= 5, "install.ps1: too few helpers")
+    r.check("param(" in text, "install.ps1: no param block")
+
+
+def mobile_audit(r):
+    text = read(os.path.join(ROOT, WEB))
+    for key in MOBILE_KEYS:
+        r.check(key in text, "web: missing mobile key %s" % key)
+    for bp in BREAKPOINTS:
+        r.check(bp in text, "web: missing breakpoint %s" % bp)
+    readme = read(os.path.join(ROOT, "README.md"))
+    for key in XPLAT_KEYS:
+        r.check(key in readme, "README.md: missing cross-platform key %s" % key)
+    r.check("3%2C000%2B" in readme, "README.md: badge check count")
+    r.check("How devgraft works" in readme, "README.md: no architecture flow")
+    r.check("Hard proof" in readme, "README.md: no proof table")
+    r.check("Created and maintained by Lingraj (Lingu17)" in readme, "README.md: attribution")
+    r.check("finetune/generate_dataset.py" in readme, "README.md: finetune not documented")
+
+
+def platform_audit(r):
+    t, f = r.total, len(r.fails)
+    r.link("assets/hero-3d.svg", "valid animated svg with no external assets", lambda: hero_audit(r))
+    r.link("repository urls", "every url points at Lingu17/Devgraft-", lambda: placeholder_audit(r))
+    r.link("install.ps1", "native PowerShell installer structure", lambda: ps1_audit(r))
+    r.link("responsive studio", "touch, breakpoints, and the OS install switcher",
+           lambda: mobile_audit(r))
+    r.mark("Cross-platform and hero graphic audit", t, f)
 
 
 def badge_claim(r):
@@ -770,6 +877,7 @@ def main():
         wiring_audit(r)
         e2e_audit(r, work)
         web_audit(r)
+        platform_audit(r)
         sandbox_sim(r, work)
         rag_audit(r, work)
         idempotency(r, work)
