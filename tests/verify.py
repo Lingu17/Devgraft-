@@ -392,8 +392,11 @@ def write_report(r, secs):
         lines.append("| %s | %d | %d |" % (name, n, bad))
     lines += ["", "## Scope", "",
               "Static audit covers every tracked file for banned words, stub markers, divider",
-              "banners, step comments, emojis, stray non-ascii bytes, CRLF, the AGENTS.md 65-line",
+              "banners, step comments, emojis, stray non-ascii bytes, CRLF, the AGENTS.md 68-line",
               "budget, all 14 pillars, all 8 commands, and the Cursor rule frontmatter contract.",
+              "The pipeline audit cross-checks AGENTS.md, COMMANDS.md, SYSTEM_PROMPT.md and README.md",
+              "for the Goal/Steps/Edge Cases spec block, the /prompt gate line, and a 2-strike breaker",
+              "that is stated identically in all four, with no drift to a third attempt.",
               "Words quoted inside backticks are read as specification, not as output, so the ban",
               "list in AGENTS.md is exempt from its own scan.",
               "Sandbox simulation installs into %d generated projects under /tmp, including folder" % len(scenarios()),
