@@ -1,101 +1,105 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="devgraft: scattered AI slop nodes resolving into an aligned crystalline core">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="devgraft: scattered AI slop resolving into an aligned crystalline core">
 <title>devgraft</title>
-<desc>Scattered nodes on the left resolve through filaments into an aligned crystalline core on the right.</desc>
+<desc>Scattered chaotic blocks on the left resolve through energy conduits into a lit crystalline prism on the right.</desc>
+<defs>
+<linearGradient id="gt" x1="0" y1="0" x2="0.6" y2="1">
+  <stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/>
+</linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#1e4b6b"/><stop offset="1" stop-color="#0d2537"/>
+</linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#17374f"/><stop offset="1" stop-color="#08161f"/>
+</linearGradient>
+<linearGradient id="et" x1="0" y1="0" x2="0.6" y2="1">
+  <stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#34d399"/>
+</linearGradient>
+<linearGradient id="el" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#15715c"/><stop offset="1" stop-color="#0a3b30"/>
+</linearGradient>
+<linearGradient id="er" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#10594a"/><stop offset="1" stop-color="#062a22"/>
+</linearGradient>
+<linearGradient id="it" x1="0" y1="0" x2="0.6" y2="1">
+  <stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#818cf8"/>
+</linearGradient>
+<linearGradient id="il" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#3b4494"/><stop offset="1" stop-color="#1d2254"/>
+</linearGradient>
+<linearGradient id="ir" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#2d3576"/><stop offset="1" stop-color="#141739"/>
+</linearGradient>
+<linearGradient id="dt" x1="0" y1="0" x2="0.6" y2="1">
+  <stop offset="0" stop-color="#64748b"/><stop offset="1" stop-color="#475569"/>
+</linearGradient>
+<linearGradient id="dl" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#2b3443"/><stop offset="1" stop-color="#171d27"/>
+</linearGradient>
+<linearGradient id="dr" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#222a36"/><stop offset="1" stop-color="#10151d"/>
+</linearGradient>
+<linearGradient id="ink" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#38bdf8"/><stop offset="0.5" stop-color="#818cf8"/>
+  <stop offset="1" stop-color="#34d399"/>
+</linearGradient>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+  <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.55"/>
+</filter>
+<filter id="lift" x="-30%" y="-30%" width="160%" height="160%">
+  <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#021018" flood-opacity="0.7"/>
+</filter>
+</defs>
 <style>
-  .bg { fill: #07090d; }
-  .grid { stroke: #121722; stroke-width: 1; }
-  .lbl { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 2.4px; }
-  .lbl-dim { fill: #5f6b7e; }
-  .lbl-hot { fill: #4fd1c5; }
-  .mark { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 40px; font-weight: 600; fill: #e8edf4; letter-spacing: 1px; }
-  .sub { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; fill: #97a3b6; letter-spacing: 0.6px; }
-  .chaos { fill: #5f6b7e; }
-  .chaos-hot { fill: #e8a33d; }
-  .fil { stroke: #2f5d6b; stroke-width: 1.2; fill: none; stroke-dasharray: 6 10; }
-  .edge { stroke: #4fd1c5; stroke-width: 1.6; fill: none; }
-  .edge-in { stroke: #7aa2f7; stroke-width: 1.2; fill: none; }
-  .ring { stroke: #2f5d6b; stroke-width: 1.2; fill: none; stroke-dasharray: 3 9; }
-  .node { fill: #4fd1c5; }
-  .halo { fill: #4fd1c5; opacity: 0.07; }
-
-  .j1 { animation: jit1 3.1s ease-in-out infinite; }
-  .j2 { animation: jit2 3.8s ease-in-out infinite; }
-  .j3 { animation: jit3 4.6s ease-in-out infinite; }
-  .fil { animation: flow 2.6s linear infinite; }
-  .ring { animation: spin 26s linear infinite; transform-box: fill-box; transform-origin: center; }
-  .core { animation: breathe 5.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-  .pulse { animation: pulse 5.2s ease-in-out infinite; }
-
-  @keyframes jit1 { 0%,100% { transform: translate(0,0); } 33% { transform: translate(4px,-3px); } 66% { transform: translate(-3px,3px); } }
-  @keyframes jit2 { 0%,100% { transform: translate(0,0); } 40% { transform: translate(-5px,2px); } 70% { transform: translate(3px,4px); } }
-  @keyframes jit3 { 0%,100% { transform: translate(0,0); } 25% { transform: translate(3px,4px); } 75% { transform: translate(-4px,-2px); } }
-  @keyframes flow { to { stroke-dashoffset: -160; } }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
-  @keyframes pulse { 0%,100% { opacity: 0.05; } 50% { opacity: 0.13; } }
-
-  @media (prefers-reduced-motion: reduce) {
-    .j1, .j2, .j3, .fil, .ring, .core, .pulse { animation: none; }
-  }
+  .bg{fill:#05070c}
+  .g-t{fill:url(#gt)}.g-l{fill:url(#gl)}.g-r{fill:url(#gr)}
+  .e-t{fill:url(#et)}.e-l{fill:url(#el)}.e-r{fill:url(#er)}
+  .i-t{fill:url(#it)}.i-l{fill:url(#il)}.i-r{fill:url(#ir)}
+  .d-t{fill:url(#dt)}.d-l{fill:url(#dl)}.d-r{fill:url(#dr)}
+  .ttl{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#f1f5f9}
+  .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .sub{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#94a3b8;font-size:13px}
+  .cap{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px;fill:#64748b;letter-spacing:2px}
+  .conduit{stroke:#38bdf8;stroke-width:1.8;fill:none;stroke-dasharray:7 13;opacity:.7}
+  .halo{fill:#38bdf8;opacity:.07}
+  .j1{animation:jit1 3.2s ease-in-out infinite}
+  .j2{animation:jit1 4.1s ease-in-out infinite reverse}
+  .j3{animation:jit1 5s ease-in-out infinite}
+  .conduit{animation:flow 2.4s linear infinite}
+  .ring{animation:spin 24s linear infinite;transform-box:fill-box;transform-origin:center}
+  .core{animation:breathe 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .halo{animation:pulse 6s ease-in-out infinite}
+  @keyframes jit1{0%,100%{transform:translate(0,0)}35%{transform:translate(5px,-4px)}70%{transform:translate(-4px,4px)}}
+  @keyframes flow{to{stroke-dashoffset:-120}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @keyframes pulse{0%,100%{opacity:.05}50%{opacity:.12}}
+  @media (prefers-reduced-motion:reduce){.j1,.j2,.j3,.conduit,.ring,.core,.halo{animation:none}}
 </style>
-
-<rect class="bg" x="0" y="0" width="1200" height="360"/>
-<g class="grid" opacity="0.55">
-  <path d="M0 90 H1200 M0 180 H1200 M0 270 H1200"/>
-  <path d="M200 0 V360 M400 0 V360 M600 0 V360 M800 0 V360 M1000 0 V360"/>
+<rect class="bg" x="0" y="0" width="1200" height="400"/>
+<text class="cap" x="60" y="44">RAW AI SLOP</text>
+<text class="cap" x="760" y="44" fill="#34d399">SENIOR HUMAN CRAFT</text>
+<g class="j1" filter="url(#lift)"><polygon class="d-l" points="103,120 120,129 120,144 103,135"/><polygon class="d-r" points="137,120 120,129 120,144 137,135"/><polygon class="d-t" points="103,120 120,111 137,120 120,129"/></g>
+<g class="j2" filter="url(#lift)"><polygon class="d-l" points="179,198 196,207 196,222 179,213"/><polygon class="d-r" points="213,198 196,207 196,222 213,213"/><polygon class="d-t" points="179,198 196,189 213,198 196,207"/></g>
+<g class="j3" filter="url(#lift)"><polygon class="d-l" points="135,262 152,271 152,286 135,277"/><polygon class="d-r" points="169,262 152,271 152,286 169,277"/><polygon class="d-t" points="135,262 152,253 169,262 152,271"/></g>
+<g class="j2" filter="url(#lift)"><polygon class="d-l" points="241,118 258,127 258,142 241,133"/><polygon class="d-r" points="275,118 258,127 258,142 275,133"/><polygon class="d-t" points="241,118 258,109 275,118 258,127"/></g>
+<g class="j1" filter="url(#lift)"><polygon class="d-l" points="283,220 300,229 300,244 283,235"/><polygon class="d-r" points="317,220 300,229 300,244 317,235"/><polygon class="d-t" points="283,220 300,211 317,220 300,229"/></g>
+<g class="j3" filter="url(#lift)"><polygon class="d-l" points="221,286 238,295 238,310 221,301"/><polygon class="d-r" points="255,286 238,295 238,310 255,301"/><polygon class="d-t" points="221,286 238,277 255,286 238,295"/></g>
+<g class="j1" filter="url(#lift)"><polygon class="d-l" points="317,164 334,173 334,188 317,179"/><polygon class="d-r" points="351,164 334,173 334,188 351,179"/><polygon class="d-t" points="317,164 334,155 351,164 334,173"/></g>
+<g class="j3" filter="url(#lift)"><polygon class="d-l" points="99,196 116,205 116,220 99,211"/><polygon class="d-r" points="133,196 116,205 116,220 133,211"/><polygon class="d-t" points="99,196 116,187 133,196 116,205"/></g>
+<g class="j2" filter="url(#lift)"><polygon class="d-l" points="263,60 280,69 280,84 263,75"/><polygon class="d-r" points="297,60 280,69 280,84 297,75"/><polygon class="d-t" points="263,60 280,51 297,60 280,69"/></g>
+<g class="j2" filter="url(#lift)"><polygon class="d-l" points="343,258 360,267 360,282 343,273"/><polygon class="d-r" points="377,258 360,267 360,282 377,273"/><polygon class="d-t" points="343,258 360,249 377,258 360,267"/></g>
+<g class="conduit">
+  <path d="M420 120 C 560 120, 640 180, 760 196"/>
+  <path d="M420 190 C 560 190, 640 196, 760 196"/>
+  <path d="M420 262 C 560 262, 640 212, 760 196"/>
+  <path d="M420 150 C 560 150, 640 188, 760 196"/>
 </g>
-
-<text class="lbl lbl-dim" x="150" y="54">AI SLOP</text>
-<text class="lbl lbl-hot" x="700" y="54">SENIOR HUMAN CRAFT</text>
-
-<g>
-  <g class="j1">
-    <rect class="chaos" x="150" y="96" width="7" height="7"/>
-    <rect class="chaos" x="232" y="214" width="6" height="6"/>
-    <rect class="chaos-hot" x="190" y="168" width="7" height="7"/>
-    <rect class="chaos" x="310" y="120" width="6" height="6"/>
-    <rect class="chaos" x="266" y="92" width="5" height="5"/>
-  </g>
-  <g class="j2">
-    <rect class="chaos" x="172" y="238" width="6" height="6"/>
-    <rect class="chaos" x="288" y="196" width="7" height="7"/>
-    <rect class="chaos-hot" x="340" y="226" width="6" height="6"/>
-    <rect class="chaos" x="214" y="134" width="5" height="5"/>
-    <rect class="chaos" x="356" y="158" width="6" height="6"/>
-  </g>
-  <g class="j3">
-    <rect class="chaos" x="136" y="186" width="6" height="6"/>
-    <rect class="chaos" x="252" y="152" width="5" height="5"/>
-    <rect class="chaos" x="318" y="258" width="6" height="6"/>
-    <rect class="chaos-hot" x="372" y="110" width="5" height="5"/>
-    <rect class="chaos" x="200" y="266" width="6" height="6"/>
-  </g>
-  <g class="fil">
-    <path d="M400 110 C 520 130, 580 150, 700 160"/>
-    <path d="M400 160 C 520 162, 590 162, 700 164"/>
-    <path d="M400 210 C 520 196, 590 180, 700 170"/>
-    <path d="M400 258 C 520 230, 590 196, 700 176"/>
-  </g>
+<circle class="halo" cx="920" cy="196" r="150"/>
+<g class="core" filter="url(#soft)">
+  <polygon class="g-l" points="824,150 920,200 920,292 824,242"/><polygon class="g-r" points="1016,150 920,200 920,292 1016,242"/><polygon class="g-t" points="824,150 920,100 1016,150 920,200"/>
+  <polygon class="e-l" points="876,182 920,205 920,249 876,226"/><polygon class="e-r" points="964,182 920,205 920,249 964,226"/><polygon class="e-t" points="876,182 920,159 964,182 920,205"/>
 </g>
-
-<g>
-  <circle class="halo pulse" cx="800" cy="168" r="118"/>
-  <ellipse class="ring" cx="800" cy="168" rx="122" ry="44" transform="rotate(-18 800 168)"/>
-  <g class="core">
-    <polygon class="edge" points="800,88 869,128 869,208 800,248 731,208 731,128"/>
-    <polygon class="edge-in" points="822,130 844,168 822,206 778,206 756,168 778,130"/>
-    <path class="edge-in" d="M800 88 L822 130 M869 128 L844 168 M869 208 L822 206 M800 248 L778 206 M731 208 L756 168 M731 128 L778 130"/>
-    <path class="edge-in" d="M800 88 L800 248 M731 128 L869 208 M869 128 L731 208" opacity="0.4"/>
-    <circle class="node" cx="800" cy="168" r="4"/>
-    <circle class="node" cx="800" cy="88" r="2.6"/>
-    <circle class="node" cx="869" cy="128" r="2.6"/>
-    <circle class="node" cx="869" cy="208" r="2.6"/>
-    <circle class="node" cx="800" cy="248" r="2.6"/>
-    <circle class="node" cx="731" cy="208" r="2.6"/>
-    <circle class="node" cx="731" cy="128" r="2.6"/>
-  </g>
-</g>
-
-<text class="mark" x="600" y="306" text-anchor="middle">devgraft</text>
-<text class="sub" x="600" y="334" text-anchor="middle">Senior Engineering Instincts for Any AI Agent | Created by Lingraj</text>
+<text class="ttl mono" x="60" y="332" font-size="24" font-weight="700" letter-spacing="-0.5">devgraft</text>
+<text class="sub" x="60" y="362" font-size="15">Senior Engineering Instincts for Every AI Agent | Created by Lingraj</text>
+<rect x="60" y="300" width="132" height="3" rx="1.5" fill="url(#ink)"/>
 </svg>

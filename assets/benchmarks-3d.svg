@@ -1,90 +1,102 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="devgraft benchmarks: tokens, function lines, hallucinated packages, and automated checks">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="devgraft benchmarks: token burn, function length, fake packages, verified checks">
 <title>devgraft benchmarks</title>
-<desc>Four isometric glass metric cards comparing a default AI agent against devgraft on tokens, function length, hallucinated packages, and automated checks.</desc>
+<desc>Four extruded comparison pillars with glossy caps, contrasting a default AI agent against devgraft.</desc>
+<defs>
+<linearGradient id="gt" x1="0" y1="0" x2="0.6" y2="1">
+  <stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/>
+</linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#1e4b6b"/><stop offset="1" stop-color="#0d2537"/>
+</linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#17374f"/><stop offset="1" stop-color="#08161f"/>
+</linearGradient>
+<linearGradient id="et" x1="0" y1="0" x2="0.6" y2="1">
+  <stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#34d399"/>
+</linearGradient>
+<linearGradient id="el" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#15715c"/><stop offset="1" stop-color="#0a3b30"/>
+</linearGradient>
+<linearGradient id="er" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#10594a"/><stop offset="1" stop-color="#062a22"/>
+</linearGradient>
+<linearGradient id="it" x1="0" y1="0" x2="0.6" y2="1">
+  <stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#818cf8"/>
+</linearGradient>
+<linearGradient id="il" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#3b4494"/><stop offset="1" stop-color="#1d2254"/>
+</linearGradient>
+<linearGradient id="ir" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#2d3576"/><stop offset="1" stop-color="#141739"/>
+</linearGradient>
+<linearGradient id="dt" x1="0" y1="0" x2="0.6" y2="1">
+  <stop offset="0" stop-color="#64748b"/><stop offset="1" stop-color="#475569"/>
+</linearGradient>
+<linearGradient id="dl" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#2b3443"/><stop offset="1" stop-color="#171d27"/>
+</linearGradient>
+<linearGradient id="dr" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#222a36"/><stop offset="1" stop-color="#10151d"/>
+</linearGradient>
+<linearGradient id="ink" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#38bdf8"/><stop offset="0.5" stop-color="#818cf8"/>
+  <stop offset="1" stop-color="#34d399"/>
+</linearGradient>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+  <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.55"/>
+</filter>
+<filter id="lift" x="-30%" y="-30%" width="160%" height="160%">
+  <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#021018" flood-opacity="0.7"/>
+</filter>
+</defs>
 <style>
-  .bg { fill: #07090d; }
-  .card { fill: #0d131c; stroke: rgba(255,255,255,0.08); stroke-width: 1; }
-  .bar-dim-top { fill: #39424f; }
-  .bar-dim-side { fill: #272e38; }
-  .bar-hot-top { fill: #4fd1c5; }
-  .bar-hot-side { fill: #2f8f88; }
-  .val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 26px; font-weight: 600; fill: #4fd1c5; }
-  .key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #5f6b7e; letter-spacing: 1.6px; }
-  .leg { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; fill: #7f8da3; }
-  .cap { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #5f6b7e; letter-spacing: 2px; }
-
-  .grow { animation: grow 5s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
-  .b2 { animation-delay: 0.4s; }
-  .b3 { animation-delay: 0.8s; }
-  .b4 { animation-delay: 1.2s; }
-  @keyframes grow { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.94); } }
-  @media (prefers-reduced-motion: reduce) { .grow { animation: none; } }
+  .bg{fill:#05070c}
+  .g-t{fill:url(#gt)}.g-l{fill:url(#gl)}.g-r{fill:url(#gr)}
+  .e-t{fill:url(#et)}.e-l{fill:url(#el)}.e-r{fill:url(#er)}
+  .i-t{fill:url(#it)}.i-l{fill:url(#il)}.i-r{fill:url(#ir)}
+  .d-t{fill:url(#dt)}.d-l{fill:url(#dl)}.d-r{fill:url(#dr)}
+  .ttl{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#f1f5f9}
+  .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .sub{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#94a3b8;font-size:13px}
+  .cap{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px;fill:#64748b;letter-spacing:2px}
+  .card{fill:#0f1623;stroke:rgba(255,255,255,.08)}
+  .val{font-size:30px;font-weight:700;fill:#38bdf8}
+  .val.good{fill:#34d399}
+  .key{font-size:12px;fill:#64748b;letter-spacing:1.4px}
+  .leg{font-size:11.5px;fill:#94a3b8}
+  .grow{animation:grow 5.5s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+  .b2{animation-delay:.4s}.b3{animation-delay:.8s}.b4{animation-delay:1.2s}
+  @keyframes grow{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @media (prefers-reduced-motion:reduce){.grow{animation:none}}
 </style>
-
-<rect class="bg" x="0" y="0" width="1200" height="300"/>
-<text class="cap" x="40" y="32">DEFAULT AI AGENT vs DEVGRAFT, MEASURED BY COMMANDS IN THIS REPOSITORY</text>
-
-<g>
-  <rect class="card" x="40" y="52" width="264" height="212" rx="12"/>
-  <polygon class="bar-dim-top" points="92,118 126,134 92,150 58,134"/>
-  <polygon class="bar-dim-side" points="58,134 92,150 92,206 58,190"/>
-  <polygon class="bar-dim-side" points="126,134 92,150 92,206 126,190" opacity="0.75"/>
-  <g class="grow">
-    <polygon class="bar-hot-top" points="214,176 248,192 214,208 180,192"/>
-    <polygon class="bar-hot-side" points="180,192 214,208 214,228 180,212"/>
-    <polygon class="bar-hot-side" points="248,192 214,208 214,228 248,212" opacity="0.75"/>
-  </g>
-  <text class="leg" x="92" y="226" text-anchor="middle">9,982</text>
-  <text class="leg" x="214" y="248" text-anchor="middle">1,276</text>
-  <text class="val" x="56" y="90">-87.2%</text>
-  <text class="key" x="56" y="106">TOKENS PER REPO QUESTION</text>
-</g>
-
-<g>
-  <rect class="card" x="328" y="52" width="264" height="212" rx="12"/>
-  <polygon class="bar-dim-top" points="380,112 414,128 380,144 346,128"/>
-  <polygon class="bar-dim-side" points="346,128 380,144 380,206 346,190"/>
-  <polygon class="bar-dim-side" points="414,128 380,144 380,206 414,190" opacity="0.75"/>
-  <g class="grow b2">
-    <polygon class="bar-hot-top" points="502,182 536,198 502,214 468,198"/>
-    <polygon class="bar-hot-side" points="468,198 502,214 502,228 468,212"/>
-    <polygon class="bar-hot-side" points="536,198 502,214 502,228 536,212" opacity="0.75"/>
-  </g>
-  <text class="leg" x="380" y="226" text-anchor="middle">36 lines</text>
-  <text class="leg" x="502" y="248" text-anchor="middle">3 lines</text>
-  <text class="val" x="344" y="90">-92%</text>
-  <text class="key" x="344" y="106">FUNCTION LINES, SAME BEHAVIOR</text>
-</g>
-
-<g>
-  <rect class="card" x="616" y="52" width="264" height="212" rx="12"/>
-  <polygon class="bar-dim-top" points="668,126 702,142 668,158 634,142"/>
-  <polygon class="bar-dim-side" points="634,142 668,158 668,206 634,190"/>
-  <polygon class="bar-dim-side" points="702,142 668,158 668,206 702,190" opacity="0.75"/>
-  <g class="grow b3">
-    <polygon class="bar-hot-top" points="790,196 824,212 790,228 756,212"/>
-    <polygon class="bar-hot-side" points="756,212 790,228 790,232 756,216"/>
-    <polygon class="bar-hot-side" points="824,212 790,228 790,232 824,216" opacity="0.75"/>
-  </g>
-  <text class="leg" x="668" y="226" text-anchor="middle">unguarded</text>
-  <text class="leg" x="790" y="252" text-anchor="middle">blocked</text>
-  <text class="val" x="632" y="90">0%</text>
-  <text class="key" x="632" y="106">HALLUCINATED PACKAGES</text>
-</g>
-
-<g>
-  <rect class="card" x="904" y="52" width="264" height="212" rx="12"/>
-  <polygon class="bar-dim-top" points="956,196 990,212 956,228 922,212"/>
-  <polygon class="bar-dim-side" points="922,212 956,228 956,232 922,216"/>
-  <polygon class="bar-dim-side" points="990,212 956,228 956,232 990,216" opacity="0.75"/>
-  <g class="grow b4">
-    <polygon class="bar-hot-top" points="1078,110 1112,126 1078,142 1044,126"/>
-    <polygon class="bar-hot-side" points="1044,126 1078,142 1078,206 1044,190"/>
-    <polygon class="bar-hot-side" points="1112,126 1078,142 1078,206 1112,190" opacity="0.75"/>
-  </g>
-  <text class="leg" x="956" y="252" text-anchor="middle">none</text>
-  <text class="leg" x="1078" y="226" text-anchor="middle">every push</text>
-  <text class="val" x="920" y="90">3,000+</text>
-  <text class="key" x="920" y="106">AUTOMATED CHECKS, EXIT 0</text>
-</g>
+<rect class="bg" x="0" y="0" width="1200" height="340"/>
+<text class="cap" x="40" y="34">DEFAULT AI AGENT vs DEVGRAFT, MEASURED BY COMMANDS IN THIS REPOSITORY</text>
+<rect class="card" x="40" y="54" width="268" height="250" rx="16"/>
+<text class="ttl mono val" x="60" y="100">-87.2%</text>
+<text class="mono key" x="60" y="122">TOKEN BURN</text>
+<g filter="url(#lift)"><polygon class="d-l" points="86,182 116,197 116,283 86,268"/><polygon class="d-r" points="146,182 116,197 116,283 146,268"/><polygon class="d-t" points="86,182 116,167 146,182 116,197"/></g>
+<g class="grow" filter="url(#lift)"><polygon class="g-l" points="196,250 226,265 226,283 196,268"/><polygon class="g-r" points="256,250 226,265 226,283 256,268"/><polygon class="g-t" points="196,250 226,235 256,250 226,265"/></g>
+<text class="mono leg" x="116" y="294" text-anchor="middle">9,982</text>
+<text class="mono leg" x="226" y="294" text-anchor="middle">1,276</text>
+<rect class="card" x="328" y="54" width="268" height="250" rx="16"/>
+<text class="ttl mono val" x="348" y="100">-92%</text>
+<text class="mono key" x="348" y="122">FUNCTION LENGTH</text>
+<g filter="url(#lift)"><polygon class="d-l" points="374,176 404,191 404,283 374,268"/><polygon class="d-r" points="434,176 404,191 404,283 434,268"/><polygon class="d-t" points="374,176 404,161 434,176 404,191"/></g>
+<g class="grow b2" filter="url(#lift)"><polygon class="g-l" points="484,254 514,269 514,283 484,268"/><polygon class="g-r" points="544,254 514,269 514,283 544,268"/><polygon class="g-t" points="484,254 514,239 544,254 514,269"/></g>
+<text class="mono leg" x="404" y="294" text-anchor="middle">36 lines</text>
+<text class="mono leg" x="514" y="294" text-anchor="middle">3 lines</text>
+<rect class="card" x="616" y="54" width="268" height="250" rx="16"/>
+<text class="ttl mono val" x="636" y="100">0%</text>
+<text class="mono key" x="636" y="122">FAKE PACKAGES</text>
+<g filter="url(#lift)"><polygon class="d-l" points="662,190 692,205 692,283 662,268"/><polygon class="d-r" points="722,190 692,205 692,283 722,268"/><polygon class="d-t" points="662,190 692,175 722,190 692,205"/></g>
+<g class="grow b3" filter="url(#lift)"><polygon class="g-l" points="772,260 802,275 802,283 772,268"/><polygon class="g-r" points="832,260 802,275 802,283 832,268"/><polygon class="g-t" points="772,260 802,245 832,260 802,275"/></g>
+<text class="mono leg" x="692" y="294" text-anchor="middle">unguarded</text>
+<text class="mono leg" x="802" y="294" text-anchor="middle">blocked</text>
+<rect class="card" x="904" y="54" width="268" height="250" rx="16"/>
+<text class="ttl mono val good" x="924" y="100">4,300+</text>
+<text class="mono key" x="924" y="122">VERIFIED CHECKS</text>
+<g filter="url(#lift)"><polygon class="d-l" points="950,260 980,275 980,283 950,268"/><polygon class="d-r" points="1010,260 980,275 980,283 1010,268"/><polygon class="d-t" points="950,260 980,245 1010,260 980,275"/></g>
+<g class="grow b4" filter="url(#lift)"><polygon class="e-l" points="1060,172 1090,187 1090,283 1060,268"/><polygon class="e-r" points="1120,172 1090,187 1090,283 1120,268"/><polygon class="e-t" points="1060,172 1090,157 1120,172 1090,187"/></g>
+<text class="mono leg" x="980" y="294" text-anchor="middle">none</text>
+<text class="mono leg" x="1090" y="294" text-anchor="middle">every push</text>
 </svg>

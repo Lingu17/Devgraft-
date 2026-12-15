@@ -1,89 +1,109 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" role="img" aria-label="devgraft pipeline: five isometric stages from auto-spec to verified senior-grade output">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-label="devgraft pipeline: five extruded stages from auto-spec to verified output">
 <title>devgraft pipeline</title>
-<desc>Five stacked isometric glass plates connected by flowing paths, from auto-spec through RAG, firewalls, and the staff review gate to verified output.</desc>
+<desc>Five thick isometric glass platforms connected by glowing conduits, from auto-spec through local RAG, firewalls, and the staff review gate to verified output.</desc>
+<defs>
+<linearGradient id="gt" x1="0" y1="0" x2="0.6" y2="1">
+  <stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/>
+</linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#1e4b6b"/><stop offset="1" stop-color="#0d2537"/>
+</linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#17374f"/><stop offset="1" stop-color="#08161f"/>
+</linearGradient>
+<linearGradient id="et" x1="0" y1="0" x2="0.6" y2="1">
+  <stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#34d399"/>
+</linearGradient>
+<linearGradient id="el" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#15715c"/><stop offset="1" stop-color="#0a3b30"/>
+</linearGradient>
+<linearGradient id="er" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#10594a"/><stop offset="1" stop-color="#062a22"/>
+</linearGradient>
+<linearGradient id="it" x1="0" y1="0" x2="0.6" y2="1">
+  <stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#818cf8"/>
+</linearGradient>
+<linearGradient id="il" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#3b4494"/><stop offset="1" stop-color="#1d2254"/>
+</linearGradient>
+<linearGradient id="ir" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#2d3576"/><stop offset="1" stop-color="#141739"/>
+</linearGradient>
+<linearGradient id="dt" x1="0" y1="0" x2="0.6" y2="1">
+  <stop offset="0" stop-color="#64748b"/><stop offset="1" stop-color="#475569"/>
+</linearGradient>
+<linearGradient id="dl" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#2b3443"/><stop offset="1" stop-color="#171d27"/>
+</linearGradient>
+<linearGradient id="dr" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#222a36"/><stop offset="1" stop-color="#10151d"/>
+</linearGradient>
+<linearGradient id="ink" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#38bdf8"/><stop offset="0.5" stop-color="#818cf8"/>
+  <stop offset="1" stop-color="#34d399"/>
+</linearGradient>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+  <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.55"/>
+</filter>
+<filter id="lift" x="-30%" y="-30%" width="160%" height="160%">
+  <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#021018" flood-opacity="0.7"/>
+</filter>
+</defs>
 <style>
-  .bg { fill: #07090d; }
-  .plate { fill: #101722; stroke: #4fd1c5; stroke-width: 1.4; }
-  .plate-dim { fill: #0d131c; stroke: #2f5d6b; stroke-width: 1.2; }
-  .riser { stroke: #1b2735; stroke-width: 1; fill: #0b1119; }
-  .num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; font-weight: 600; fill: #07090d; }
-  .ttl { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 16px; fill: #e8edf4; }
-  .sub { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #7f8da3; letter-spacing: 0.4px; }
-  .pill { fill: #4fd1c5; }
-  .flow { stroke: #4fd1c5; stroke-width: 1.6; fill: none; stroke-dasharray: 5 11; }
-  .flow-2 { stroke: #7aa2f7; stroke-width: 1.2; fill: none; stroke-dasharray: 3 9; }
-  .cap { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #5f6b7e; letter-spacing: 2px; }
-
-  .flow { animation: drop 2.4s linear infinite; }
-  .flow-2 { animation: drop 3.6s linear infinite; }
-  .lift { animation: lift 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-  .d2 { animation-delay: 0.5s; }
-  .d3 { animation-delay: 1s; }
-  .d4 { animation-delay: 1.5s; }
-  .d5 { animation-delay: 2s; }
-
-  @keyframes drop { to { stroke-dashoffset: -96; } }
-  @keyframes lift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-
-  @media (prefers-reduced-motion: reduce) {
-    .flow, .flow-2, .lift { animation: none; }
-  }
+  .bg{fill:#05070c}
+  .g-t{fill:url(#gt)}.g-l{fill:url(#gl)}.g-r{fill:url(#gr)}
+  .e-t{fill:url(#et)}.e-l{fill:url(#el)}.e-r{fill:url(#er)}
+  .i-t{fill:url(#it)}.i-l{fill:url(#il)}.i-r{fill:url(#ir)}
+  .d-t{fill:url(#dt)}.d-l{fill:url(#dl)}.d-r{fill:url(#dr)}
+  .ttl{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#f1f5f9}
+  .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .sub{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#94a3b8;font-size:13px}
+  .cap{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px;fill:#64748b;letter-spacing:2px}
+  .conduit{stroke:#38bdf8;stroke-width:2.2;fill:none;stroke-dasharray:6 12;opacity:.75}
+  .stage-t{font-size:18px;font-weight:700;fill:#f1f5f9}
+  .pad{fill:#0f1623;stroke:rgba(255,255,255,.08)}
+  .num{font-size:15px;font-weight:700;fill:#05070c}
+  .conduit{animation:drop 2.2s linear infinite}
+  .lift{animation:lift 6.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .s2{animation-delay:.45s}.s3{animation-delay:.9s}.s4{animation-delay:1.35s}.s5{animation-delay:1.8s}
+  @keyframes drop{to{stroke-dashoffset:-108}}
+  @keyframes lift{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @media (prefers-reduced-motion:reduce){.conduit,.lift{animation:none}}
 </style>
-
-<rect class="bg" x="0" y="0" width="1200" height="460"/>
-<text class="cap" x="60" y="34">INPUT: CASUAL HUMAN MESSAGE, ROUGH NOTES, OR A RAW DIFF</text>
-
-<g class="flow">
-  <path d="M250 96 V140"/>
-  <path d="M250 184 V228"/>
-  <path d="M250 272 V316"/>
-  <path d="M250 360 V404"/>
+<rect class="bg" x="0" y="0" width="1200" height="560"/>
+<text class="cap" x="60" y="40">INPUT: CASUAL HUMAN MESSAGE, ROUGH NOTES, OR A RAW DIFF</text>
+<g class="lift" filter="url(#soft)">
+  <polygon class="g-l" points="112,96 230,140 230,166 112,122"/><polygon class="g-r" points="348,96 230,140 230,166 348,122"/><polygon class="g-t" points="112,96 230,52 348,96 230,140"/>
+  <text class="mono num" x="230" y="102" text-anchor="middle">01</text>
 </g>
-<g class="flow-2">
-  <path d="M470 78 H1140"/>
-  <path d="M470 166 H1140"/>
-  <path d="M470 254 H1140"/>
-  <path d="M470 342 H1140"/>
-  <path d="M470 430 H1140"/>
+<text class="ttl stage-t" x="430" y="94">01 Auto-Spec &amp; Human Document Engine</text>
+<text class="sub" x="430" y="120">Pillars 10 and 31 - Goal, Steps, Edge Cases, then documents that read as human</text>
+<path class="conduit" d="M230 136 V 176"/>
+<g class="lift s2" filter="url(#soft)">
+  <polygon class="i-l" points="112,194 230,238 230,264 112,220"/><polygon class="i-r" points="348,194 230,238 230,264 348,220"/><polygon class="i-t" points="112,194 230,150 348,194 230,238"/>
+  <text class="mono num" x="230" y="200" text-anchor="middle">02</text>
 </g>
-
-<g class="lift">
-  <polygon class="plate" points="250,52 392,78 250,104 108,78"/>
-  <circle class="pill" cx="250" cy="78" r="13"/>
-  <text class="num" x="250" y="83" text-anchor="middle">1</text>
-  <text class="ttl" x="470" y="72">Stage 1: Auto-Spec and Human Document Engine</text>
-  <text class="sub" x="470" y="92">Pillars 10 and 31 - Goal, Steps, Edge Cases, then resumes and reports</text>
+<text class="ttl stage-t" x="430" y="192">02 Local SQLite FTS5 RAG</text>
+<text class="sub" x="430" y="218">Pillar 6 - index once, read the top 3 chunks, never the whole tree</text>
+<path class="conduit" d="M230 234 V 274"/>
+<g class="lift s3" filter="url(#soft)">
+  <polygon class="g-l" points="112,292 230,336 230,362 112,318"/><polygon class="g-r" points="348,292 230,336 230,362 348,318"/><polygon class="g-t" points="112,292 230,248 348,292 230,336"/>
+  <text class="mono num" x="230" y="298" text-anchor="middle">03</text>
 </g>
-
-<g class="lift d2">
-  <polygon class="plate" points="250,140 392,166 250,192 108,166"/>
-  <circle class="pill" cx="250" cy="166" r="13"/>
-  <text class="num" x="250" y="171" text-anchor="middle">2</text>
-  <text class="ttl" x="470" y="160">Stage 2: Zero-Dependency Local SQLite FTS5 RAG</text>
-  <text class="sub" x="470" y="180">Pillar 6 - index once, query the top 3 chunks, never read the whole tree</text>
+<text class="ttl stage-t" x="430" y="290">03 2-Strike Anti-Loop &amp; Firewalls</text>
+<text class="sub" x="430" y="316">Pillars 1, 7, 15 to 18, and 30 - ban the retry, quarantine untrusted text</text>
+<path class="conduit" d="M230 332 V 372"/>
+<g class="lift s4" filter="url(#soft)">
+  <polygon class="i-l" points="112,390 230,434 230,460 112,416"/><polygon class="i-r" points="348,390 230,434 230,460 348,416"/><polygon class="i-t" points="112,390 230,346 348,390 230,434"/>
+  <text class="mono num" x="230" y="396" text-anchor="middle">04</text>
 </g>
-
-<g class="lift d3">
-  <polygon class="plate" points="250,228 392,254 250,280 108,254"/>
-  <circle class="pill" cx="250" cy="254" r="13"/>
-  <text class="num" x="250" y="259" text-anchor="middle">3</text>
-  <text class="ttl" x="470" y="248">Stage 3: 2-Strike Anti-Loop and Security Firewalls</text>
-  <text class="sub" x="470" y="268">Pillars 1, 7, 15 to 18, and 30 - ban the retry, quarantine untrusted text</text>
+<text class="ttl stage-t" x="430" y="388">04 Staff Engineer Final Self-Review</text>
+<text class="sub" x="430" y="414">Pillars 28 and 29 - a silent pass over the code and the prose</text>
+<path class="conduit" d="M230 430 V 470"/>
+<g class="lift s5" filter="url(#soft)">
+  <polygon class="e-l" points="112,488 230,532 230,558 112,514"/><polygon class="e-r" points="348,488 230,532 230,558 348,514"/><polygon class="e-t" points="112,488 230,444 348,488 230,532"/>
+  <text class="mono num" x="230" y="494" text-anchor="middle">05</text>
 </g>
-
-<g class="lift d4">
-  <polygon class="plate" points="250,316 392,342 250,368 108,342"/>
-  <circle class="pill" cx="250" cy="342" r="13"/>
-  <text class="num" x="250" y="347" text-anchor="middle">4</text>
-  <text class="ttl" x="470" y="336">Stage 4: Staff Engineer Final Self-Review Gate</text>
-  <text class="sub" x="470" y="356">Pillars 28 and 29 - a silent pass over the code and the prose</text>
-</g>
-
-<g class="lift d5">
-  <polygon class="plate-dim" points="250,404 392,430 250,456 108,430"/>
-  <circle class="pill" cx="250" cy="430" r="13"/>
-  <text class="num" x="250" y="435" text-anchor="middle">5</text>
-  <text class="ttl" x="470" y="424">Stage 5: Verified Senior-Grade Output</text>
-  <text class="sub" x="470" y="444">Exit code 0, commands shown, nothing claimed that was not run</text>
-</g>
+<text class="ttl stage-t" x="430" y="486">05 Verified Senior-Grade Output</text>
+<text class="sub" x="430" y="512">Pillars 2 and 14 - exit code 0, commands shown, nothing claimed that was not run</text>
 </svg>
