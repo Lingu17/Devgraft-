@@ -1,6 +1,6 @@
 # devgraft — On-Demand Commands
 
-Created by Lingraj. These 8 commands are inert until the user types them.
+Created by Lingraj. These 16 commands cost nothing until the user types them.
 They never fire on their own, and they never override `@AGENTS.md` Priority Order.
 
 ## /prompt
@@ -57,6 +57,59 @@ Refresh the rule set in place. Pull `AGENTS.md`, `COMMANDS.md`, and `scripts/rag
 `https://githubusercontent.com` (override with `DEVGRAFT_BASE`), diff them against the local copies,
 and show the diff before writing. Preserve every user-added rule in the append-only agent files and
 never touch `SESSION_STATE.md`.
+
+## /audit
+
+Read-only inspection mode. No file writes, no shell mutations, no installs, no git commands that change
+state, for the rest of the task or until the user types `/audit off`. Report findings as
+`file:line - finding - fix`, ordered by severity, covering secrets in tracked files, unpinned
+dependencies, unparameterized SQL, missing auth checks, and swallowed errors. Propose patches as diffs
+in the reply; never apply them.
+
+## /review
+
+PR Why-Map and risk heatmap for a 60-second human review. Split the diff into `High-Risk Logic`
+(auth, money, migrations, concurrency, data deletion, anything with no test) and `Safe Boilerplate`
+(formatting, imports, generated files, docs). For each high-risk hunk give one line of why this changed
+and one line of what breaks if it is wrong. Name the single hunk a reviewer should read first.
+
+## /quiz
+
+Active-recall check on the code just written. Ask exactly 2 sharp diagnostic questions the author must
+answer from understanding, not recall - what happens on the boundary input, which line fails first under
+load, what the rollback is. Wait for the answers, then correct any wrong one in a single line.
+
+## /sweep
+
+Scan the repo for leftovers from earlier sessions: dead feature flags, env vars read nowhere, orphan
+files no module imports, commented-out blocks, duplicate helpers, and tests that assert nothing. Report
+each as `path - what it is - safe to delete or needs a check`. Delete nothing without user approval.
+
+## /ticket
+
+Convert a rough chat message, rant, or voice note into one structured GitHub issue: `Title` (one line,
+imperative), `Context` (what the user was doing), `Repro Steps` (numbered, exact commands), `Expected`,
+`Actual`, `Acceptance Criteria` (checkable statements), and `Edge Cases`. Mark anything the user did not
+state as `assumption:` so it can be corrected before filing.
+
+## /standup
+
+Read today's `git log --since=midnight` and `SESSION_STATE.md`, then write 3 bullets a human would say
+out loud: `Shipped`, `Blocked`, `Next`. One line each, no filler, no restating commit hashes. Say
+plainly when nothing shipped.
+
+## /postmortem
+
+Turn messy outage logs and timestamps into a blameless record: `Timeline` (one line per event with its
+timestamp), `Root Cause` (one plain sentence), `Contributing Factors`, `What Stopped It`, and
+`Action Items` as a checklist with an owner slot for each. Name systems and decisions, never people.
+
+## /budget
+
+Audit session context bloat before reasoning degrades. Report what is filling context (files read, tool
+output, pasted logs), compact the state into `SESSION_STATE.md` as `Working / Broken / Next` plus the
+file paths still needed, and name what can be dropped from the conversation. Recommend a fresh session
+when the useful state fits in 10 lines.
 
 ## Always-On Pipeline
 

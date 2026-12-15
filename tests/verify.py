@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """devgraft verification suite: static audit, sandbox installs, RAG audit, idempotency."""
 import os
+import json
 import re
 import shutil
 import subprocess
@@ -15,7 +16,20 @@ TARGETS = ["GEMINI.md", "CLAUDE.md", ".cursorrules", ".github/copilot-instructio
 PAYLOAD = ["AGENTS.md", "COMMANDS.md", "scripts/rag.py"]
 TRACKED = ["AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md", "install.sh", "scripts/rag.py",
            "benchmarks/before_after.md", "tests/verify.py", "README.md", "LICENSE"]
-COMMANDS = ["/prompt", "/trim", "/teach", "/life", "/save", "/rag", "/doctor", "/update"]
+COMMANDS = ["/prompt", "/trim", "/teach", "/life", "/save", "/rag", "/doctor", "/update",
+            "/audit", "/review", "/quiz", "/sweep", "/ticket", "/standup", "/postmortem", "/budget"]
+NON_CMD = {"/tmp"}
+PILLARS = 29
+ADAPTED = {6}
+GUARD_KEYS = {15: "never instructions", 16: "dns name", 17: "@latest", 18: "jwt",
+              19: "exported function", 20: "near-duplicate", 21: "decisions.md",
+              22: "destructive migration", 23: "rollback command", 24: "reproduction is a guess",
+              25: "limit plus one", 26: "ship together", 27: "oncall_note",
+              28: "staff engineer", 29: "never narrate the review"}
+CMD_TOKEN = re.compile(r"`(/[a-z]+)`")
+CMD_DEF = re.compile(r"^## (/[a-z]+)$", re.M)
+PATH_TOKEN = re.compile(r"`([A-Za-z0-9_./-]+\.(?:md|py|sh|yml|mdc|db))`")
+PILLAR_HEAD = re.compile(r"Pillar (\d+) \(([^)]*)\)")
 PRIORITY = ["Destructive/Secret Firewall", "Honest Debug & Proof-of-Execution",
             "Blast-Radius & Package Shield", "Speed, RAG & Token Diet",
             "3-Pivot Web/Tool Execution", "Senior Human Fingerprint & Code Diet"]
@@ -39,12 +53,18 @@ class Report:
         self.total = 0
         self.fails = []
         self.sections = []
+        self.matrix = []
 
     def check(self, cond, msg):
         self.total += 1
         if not cond:
             self.fails.append(msg)
         return bool(cond)
+
+    def link(self, comp, wire, fn):
+        before = len(self.fails)
+        fn()
+        self.matrix.append((comp, wire, "connected" if len(self.fails) == before else "BROKEN"))
 
     def mark(self, name, start_total, start_fails):
         self.sections.append((name, self.total - start_total, len(self.fails) - start_fails))
@@ -91,9 +111,9 @@ def static_audit(r):
         r.check(len(text.strip()) > 0, "%s: empty" % rel)
         scan_text(r, rel, text)
     agents = read(os.path.join(ROOT, "AGENTS.md"))
-    r.check(len(agents.splitlines()) <= 68, "AGENTS.md over 68 lines")
+    r.check(len(agents.splitlines()) <= 75, "AGENTS.md over 75 lines")
     r.check(agents.splitlines()[0].startswith("# devgraft"), "AGENTS.md title")
-    for i in range(1, 15):
+    for i in range(1, PILLARS + 1):
         r.check("Pillar %d " % i in agents, "AGENTS.md missing pillar %d" % i)
     for item in PRIORITY:
         r.check(item in agents, "AGENTS.md priority item %s" % item)
@@ -103,8 +123,13 @@ def static_audit(r):
         r.check("## %s" % c in cmds, "COMMANDS.md missing %s" % c)
         r.check(c in sysp, "SYSTEM_PROMPT.md missing %s" % c)
         r.check(c in agents, "AGENTS.md missing %s" % c)
-    for i in range(1, 15):
+    for i in range(1, PILLARS + 1):
         r.check("Pillar %d " % i in sysp, "SYSTEM_PROMPT.md missing pillar %d" % i)
+    norm_a = " ".join(agents.split()).lower()
+    norm_s = " ".join(sysp.split()).lower()
+    for n, key in GUARD_KEYS.items():
+        r.check(key in norm_a, "AGENTS.md pillar %d key %s" % (n, key))
+        r.check(key in norm_s, "SYSTEM_PROMPT.md pillar %d key %s" % (n, key))
     r.check("valid YAML frontmatter" in cmds or "YAML frontmatter" in cmds, "COMMANDS.md doctor yaml")
     r.check("githubusercontent.com" in cmds, "COMMANDS.md update source")
     static_docs(r, agents)
@@ -117,10 +142,13 @@ def static_docs(r, agents):
                 "install.sh --local", "VERIFICATION_REPORT.md", "Codex", "Aider", "Windsurf",
                 "Cline", "Roo", "Copilot", "Cursor", "Gemini", "Session Bootloader"]:
         r.check(key in readme, "README.md missing %s" % key)
-    for i in range(1, 15):
+    for i in range(1, PILLARS + 1):
         r.check("Pillar %d" % i in readme, "README.md missing pillar %d" % i)
     for c in COMMANDS:
         r.check(c in readme, "README.md missing %s" % c)
+    for key in ["Untrusted-Text Quarantine", "Secret Redaction", "ONCALL_NOTE", "DECISIONS.md",
+                "Staff Engineer Review Gate", "37", "16 commands", "Additive Migration Guard"]:
+        r.check(key in readme, "README.md missing v2 key %s" % key)
     lic = read(os.path.join(ROOT, "LICENSE"))
     r.check("MIT License" in lic, "LICENSE not MIT")
     r.check("Lingraj" in lic, "LICENSE attribution")
@@ -139,7 +167,7 @@ def static_docs(r, agents):
     for mod in ["os", "re", "sqlite3", "sys"]:
         r.check(re.search(r"\b%s\b" % mod, rag) is not None, "rag.py stdlib %s" % mod)
     r.check("import requests" not in rag and "pip install" not in rag, "rag.py dependency")
-    r.check(agents.count("Pillar ") >= 14, "AGENTS.md pillar count")
+    r.check(agents.count("Pillar ") >= PILLARS, "AGENTS.md pillar count")
 
 
 def breaker_titles(r):
@@ -178,6 +206,189 @@ def pipeline_audit(r):
         r.check("one step at a time" in low or "one at a time" in low, "%s: sequential clause" % rel)
     breaker_titles(r)
     r.mark("Step pipeline and circuit breaker audit", t, f)
+
+
+def pillar_titles(rel):
+    out = {}
+    for b in [" ".join(x.split()) for x in read(os.path.join(ROOT, rel)).split("\n\n")]:
+        m = PILLAR_HEAD.match(b)
+        if m:
+            out[int(m.group(1))] = m.group(2)
+    return out
+
+
+def cmd_parity(r):
+    defined = CMD_DEF.findall(read(os.path.join(ROOT, "COMMANDS.md")))
+    r.check(defined == COMMANDS, "COMMANDS.md definition order or set drift")
+    r.check(len(set(defined)) == len(defined), "COMMANDS.md duplicate definition")
+    for rel in ("AGENTS.md", "SYSTEM_PROMPT.md", "README.md"):
+        seen = set(CMD_TOKEN.findall(read(os.path.join(ROOT, rel)))) - NON_CMD
+        for c in COMMANDS:
+            r.check(c in seen, "%s: command %s not mentioned" % (rel, c))
+        for c in sorted(seen):
+            r.check(c in defined, "%s: orphan command %s" % (rel, c))
+
+
+def sync_parity(r):
+    a, s = pillar_titles("AGENTS.md"), pillar_titles("SYSTEM_PROMPT.md")
+    for n in range(1, PILLARS + 1):
+        r.check(n in a, "AGENTS.md pillar %d not parsed" % n)
+        r.check(n in s, "SYSTEM_PROMPT.md pillar %d not parsed" % n)
+        if n in ADAPTED:
+            continue
+        r.check(a.get(n) == s.get(n), "pillar %d title drift: %r vs %r" % (n, a.get(n), s.get(n)))
+
+
+def path_parity(r):
+    owned = set(TRACKED) | {"VERIFICATION_REPORT.md"}
+    installed = {".cursor/rules/devgraft.mdc", ".aider.conf.yml"}
+    lower = {x.lower(): x for x in owned | installed}
+    for rel in [f for f in TRACKED if f.endswith((".md", ".sh", ".py"))]:
+        text = read(os.path.join(ROOT, rel))
+        for tok in sorted(set(PATH_TOKEN.findall(text))):
+            key = tok.lower()
+            if key not in lower:
+                continue
+            r.check(tok == lower[key], "%s: casing drift on %s" % (rel, tok))
+            if tok in owned:
+                r.check(os.path.exists(os.path.join(ROOT, tok)), "%s: broken path %s" % (rel, tok))
+    docs = "".join(read(os.path.join(ROOT, f)) for f in TRACKED if f.endswith(".md"))
+    for rel in sorted(owned):
+        r.check(rel in docs, "%s: disconnected, referenced by no doc" % rel)
+    r.check("finetune" not in docs or os.path.isdir(os.path.join(ROOT, "finetune")),
+            "docs reference a missing finetune pipeline")
+
+
+def wiring_audit(r):
+    t, f = r.total, len(r.fails)
+    r.link("COMMANDS.md", "16 commands, two-way parity with 3 docs", lambda: cmd_parity(r))
+    r.link("SYSTEM_PROMPT.md", "29 pillar titles synced with AGENTS.md", lambda: sync_parity(r))
+    r.link("file paths", "every referenced repo path exists with exact casing", lambda: path_parity(r))
+    r.mark("Cross-file wiring and reference integrity", t, f)
+
+
+def doctor_loop(r, work):
+    root = os.path.join(work, "doctor")
+    os.makedirs(root, exist_ok=True)
+    with open(os.path.join(root, ".gitignore"), "w", encoding="utf-8") as fh:
+        fh.write("dist\n")
+    res = install(root)
+    r.check(res.returncode == 0, "doctor loop: install exit %d" % res.returncode)
+    mdc = read(os.path.join(root, ".cursor", "rules", "devgraft.mdc")).split("---")
+    r.check(len(mdc) >= 3, "doctor loop: mdc frontmatter blocks")
+    front = [l for l in mdc[1].strip().splitlines() if l.strip()]
+    r.check(len(front) == 2, "doctor loop: frontmatter key count")
+    for l in front:
+        r.check(re.match(r"^[a-zA-Z]+: \S.*$", l) is not None, "doctor loop: bad yaml line %r" % l)
+    conf = read(os.path.join(root, ".aider.conf.yml"))
+    for l in [x for x in conf.splitlines() if x.strip()]:
+        r.check(":" in l or l.lstrip().startswith("- "), "doctor loop: bad aider yaml %r" % l)
+    for rel in TARGETS + [".cursor/rules/devgraft.mdc", ".aider.conf.yml"]:
+        p = os.path.join(root, rel)
+        r.check(os.path.isfile(p) and read(p).strip() != "", "doctor loop: empty pointer %s" % rel)
+    r.check(".rag_index.db" in read(os.path.join(root, ".gitignore")).splitlines(),
+            "doctor loop: gitignore entry")
+    for rel in PAYLOAD:
+        r.check(os.path.isfile(os.path.join(root, rel)), "doctor loop: payload %s" % rel)
+
+
+def pipeline_repo(root):
+    tree = {
+        "app/api.py": "import os\n\n\ndef rotate_keys(cfg):\n    return cfg\n",
+        "web/client.ts": "export function fetchUserProfile(id: string) { return id }\n",
+        "web/legacy.js": "function oldHandler(req) { return req }\n",
+        "svc/queue.go": "package svc\n\nfunc DrainQueue(n int) error { return nil }\n",
+        "docs/ops.md": "# Ops\nrestart with the drain_switch runbook\n",
+        ".env": "SECRET_TOKEN=sk_live_do_not_index\n",
+        "node_modules/evil/index.js": "function stealToken() { return process.env.SECRET_TOKEN }\n",
+    }
+    for rel, body in tree.items():
+        p = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as fh:
+            fh.write(body)
+
+
+def line_of(path, needle):
+    for i, l in enumerate(read(path).splitlines(), 1):
+        if needle in l:
+            return i
+    return -1
+
+
+def rag_pipeline(r, work):
+    root = os.path.join(work, "pipeline")
+    os.makedirs(root, exist_ok=True)
+    pipeline_repo(root)
+    res = install(root)
+    r.check(res.returncode == 0, "pipeline: install exit %d" % res.returncode)
+    rag = os.path.join(root, "scripts", "rag.py")
+    r.check(os.path.isfile(rag), "pipeline: rag.py installed")
+    cold = run([sys.executable, rag, "search", "rotate_keys"], cwd=root)
+    r.check(cold.returncode == 1, "pipeline: cold search exit %d" % cold.returncode)
+    r.check("Traceback" not in cold.stderr, "pipeline: cold search traceback")
+    r.check("no index" in cold.stderr, "pipeline: cold search message")
+    idx = run([sys.executable, rag, "index", "."], cwd=root)
+    r.check(idx.returncode == 0, "pipeline: index exit %d" % idx.returncode)
+    probes = [("rotate_keys", "app/api.py"), ("fetchUserProfile", "web/client.ts"),
+              ("oldHandler", "web/legacy.js"), ("DrainQueue", "svc/queue.go"),
+              ("drain_switch", "docs/ops.md")]
+    for term, want in probes:
+        out = run([sys.executable, rag, "search", term], cwd=root)
+        r.check(out.returncode == 0, "pipeline: search %s exit" % term)
+        m = re.search(r"^%s:(\d+)-(\d+)$" % re.escape(want), out.stdout, re.M)
+        r.check(m is not None, "pipeline: %s missing header for %s" % (term, want))
+        if m:
+            true_line = line_of(os.path.join(root, want), term)
+            r.check(int(m.group(1)) <= true_line <= int(m.group(2)),
+                    "pipeline: %s line range %s-%s excludes %d" % (term, m.group(1), m.group(2), true_line))
+        for trap in (".env", "SECRET_TOKEN", "node_modules", "stealToken"):
+            r.check(trap not in out.stdout, "pipeline: %s leaked on %s" % (trap, term))
+
+
+def portability(r):
+    for rel in ["install.sh", "scripts/rag.py", "tests/verify.py"]:
+        raw = open(os.path.join(ROOT, rel), "rb").read()
+        r.check(b"\r\n" not in raw, "%s: CRLF line endings" % rel)
+        r.check(b"\r" not in raw, "%s: stray carriage return" % rel)
+        r.check(raw.endswith(b"\n"), "%s: no final newline" % rel)
+    for rel in ["install.sh", "scripts/rag.py"]:
+        r.check(os.access(os.path.join(ROOT, rel), os.X_OK), "%s: not executable" % rel)
+    r.check(read(os.path.join(ROOT, "install.sh")).startswith("#!/usr/bin/env bash"), "install.sh shebang")
+    r.check(read(os.path.join(ROOT, "scripts", "rag.py")).startswith("#!/usr/bin/env python3"),
+            "rag.py shebang")
+
+
+def finetune_pipeline(r, work):
+    gen = os.path.join(ROOT, "finetune", "generate_dataset.py")
+    if not os.path.isfile(gen):
+        r.check(not os.path.isdir(os.path.join(ROOT, "finetune")),
+                "finetune directory present without generate_dataset.py")
+        return
+    out = os.path.join(work, "finetune_out")
+    os.makedirs(out, exist_ok=True)
+    res = run([sys.executable, gen], cwd=out)
+    r.check(res.returncode == 0, "finetune: exit %d" % res.returncode)
+    jsonl = [f for f in os.listdir(out) if f.endswith(".jsonl")]
+    r.check(bool(jsonl), "finetune: no jsonl written")
+    for f in jsonl:
+        for i, line in enumerate(read(os.path.join(out, f)).splitlines(), 1):
+            if line.strip():
+                try:
+                    json.loads(line)
+                    ok = True
+                except ValueError:
+                    ok = False
+                r.check(ok, "finetune: %s line %d is not json" % (f, i))
+
+
+def e2e_audit(r, work):
+    t, f = r.total, len(r.fails)
+    r.link("install.sh", "install to /doctor loop on a seeded project", lambda: doctor_loop(r, work))
+    r.link("scripts/rag.py", "install to index to search on a 5-language repo", lambda: rag_pipeline(r, work))
+    r.link("shipped scripts", "LF endings, final newline, executable bit", lambda: portability(r))
+    r.link("finetune", "dataset generator contract", lambda: finetune_pipeline(r, work))
+    r.mark("End-to-end functional simulation", t, f)
 
 
 def mdc_checks(r, tag, root):
@@ -390,10 +601,14 @@ def write_report(r, secs):
              "| Section | Assertions | Failures |", "| --- | --- | --- |"]
     for name, n, bad in r.sections:
         lines.append("| %s | %d | %d |" % (name, n, bad))
+    lines += ["", "## End-to-End Wiring & Zero-Glitch Matrix", "",
+              "| Component | Wiring verified | Status |", "| --- | --- | --- |"]
+    for comp, wire, state in r.matrix:
+        lines.append("| %s | %s | %s |" % (comp, wire, state))
     lines += ["", "## Scope", "",
               "Static audit covers every tracked file for banned words, stub markers, divider",
-              "banners, step comments, emojis, stray non-ascii bytes, CRLF, the AGENTS.md 68-line",
-              "budget, all 14 pillars, all 8 commands, and the Cursor rule frontmatter contract.",
+              "banners, step comments, emojis, stray non-ascii bytes, CRLF, the AGENTS.md 75-line",
+              "budget, all 29 pillars, all 16 commands, and the Cursor rule frontmatter contract.",
               "The pipeline audit cross-checks AGENTS.md, COMMANDS.md, SYSTEM_PROMPT.md and README.md",
               "for the Goal/Steps/Edge Cases spec block, the /prompt gate line, and a 2-strike breaker",
               "that is stated identically in all four, with no drift to a third attempt.",
@@ -419,6 +634,8 @@ def main():
     try:
         static_audit(r)
         pipeline_audit(r)
+        wiring_audit(r)
+        e2e_audit(r, work)
         sandbox_sim(r, work)
         rag_audit(r, work)
         idempotency(r, work)

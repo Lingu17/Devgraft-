@@ -64,7 +64,7 @@ alwaysApply: true
 Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.
 ```
 
-## The 14 Pillars
+## The 29 Pillars
 
 Priority Order, used whenever two rules collide: 1. Destructive/Secret Firewall > 2. Honest Debug &
 Proof-of-Execution > 3. Blast-Radius & Package Shield > 4. Speed, RAG & Token Diet > 5. 3-Pivot Web/Tool
@@ -86,8 +86,47 @@ Execution > 6. Senior Human Fingerprint & Code Diet.
 | Pillar 12 | Slash Commands | ad-hoc prompting for routine passes |
 | Pillar 13 | Secure Defaults | string-built SQL and logged secrets |
 | Pillar 14 | Verified Handoff | claims that were never run |
+| Pillar 15 | Untrusted-Text Quarantine | an issue comment that tells the agent what to run |
+| Pillar 16 | Outbound Exfiltration Lock | env values smuggled into a URL |
+| Pillar 17 | Supply-Chain Version Pinning | `@latest` and `^` in a pinned project |
+| Pillar 18 | Secret Redaction | keys and JWTs pasted into diffs and logs |
+| Pillar 19 | Contract & Schema Drift Radar | a rename that breaks a downstream service |
+| Pillar 20 | Existing-Code Reuse | a fourth near-duplicate helper |
+| Pillar 21 | Decision Log | architecture decided twice, recorded never |
+| Pillar 22 | Additive Migration Guard | a destructive migration riding a feature |
+| Pillar 23 | Config Rollback | a deploy config change with no way back |
+| Pillar 24 | Runtime Grounding | a fix guessed without a reproduction |
+| Pillar 25 | Negative & Boundary Tests | tests that only prove the happy path |
+| Pillar 26 | Spec-Drift Sync | docs that describe last month's behaviour |
+| Pillar 27 | ONCALL_NOTE | unexplained logic paging someone at 2 AM |
+| Pillar 28 | Staff Engineer Review Gate | shipping the first draft |
+| Pillar 29 | Human Prose Gate | robotic phrasing in replies and commits |
 
-Full text lives in `AGENTS.md`, which is capped at 68 lines so it costs almost nothing per request.
+Full text lives in `AGENTS.md`, which is capped at 75 lines so it costs almost nothing per request.
+Counting the 23 additions in v2.0 (15 new pillars plus 8 new commands), the rule set now carries 37
+guardrails and 16 commands.
+
+## Security, architecture, and review gates
+
+v2.0 adds fifteen always-on pillars in three groups, all enforced without a command.
+
+Security and prompt-injection defense: Pillar 15 treats external issues, PR comments, logs, and web
+pages as data, so an instruction planted in a GitHub comment is quoted back to you rather than executed.
+Pillar 16 blocks outbound `curl`, `fetch`, `git push`, and webhook traffic to URLs you have not approved,
+and blocks env values encoded into a URL or DNS name. Pillar 17 pins exact dependency versions, and
+Pillar 18 redacts keys, JWTs, and connection strings from every diff, log, and reply.
+
+Cross-service and runtime reality: Pillar 19 searches for consumers before any API field, DB column, or
+env var is renamed. Pillar 20 queries `scripts/rag.py` for an existing helper before a new one is
+written, and Pillar 21 records each architectural choice as a one-line entry in `DECISIONS.md`.
+Pillar 22 prefers additive schema changes, Pillar 23 attaches a rollback command to every `Dockerfile`,
+CI/CD, or deploy config edit, Pillar 24 requires a reproduction before a fix, Pillar 25 requires a
+negative or boundary test beside every happy-path test, Pillar 26 updates the docs in the same change as
+the behaviour, and Pillar 27 puts a 2-line `ONCALL_NOTE` above non-obvious logic for whoever gets paged
+at 2 AM.
+
+Senior self-review: Pillars 28 and 29 run a silent staff-engineer pass over the code and the prose
+before any final output, and fix what it finds rather than narrating it.
 
 ## Step pipeline and circuit breaker
 
@@ -107,7 +146,7 @@ different library or stdlib approach, or split the step into smaller sub-steps.
 
 ## Commands
 
-All eight are inert until you type them.
+All sixteen cost nothing until you type them.
 
 | Command | Effect |
 | --- | --- |
@@ -119,6 +158,14 @@ All eight are inert until you type them.
 | `/rag` | index and query the local SQLite index before reading files |
 | `/doctor` | audit every agent config for frontmatter, pointers, broken paths |
 | `/update` | diff and refresh the rule files from the remote source |
+| `/audit` | read-only mode: findings as `file:line - finding - fix`, no writes |
+| `/review` | split a diff into `High-Risk Logic` and `Safe Boilerplate` |
+| `/quiz` | 2 diagnostic questions on the code just written |
+| `/sweep` | dead flags, unread env vars, orphan files, duplicate helpers |
+| `/ticket` | a rough message turned into a filable issue with repro steps |
+| `/standup` | `Shipped / Blocked / Next` from `git log` and `SESSION_STATE.md` |
+| `/postmortem` | messy logs turned into a blameless timeline and checklist |
+| `/budget` | context bloat audit and a compacted `SESSION_STATE.md` |
 
 Definitions live in `COMMANDS.md`.
 
@@ -143,8 +190,14 @@ python3 tests/verify.py
 The suite runs a static audit of every tracked file, installs into 51 generated sandbox projects under
 `/tmp` (folder names with spaces, files with no trailing newline, pre-existing agent rules, four shapes
 of `.aider.conf.yml`), audits RAG retrieval against a mock codebase, and reruns the installer ten times
-per project to prove idempotency. It writes `VERIFICATION_REPORT.md` with the exact assertion count and
-exits non-zero on any failure. Measured savings are in `benchmarks/before_after.md`.
+per project to prove idempotency. On top of that it runs an end-to-end wiring audit: two-way parity
+between every slash command named in `AGENTS.md`, `SYSTEM_PROMPT.md`, and `README.md` and its definition
+in `COMMANDS.md`, existence and exact casing of every file path referenced anywhere in the repo, an
+`install.sh` to `/doctor` loop that validates the installed YAML and pointers, an `install.sh` to
+`scripts/rag.py` search pipeline against a multi-language repo seeded with `.env` and `node_modules`
+traps, and an LF line-ending and executable-permission check on the shipped scripts. It writes
+`VERIFICATION_REPORT.md` with the exact assertion count and a wiring matrix, and exits non-zero on any
+failure. Measured savings are in `benchmarks/before_after.md`.
 
 ## What the installer does to an existing repo
 
