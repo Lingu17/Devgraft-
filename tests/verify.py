@@ -77,7 +77,18 @@ WEB_IDS = ["lattice", "status-badge", "motion-toggle", "repo-link", "eta-bar", "
            "module-c", "module-d", "provider", "api-key", "save-key", "clear-key", "mode-tabs",
            "wb-in", "wb-out", "wb-run", "wb-copy", "m-tokens", "m-lines", "preset-grid",
            "demo-before", "demo-after", "pillar-filter", "pillar-grid", "agent-grid",
-           "install-cmd", "copy-install", "copy-bootloader"]
+           "install-cmd", "copy-install", "copy-bootloader", "hero-stage", "module-llm",
+           "copy-claude", "copy-chatgpt", "copy-gemini", "copy-raw", "open-prompt", "llm-status"]
+FULLBLEED = ["max-width:100%", "padding:0 clamp(20px,3vw,48px) 96px",
+             "grid-template-columns:minmax(0,1.05fr)", ".hero-copy", ".hero-stage",
+             "stageShift", "rig.position.x"]
+NO_CLAMP = ["max-width:1200px", "max-width:1240px", "max-width:880px"]
+LLM_LABELS = ["Connect Any LLM", "Copy for Claude", "Copy for ChatGPT", "Copy for Gemini",
+              "Copy Raw URL", "View on GitHub", "Web or Projects", "Chat or Custom Instructions",
+              "Web or Gems", "SYSTEM_PROMPT.md"]
+LLM_KEYS = ["LLM_COPY", "flashCopy", "claude:", "chatgpt:", "gemini:", "raw:",
+            "adopt it as your system prompt", "devgraft loaded",
+            "https://github.com/Lingu17/Devgraft-/blob/main/SYSTEM_PROMPT.md"]
 WEB_MODES = ["/prompt", "/trim", "/human", "/review"]
 WEB_DEMOS = ["Messy Thought -> Spec", "36-Line AI Bloat -> 3-Line Human Code",
              "Robotic Resume -> Authentic Human Resume", "Raw Git Diff -> Risk Heatmap"]
@@ -832,6 +843,36 @@ def eta_audit(r, work):
     r.mark("Live execution stack and ETA audit", t, f)
 
 
+def fullbleed(r):
+    text = read(os.path.join(ROOT, WEB))
+    for key in FULLBLEED:
+        r.check(key in text, "web: missing full-bleed rule %s" % key)
+    for key in NO_CLAMP:
+        r.check(key not in text, "web: narrow side constraint %s remains" % key)
+    r.check(text.count("@media (max-width:767px)") == 1, "web: mobile breakpoint lost")
+    r.check("header.hero{display:grid" in text, "web: hero is not a grid")
+    r.check(".hero-stage{display:none}" in text, "web: hero stage not collapsed on phones")
+
+
+def llm_bar(r):
+    text = read(os.path.join(ROOT, WEB))
+    for key in LLM_LABELS:
+        r.check(key in text, "web: llm bar missing %s" % key)
+    for key in LLM_KEYS:
+        r.check(key in text, "web: llm copy missing %s" % key)
+    for name in ("claude", "chatgpt", "gemini", "raw"):
+        r.check('id="copy-%s"' % name in text, "web: no %s copy button" % name)
+    r.check('"Copied"' in text, "web: no copied feedback")
+    r.check(text.count("flashCopy(") >= 4, "web: copy feedback not wired to every button")
+
+
+def ui_audit(r):
+    t, f = r.total, len(r.fails)
+    r.link("full-bleed layout", "edge-to-edge shell and a two-column hero", lambda: fullbleed(r))
+    r.link("Connect Any LLM", "four one-click copy buttons with feedback", lambda: llm_bar(r))
+    r.mark("Full-bleed layout and LLM connect audit", t, f)
+
+
 def badge_claim(r):
     text = read(os.path.join(ROOT, WEB))
     m = re.search(r"([\d,]+)\+ Verified Checks", text)
@@ -1225,6 +1266,7 @@ def main():
         platform_audit(r)
         v3_audit(r, work)
         eta_audit(r, work)
+        ui_audit(r)
         sandbox_sim(r, work)
         rag_audit(r, work)
         idempotency(r, work)

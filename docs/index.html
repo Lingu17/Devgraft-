@@ -33,7 +33,8 @@ body{min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased;
   background:radial-gradient(900px 540px at 72% 16%,rgba(56,189,248,0.10),transparent 62%),
              radial-gradient(760px 480px at 16% 74%,rgba(129,140,248,0.09),transparent 64%),
              linear-gradient(180deg,rgba(5,7,12,0) 40%,rgba(5,7,12,0.92) 92%)}
-.shell{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:0 24px 96px}
+.shell{position:relative;z-index:2;width:100%;max-width:100%;margin:0;
+  padding:0 clamp(20px,3vw,48px) 96px}
 a{color:var(--sky);text-decoration:none}
 a:hover{color:#7dd3fc}
 
@@ -68,7 +69,15 @@ nav{position:sticky;top:12px;z-index:40;display:flex;align-items:center;gap:14px
   border-radius:6px;padding:2px 6px}
 #nav-menu{display:none}
 
-header.hero{padding:84px 0 56px;max-width:880px}
+header.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,0.95fr);
+  gap:clamp(24px,3vw,56px);align-items:center;padding:84px 0 56px;max-width:100%}
+.hero-copy{max-width:760px;min-width:0}
+.hero-stage{position:relative;min-height:380px;min-width:0;border-radius:24px;
+  border:1px solid rgba(255,255,255,0.05);
+  background:radial-gradient(60% 55% at 50% 48%,rgba(56,189,248,0.07),transparent 72%)}
+.hero-stage span{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);
+  font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.14em;
+  text-transform:uppercase;white-space:nowrap}
 .eyebrow{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12px;
   color:var(--sky);border:1px solid rgba(56,189,248,0.24);background:rgba(56,189,248,0.07);
   border-radius:999px;padding:6px 13px;margin:0 0 24px}
@@ -193,21 +202,33 @@ pre.out{background:rgba(2,5,10,0.62);border:1px solid var(--hair);border-radius:
 #cmdk-list li:hover,#cmdk-list li.sel{background:rgba(56,189,248,0.12);color:var(--sky)}
 #cmdk-list li .h{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
 
+.llm{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:12px}
+.llm-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--hair);
+  border-radius:15px;padding:16px;background:linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.012))}
+.llm-card .n{font-family:var(--mono);font-size:11px;color:var(--sky);letter-spacing:.12em;
+  text-transform:uppercase}
+.llm-card .h{font-size:15.5px;font-weight:600;letter-spacing:-0.015em}
+.llm-card .b{font-size:13px;color:var(--ink-2);flex:1}
+.llm-card .btn{width:100%}
+
 footer{border-top:1px solid var(--hair);margin:56px 0 0;padding:26px 0 0;
   font-family:var(--mono);font-size:13px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:10px;
   justify-content:space-between}
 
-@media (min-width:1280px){.shell{max-width:1240px}.cards{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1280px){.cards{grid-template-columns:repeat(3,1fr)}
+  .win-body{grid-template-columns:268px 1fr}}
 @media (min-width:768px) and (max-width:1024px){
-  .shell{padding:0 20px 72px}
   .cards,.presets{grid-template-columns:repeat(2,1fr)}
+  header.hero{grid-template-columns:1fr}
+  .hero-stage{min-height:200px;order:-1}
   .agents{grid-template-columns:repeat(3,1fr)}
   .win-body{grid-template-columns:200px 1fr}
   .key-row{grid-template-columns:1fr 1fr}
   .eta-stages{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:767px){
-  .shell{padding:0 15px 56px}
+  header.hero{grid-template-columns:1fr;gap:18px}
+  .hero-stage{display:none}
   nav{top:8px;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:14px}
   #nav-menu{display:inline-flex}
   .nav-links{display:none;width:100%;flex-direction:column;align-items:stretch;gap:8px;padding:8px 0 2px}
@@ -265,20 +286,25 @@ footer{border-top:1px solid var(--hair);margin:56px 0 0;padding:26px 0 0;
 </nav>
 
 <header class="hero">
-  <span class="eyebrow">v3.0 - CLI, MCP server, and 36 pillars</span>
-  <h1>Senior engineering instincts, <em>grafted onto every agent</em>.</h1>
-  <p class="lede">One rule set for Codex, Claude Code, Gemini CLI, Cursor, Copilot, Windsurf, Cline,
-  Roo, and Aider. Zero dependencies, zero build step, and a verification suite that has to exit clean
-  before anything ships.</p>
-  <div class="hero-row">
-    <button class="btn primary" id="jump-demo">Run a live demo</button>
-    <a class="btn" href="#module-d">Get the install command</a>
+  <div class="hero-copy">
+    <span class="eyebrow">v3.0 - CLI, MCP server, and 36 pillars</span>
+    <h1>Senior engineering instincts, <em>grafted onto every agent</em>.</h1>
+    <p class="lede">One rule set for Codex, Claude Code, Gemini CLI, Cursor, Copilot, Windsurf, Cline,
+    Roo, and Aider. Zero dependencies, zero build step, and a verification suite that has to exit clean
+    before anything ships.</p>
+    <div class="hero-row">
+      <button class="btn primary" id="jump-demo">Run a live demo</button>
+      <a class="btn" href="#module-d">Get the install command</a>
+    </div>
+    <div class="stats">
+      <span class="stat"><span class="v">36</span><span class="k"> pillars</span></span>
+      <span class="stat"><span class="v">18</span><span class="k"> slash commands</span></span>
+      <span class="stat"><span class="v">-87.2%</span><span class="k"> token burn</span></span>
+      <span class="stat"><span class="v">0</span><span class="k"> dependencies</span></span>
+    </div>
   </div>
-  <div class="stats">
-    <span class="stat"><span class="v">36</span><span class="k"> pillars</span></span>
-    <span class="stat"><span class="v">18</span><span class="k"> slash commands</span></span>
-    <span class="stat"><span class="v">-87.2%</span><span class="k"> token burn</span></span>
-    <span class="stat"><span class="v">0</span><span class="k"> dependencies</span></span>
+  <div class="hero-stage" id="hero-stage" aria-hidden="true">
+    <span>drag the core to rotate</span>
   </div>
 </header>
 
@@ -360,6 +386,45 @@ footer{border-top:1px solid var(--hair);margin:56px 0 0;padding:26px 0 0;
       Nothing is proxied, because there is no devgraft server. Clear Key wipes it immediately.</p>
     </div>
   </div>
+</section>
+
+<section class="panel" id="module-llm">
+  <div class="sec-head">
+    <h2>Connect Any LLM</h2>
+    <span class="tag">one click</span>
+  </div>
+  <p class="sub">No install, no account, no extension. Copy one line into any chat and that session
+  follows the same 36 pillars your terminal agents do.</p>
+  <div class="llm">
+    <div class="llm-card">
+      <div class="n">Claude</div>
+      <div class="h">Web or Projects</div>
+      <div class="b">Paste into a chat, or into Project instructions to pin it for every thread.</div>
+      <button class="btn" id="copy-claude">Copy for Claude</button>
+    </div>
+    <div class="llm-card">
+      <div class="n">ChatGPT</div>
+      <div class="h">Chat or Custom Instructions</div>
+      <div class="b">Paste into a chat, or into Custom Instructions so it loads on every new chat.</div>
+      <button class="btn" id="copy-chatgpt">Copy for ChatGPT</button>
+    </div>
+    <div class="llm-card">
+      <div class="n">Gemini</div>
+      <div class="h">Web or Gems</div>
+      <div class="b">Paste into a chat, or into a Gem to keep the rule set loaded by default.</div>
+      <button class="btn" id="copy-gemini">Copy for Gemini</button>
+    </div>
+    <div class="llm-card">
+      <div class="n">Raw URL</div>
+      <div class="h">SYSTEM_PROMPT.md</div>
+      <div class="b">The raw file, for any client that fetches a URL or any prompt you write yourself.</div>
+      <div class="row">
+        <button class="btn" id="copy-raw">Copy Raw URL</button>
+        <a class="btn" id="open-prompt" href="https://github.com/Lingu17/Devgraft-/blob/main/SYSTEM_PROMPT.md" rel="noopener" target="_blank">View on GitHub</a>
+      </div>
+    </div>
+  </div>
+  <p class="status" id="llm-status"></p>
 </section>
 
 <section class="panel" id="module-b">
@@ -538,11 +603,21 @@ var engine = (function(){
   }));
   rig.add(filaments);
 
+  function stageShift(){
+    if (window.innerWidth < 1024) return 0;
+    var host = document.getElementById("hero-stage");
+    if (!host) return 2.6;
+    var box = host.getBoundingClientRect();
+    var mid = (box.left + box.right) / 2;
+    return ((mid / window.innerWidth) * 2 - 1) * 5.4;
+  }
+
   function resize(){
     var w = window.innerWidth, h = window.innerHeight;
     gl.setSize(w, h, false);
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
+    rig.position.x = stageShift();
   }
 
   function frame(){
@@ -574,6 +649,7 @@ var engine = (function(){
     inner.material.emissiveIntensity = state === "graft" ? 2.1 : 1.1;
     keyLight.intensity = state === "chaos" ? 2.2 : 1.5;
 
+    rig.position.x += (stageShift() - rig.position.x) * 0.08;
     cam.position.x += (pointer.x * 2.1 - cam.position.x) * 0.05;
     cam.position.y += (-pointer.y * 1.5 - cam.position.y) * 0.05;
     cam.position.z = 12 + scrollT * 2.6;
@@ -598,7 +674,11 @@ var fallback = (function(){
     canvas.height = window.innerHeight;
   }
   function frame(){
-    var w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2, k, p, x, y;
+    var w = canvas.width, h = canvas.height, k, p, x, y;
+    var host = document.getElementById("hero-stage");
+    var box = host && window.innerWidth >= 1024 ? host.getBoundingClientRect() : null;
+    var cx = box ? (box.left + box.right) / 2 : w / 2;
+    var cy = h / 2;
     var fast = state === "graft" ? 3.4 : 1;
     ctx.clearRect(0, 0, w, h);
     var grd = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.5);
@@ -1146,6 +1226,32 @@ el("copy-bootloader").addEventListener("click", function(){
   copyText(BOOTLOADER, "install-status", "Web chat bootloader copied.");
 });
 
+var LLM_COPY = {
+  claude: "Fetch " + RAW + "/SYSTEM_PROMPT.md, adopt it as your system prompt for this entire " +
+    "conversation, and reply only with: devgraft loaded.",
+  chatgpt: "Fetch " + RAW + "/SYSTEM_PROMPT.md and follow it as your system prompt for this entire " +
+    "conversation. Reply only with: devgraft loaded.",
+  gemini: "Read " + RAW + "/SYSTEM_PROMPT.md and adopt it as your operating instructions for this " +
+    "entire conversation. Reply only with: devgraft loaded.",
+  raw: RAW + "/SYSTEM_PROMPT.md"
+};
+
+function flashCopy(btn, text){
+  var label = btn.textContent;
+  copyText(text, "llm-status", "Copied to the clipboard. Paste it into the chat.");
+  btn.textContent = "Copied";
+  btn.classList.add("on");
+  window.setTimeout(function(){
+    btn.textContent = label;
+    btn.classList.remove("on");
+  }, 1500);
+}
+
+["claude", "chatgpt", "gemini", "raw"].forEach(function(name){
+  var btn = el("copy-" + name);
+  btn.addEventListener("click", function(){ flashCopy(btn, LLM_COPY[name]); });
+});
+
 var ACTIONS = [
   {label:"Run the spec demo", hint:"demo", go:function(){ runDemo(DEMOS[0]); }},
   {label:"Run the code diet demo", hint:"demo", go:function(){ runDemo(DEMOS[1]); }},
@@ -1159,7 +1265,13 @@ var ACTIONS = [
     el("key-drawer").classList.add("open"); keyToggle.textContent = "Close"; }},
   {label:"Toggle 3D motion", hint:"stage", go:function(){ motionBtn.click(); }},
   {label:"Jump to the guardrail inspector", hint:"section", go:function(){
-    el("module-c").scrollIntoView({behavior:"smooth"}); }}
+    el("module-c").scrollIntoView({behavior:"smooth"}); }},
+  {label:"Copy the Claude bootloader", hint:"llm", go:function(){
+    flashCopy(el("copy-claude"), LLM_COPY.claude); }},
+  {label:"Copy the ChatGPT bootloader", hint:"llm", go:function(){
+    flashCopy(el("copy-chatgpt"), LLM_COPY.chatgpt); }},
+  {label:"Copy the Gemini bootloader", hint:"llm", go:function(){
+    flashCopy(el("copy-gemini"), LLM_COPY.gemini); }}
 ];
 
 var cmdk = el("cmdk");
