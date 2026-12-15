@@ -23,6 +23,8 @@ TRACKED = ["AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md", "install.sh", "script
            "benchmarks/before_after.md", "tests/verify.py", "README.md", "LICENSE",
            "docs/index.html", "install.ps1", "assets/hero-3d.svg",
            "assets/pipeline-3d.svg", "assets/benchmarks-3d.svg", "assets/ecosystem-3d.svg",
+           "assets/stack-3d.svg", "assets/guardrails-3d.svg", "assets/context-3d.svg",
+           "assets/apps-3d.svg",
            "finetune/generate_dataset.py", "devgraft.py", "pyproject.toml", "mcp/server.py",
            "uninstall.sh", "uninstall.ps1", "FAQ.md", "CHANGELOG.md", "CONTRIBUTING.md",
            "SECURITY.md", ".github/ISSUE_TEMPLATE/bug_report.md",
@@ -69,7 +71,11 @@ HERO = "assets/hero-3d.svg"
 SVG_SPECS = {"assets/hero-3d.svg": ("1200", "400"),
              "assets/pipeline-3d.svg": ("1200", "560"),
              "assets/benchmarks-3d.svg": ("1200", "340"),
-             "assets/ecosystem-3d.svg": ("1200", "380")}
+             "assets/ecosystem-3d.svg": ("1200", "380"),
+             "assets/stack-3d.svg": ("1200", "520"),
+             "assets/guardrails-3d.svg": ("1200", "360"),
+             "assets/context-3d.svg": ("1200", "420"),
+             "assets/apps-3d.svg": ("1200", "460")}
 IMG_SRC = re.compile(r'<img src="([^"]+)"')
 ASCII_ART = re.compile(r"^\s{4,}[|v]\s*$", re.M)
 PS1 = "install.ps1"

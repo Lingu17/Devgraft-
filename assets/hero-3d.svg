@@ -1,105 +1,93 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="devgraft: scattered AI slop resolving into an aligned crystalline core">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="devgraft: scattered AI output resolving into one aligned core">
 <title>devgraft</title>
-<desc>Scattered chaotic blocks on the left resolve through energy conduits into a lit crystalline prism on the right.</desc>
+<desc>Loose blocks on the left feed through lit conduits into a single bright isometric core on the right.</desc>
 <defs>
-<linearGradient id="gt" x1="0" y1="0" x2="0.6" y2="1">
+<linearGradient id="gTop" x1="0" y1="0" x2="0.4" y2="1">
   <stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/>
 </linearGradient>
-<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#1e4b6b"/><stop offset="1" stop-color="#0d2537"/>
+<linearGradient id="gLeft" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#1b2436"/><stop offset="1" stop-color="#0b111c"/>
 </linearGradient>
-<linearGradient id="gr" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#17374f"/><stop offset="1" stop-color="#08161f"/>
+<linearGradient id="gRight" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#243049"/><stop offset="1" stop-color="#121a28"/>
 </linearGradient>
-<linearGradient id="et" x1="0" y1="0" x2="0.6" y2="1">
+<linearGradient id="gMint" x1="0" y1="0" x2="0.4" y2="1">
   <stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#34d399"/>
 </linearGradient>
-<linearGradient id="el" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#15715c"/><stop offset="1" stop-color="#0a3b30"/>
-</linearGradient>
-<linearGradient id="er" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#10594a"/><stop offset="1" stop-color="#062a22"/>
-</linearGradient>
-<linearGradient id="it" x1="0" y1="0" x2="0.6" y2="1">
+<linearGradient id="gViolet" x1="0" y1="0" x2="0.4" y2="1">
   <stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#818cf8"/>
 </linearGradient>
-<linearGradient id="il" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#3b4494"/><stop offset="1" stop-color="#1d2254"/>
+<linearGradient id="gTeal" x1="0" y1="0" x2="0.4" y2="1">
+  <stop offset="0" stop-color="#99f6e4"/><stop offset="1" stop-color="#4fd1c5"/>
 </linearGradient>
-<linearGradient id="ir" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#2d3576"/><stop offset="1" stop-color="#141739"/>
+<linearGradient id="gSlab" x1="0" y1="0" x2="0.5" y2="1">
+  <stop offset="0" stop-color="#223049"/><stop offset="1" stop-color="#0f1623"/>
 </linearGradient>
-<linearGradient id="dt" x1="0" y1="0" x2="0.6" y2="1">
-  <stop offset="0" stop-color="#64748b"/><stop offset="1" stop-color="#475569"/>
+<linearGradient id="gFade" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#38bdf8" stop-opacity="0"/>
+  <stop offset="0.5" stop-color="#38bdf8" stop-opacity="0.9"/>
+  <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
 </linearGradient>
-<linearGradient id="dl" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#2b3443"/><stop offset="1" stop-color="#171d27"/>
-</linearGradient>
-<linearGradient id="dr" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#222a36"/><stop offset="1" stop-color="#10151d"/>
-</linearGradient>
-<linearGradient id="ink" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="#38bdf8"/><stop offset="0.5" stop-color="#818cf8"/>
-  <stop offset="1" stop-color="#34d399"/>
-</linearGradient>
-<filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
-  <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.55"/>
+<radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
+  <stop offset="0" stop-color="#38bdf8" stop-opacity="0.26"/>
+  <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+</radialGradient>
+<filter id="drop" x="-30%" y="-30%" width="160%" height="160%">
+  <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.55"/>
 </filter>
-<filter id="lift" x="-30%" y="-30%" width="160%" height="160%">
-  <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#021018" flood-opacity="0.7"/>
+<filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#38bdf8" flood-opacity="0.35"/>
 </filter>
 </defs>
 <style>
-  .bg{fill:#05070c}
-  .g-t{fill:url(#gt)}.g-l{fill:url(#gl)}.g-r{fill:url(#gr)}
-  .e-t{fill:url(#et)}.e-l{fill:url(#el)}.e-r{fill:url(#er)}
-  .i-t{fill:url(#it)}.i-l{fill:url(#il)}.i-r{fill:url(#ir)}
-  .d-t{fill:url(#dt)}.d-l{fill:url(#dl)}.d-r{fill:url(#dr)}
-  .ttl{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#f1f5f9}
-  .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  .sub{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#94a3b8;font-size:13px}
-  .cap{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px;fill:#64748b;letter-spacing:2px}
-  .conduit{stroke:#38bdf8;stroke-width:1.8;fill:none;stroke-dasharray:7 13;opacity:.7}
-  .halo{fill:#38bdf8;opacity:.07}
-  .j1{animation:jit1 3.2s ease-in-out infinite}
-  .j2{animation:jit1 4.1s ease-in-out infinite reverse}
-  .j3{animation:jit1 5s ease-in-out infinite}
-  .conduit{animation:flow 2.4s linear infinite}
-  .ring{animation:spin 24s linear infinite;transform-box:fill-box;transform-origin:center}
-  .core{animation:breathe 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-  .halo{animation:pulse 6s ease-in-out infinite}
-  @keyframes jit1{0%,100%{transform:translate(0,0)}35%{transform:translate(5px,-4px)}70%{transform:translate(-4px,4px)}}
-  @keyframes flow{to{stroke-dashoffset:-120}}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important}
+  }
+  .jit{animation:jit1 6s ease-in-out infinite}
+  .j1{animation-name:jit2;animation-duration:7s}
+  .j2{animation-name:jit3;animation-duration:5.5s}
+  .j3{animation-name:jit4;animation-duration:8s}
+  .flow{animation:flow 2.6s linear infinite}
+  .f1{animation-delay:.35s}.f2{animation-delay:.7s}.f3{animation-delay:1.05s}
+  .spin{animation:spin 9s linear infinite;transform-origin:880px 150px}
+  .breathe{animation:breathe 5s ease-in-out infinite;transform-origin:880px 230px}
+  .pulse{animation:pulse 3.4s ease-out infinite;transform-origin:880px 150px}
+  @keyframes jit1{0%,100%{transform:translate(0,0)}50%{transform:translate(5px,-7px)}}
+  @keyframes jit2{0%,100%{transform:translate(0,0)}50%{transform:translate(-6px,5px)}}
+  @keyframes jit3{0%,100%{transform:translate(0,0)}50%{transform:translate(4px,6px)}}
+  @keyframes jit4{0%,100%{transform:translate(0,0)}50%{transform:translate(-5px,-4px)}}
+  @keyframes flow{to{stroke-dashoffset:-36}}
   @keyframes spin{to{transform:rotate(360deg)}}
-  @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-  @keyframes pulse{0%,100%{opacity:.05}50%{opacity:.12}}
-  @media (prefers-reduced-motion:reduce){.j1,.j2,.j3,.conduit,.ring,.core,.halo{animation:none}}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+  @keyframes pulse{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.5);opacity:0}}
 </style>
-<rect class="bg" x="0" y="0" width="1200" height="400"/>
-<text class="cap" x="60" y="44">RAW AI SLOP</text>
-<text class="cap" x="760" y="44" fill="#34d399">SENIOR HUMAN CRAFT</text>
-<g class="j1" filter="url(#lift)"><polygon class="d-l" points="103,120 120,129 120,144 103,135"/><polygon class="d-r" points="137,120 120,129 120,144 137,135"/><polygon class="d-t" points="103,120 120,111 137,120 120,129"/></g>
-<g class="j2" filter="url(#lift)"><polygon class="d-l" points="179,198 196,207 196,222 179,213"/><polygon class="d-r" points="213,198 196,207 196,222 213,213"/><polygon class="d-t" points="179,198 196,189 213,198 196,207"/></g>
-<g class="j3" filter="url(#lift)"><polygon class="d-l" points="135,262 152,271 152,286 135,277"/><polygon class="d-r" points="169,262 152,271 152,286 169,277"/><polygon class="d-t" points="135,262 152,253 169,262 152,271"/></g>
-<g class="j2" filter="url(#lift)"><polygon class="d-l" points="241,118 258,127 258,142 241,133"/><polygon class="d-r" points="275,118 258,127 258,142 275,133"/><polygon class="d-t" points="241,118 258,109 275,118 258,127"/></g>
-<g class="j1" filter="url(#lift)"><polygon class="d-l" points="283,220 300,229 300,244 283,235"/><polygon class="d-r" points="317,220 300,229 300,244 317,235"/><polygon class="d-t" points="283,220 300,211 317,220 300,229"/></g>
-<g class="j3" filter="url(#lift)"><polygon class="d-l" points="221,286 238,295 238,310 221,301"/><polygon class="d-r" points="255,286 238,295 238,310 255,301"/><polygon class="d-t" points="221,286 238,277 255,286 238,295"/></g>
-<g class="j1" filter="url(#lift)"><polygon class="d-l" points="317,164 334,173 334,188 317,179"/><polygon class="d-r" points="351,164 334,173 334,188 351,179"/><polygon class="d-t" points="317,164 334,155 351,164 334,173"/></g>
-<g class="j3" filter="url(#lift)"><polygon class="d-l" points="99,196 116,205 116,220 99,211"/><polygon class="d-r" points="133,196 116,205 116,220 133,211"/><polygon class="d-t" points="99,196 116,187 133,196 116,205"/></g>
-<g class="j2" filter="url(#lift)"><polygon class="d-l" points="263,60 280,69 280,84 263,75"/><polygon class="d-r" points="297,60 280,69 280,84 297,75"/><polygon class="d-t" points="263,60 280,51 297,60 280,69"/></g>
-<g class="j2" filter="url(#lift)"><polygon class="d-l" points="343,258 360,267 360,282 343,273"/><polygon class="d-r" points="377,258 360,267 360,282 377,273"/><polygon class="d-t" points="343,258 360,249 377,258 360,267"/></g>
-<g class="conduit">
-  <path d="M420 120 C 560 120, 640 180, 760 196"/>
-  <path d="M420 190 C 560 190, 640 196, 760 196"/>
-  <path d="M420 262 C 560 262, 640 212, 760 196"/>
-  <path d="M420 150 C 560 150, 640 188, 760 196"/>
+<rect width="1200" height="400" fill="#05070c"/>
+<ellipse cx="880" cy="200" rx="300" ry="190" fill="url(#gGlow)"/>
+<line x1="880.0" y1="250.0" x2="749.8" y2="315.1" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/><line x1="898.6" y1="259.3" x2="768.4" y2="324.4" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/><line x1="917.2" y1="268.6" x2="787.0" y2="333.7" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/><line x1="935.8" y1="277.9" x2="805.6" y2="343.0" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/><line x1="954.4" y1="287.2" x2="824.2" y2="352.3" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/><line x1="973.0" y1="296.5" x2="842.8" y2="361.6" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/><line x1="991.6" y1="305.8" x2="861.4" y2="370.9" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/><line x1="1010.2" y1="315.1" x2="880.0" y2="380.2" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/><line x1="880.0" y1="250.0" x2="1010.2" y2="315.1" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/><line x1="861.4" y1="259.3" x2="991.6" y2="324.4" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/><line x1="842.8" y1="268.6" x2="973.0" y2="333.7" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/><line x1="824.2" y1="277.9" x2="954.4" y2="343.0" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/><line x1="805.6" y1="287.2" x2="935.8" y2="352.3" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/><line x1="787.0" y1="296.5" x2="917.2" y2="361.6" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/><line x1="768.4" y1="305.8" x2="898.6" y2="370.9" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/><line x1="749.8" y1="315.1" x2="880.0" y2="380.2" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1"/>
+<g class="jit j0" filter="url(#drop)"><polygon points="201.0,73.5 219.7,82.9 201.0,92.2 182.2,82.9" fill="url(#gSlab)"/><polygon points="182.2,82.9 201.0,92.2 201.0,101.3 182.2,92.0" fill="#0b111c"/><polygon points="219.7,82.9 201.0,92.2 201.0,101.3 219.7,92.0" fill="#161f30"/></g>
+<g class="jit j1" filter="url(#drop)"><polygon points="259.5,64.4 278.2,73.7 259.5,83.1 240.7,73.7" fill="url(#gSlab)"/><polygon points="240.7,73.7 259.5,83.1 259.5,92.2 240.7,82.9" fill="#0b111c"/><polygon points="278.2,73.7 259.5,83.1 259.5,92.2 278.2,82.9" fill="#161f30"/></g>
+<g class="jit j2" filter="url(#drop)"><polygon points="257.1,132.8 275.8,142.1 257.1,151.5 238.4,142.1" fill="url(#gSlab)"/><polygon points="238.4,142.1 257.1,151.5 257.1,160.6 238.4,151.3" fill="#0b111c"/><polygon points="275.8,142.1 257.1,151.5 257.1,160.6 275.8,151.3" fill="#161f30"/></g>
+<g class="jit j3" filter="url(#drop)"><polygon points="163.5,94.4 182.2,103.8 163.5,113.1 144.8,103.8" fill="url(#gSlab)"/><polygon points="144.8,103.8 163.5,113.1 163.5,122.3 144.8,112.9" fill="#0b111c"/><polygon points="182.2,103.8 163.5,113.1 163.5,122.3 182.2,112.9" fill="#161f30"/></g>
+<g class="jit j0" filter="url(#drop)"><polygon points="191.6,106.6 210.3,115.9 191.6,125.3 172.9,115.9" fill="url(#gSlab)"/><polygon points="172.9,115.9 191.6,125.3 191.6,134.4 172.9,125.1" fill="#0b111c"/><polygon points="210.3,115.9 191.6,125.3 191.6,134.4 210.3,125.1" fill="#161f30"/></g>
+<g class="jit j1" filter="url(#drop)"><polygon points="296.9,115.7 315.6,125.1 296.9,134.4 278.2,125.1" fill="url(#gSlab)"/><polygon points="278.2,125.1 296.9,134.4 296.9,143.5 278.2,134.2" fill="#0b111c"/><polygon points="315.6,125.1 296.9,134.4 296.9,143.5 315.6,134.2" fill="#161f30"/></g>
+<g class="jit j2" filter="url(#drop)"><polygon points="135.4,155.2 154.2,164.6 135.4,174.0 116.7,164.6" fill="url(#gSlab)"/><polygon points="116.7,164.6 135.4,174.0 135.4,183.1 116.7,173.7" fill="#0b111c"/><polygon points="154.2,164.6 135.4,174.0 135.4,183.1 154.2,173.7" fill="#161f30"/></g>
+<g class="jit j3" filter="url(#drop)"><polygon points="229.0,101.1 247.8,110.5 229.0,119.8 210.3,110.5" fill="url(#gSlab)"/><polygon points="210.3,110.5 229.0,119.8 229.0,129.0 210.3,119.6" fill="#0b111c"/><polygon points="247.8,110.5 229.0,119.8 229.0,129.0 247.8,119.6" fill="#161f30"/></g>
+<g class="jit j0" filter="url(#drop)"><polygon points="123.7,82.6 142.5,92.0 123.7,101.3 105.0,92.0" fill="url(#gSlab)"/><polygon points="105.0,92.0 123.7,101.3 123.7,110.5 105.0,101.1" fill="#0b111c"/><polygon points="142.5,92.0 123.7,101.3 123.7,110.5 142.5,101.1" fill="#161f30"/></g>
+<g class="jit j1" filter="url(#drop)"><polygon points="275.8,132.8 294.6,142.1 275.8,151.5 257.1,142.1" fill="url(#gSlab)"/><polygon points="257.1,142.1 275.8,151.5 275.8,160.6 257.1,151.3" fill="#0b111c"/><polygon points="294.6,142.1 275.8,151.5 275.8,160.6 294.6,151.3" fill="#161f30"/></g>
+<path class="flow f0" d="M470 150 C 600 150, 690 200, 760 200" stroke="url(#gFade)" stroke-width="2" fill="none" stroke-dasharray="7 11"/>
+<path class="flow f1" d="M470 178 C 600 178, 690 200, 760 200" stroke="url(#gFade)" stroke-width="2" fill="none" stroke-dasharray="7 11"/>
+<path class="flow f2" d="M470 206 C 600 206, 690 200, 760 200" stroke="url(#gFade)" stroke-width="2" fill="none" stroke-dasharray="7 11"/>
+<path class="flow f3" d="M470 234 C 600 234, 690 200, 760 200" stroke="url(#gFade)" stroke-width="2" fill="none" stroke-dasharray="7 11"/>
+<g class="breathe" filter="url(#drop)">
+<polygon points="880.0,157.0 952.0,193.0 880.0,229.0 808.0,193.0" fill="url(#gTop)"/><polygon points="808.0,193.0 880.0,229.0 880.0,268.0 808.0,232.0" fill="#0e7490"/><polygon points="952.0,193.0 880.0,229.0 880.0,268.0 952.0,232.0" fill="#155e75"/>
 </g>
-<circle class="halo" cx="920" cy="196" r="150"/>
-<g class="core" filter="url(#soft)">
-  <polygon class="g-l" points="824,150 920,200 920,292 824,242"/><polygon class="g-r" points="1016,150 920,200 920,292 1016,242"/><polygon class="g-t" points="824,150 920,100 1016,150 920,200"/>
-  <polygon class="e-l" points="876,182 920,205 920,249 876,226"/><polygon class="e-r" points="964,182 920,205 920,249 964,226"/><polygon class="e-t" points="876,182 920,159 964,182 920,205"/>
-</g>
-<text class="ttl mono" x="60" y="332" font-size="24" font-weight="700" letter-spacing="-0.5">devgraft</text>
-<text class="sub" x="60" y="362" font-size="15">Senior Engineering Instincts for Every AI Agent | Created by Lingraj</text>
-<rect x="60" y="300" width="132" height="3" rx="1.5" fill="url(#ink)"/>
+<g class="spin" transform="translate(880 150)"><polygon points="0,-26 26,0 0,26 -26,0" fill="url(#gMint)" opacity="0.95"/></g>
+<circle class="pulse" cx="880" cy="150" r="54" fill="none" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.5"/>
+<rect x="80" y="86" width="150" height="3" rx="1.5" fill="url(#gFade)"/>
+<text x="80.0" y="70.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#8fa3bf" font-weight="500" text-anchor="start" letter-spacing="0.14em">RAW AI SLOP</text>
+<text x="1120.0" y="70.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#7dd3fc" font-weight="500" text-anchor="end" letter-spacing="0.14em">SENIOR HUMAN CRAFT</text>
+<text x="80.0" y="318.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="42" fill="#e6edf7" font-weight="700" letter-spacing="-0.01em">devgraft</text>
+<text x="80.0" y="346.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#8fa3bf" font-weight="500" text-anchor="start" letter-spacing="0.02em">Senior Engineering Instincts for Every AI Agent</text>
+<text x="80.0" y="368.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#5f748b" font-weight="500" text-anchor="start" letter-spacing="0.18em">Created by Lingraj</text>
 </svg>

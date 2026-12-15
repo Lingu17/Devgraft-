@@ -1,102 +1,91 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="devgraft benchmarks: token burn, function length, fake packages, verified checks">
-<title>devgraft benchmarks</title>
-<desc>Four extruded comparison pillars with glossy caps, contrasting a default AI agent against devgraft.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="four measured before and after comparisons">
+<title>devgraft</title>
+<desc>Four paired bars with the measured before and after values for context bytes, code lines, files opened, and commit message bytes.</desc>
 <defs>
-<linearGradient id="gt" x1="0" y1="0" x2="0.6" y2="1">
+<linearGradient id="gTop" x1="0" y1="0" x2="0.4" y2="1">
   <stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/>
 </linearGradient>
-<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#1e4b6b"/><stop offset="1" stop-color="#0d2537"/>
+<linearGradient id="gLeft" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#1b2436"/><stop offset="1" stop-color="#0b111c"/>
 </linearGradient>
-<linearGradient id="gr" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#17374f"/><stop offset="1" stop-color="#08161f"/>
+<linearGradient id="gRight" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#243049"/><stop offset="1" stop-color="#121a28"/>
 </linearGradient>
-<linearGradient id="et" x1="0" y1="0" x2="0.6" y2="1">
+<linearGradient id="gMint" x1="0" y1="0" x2="0.4" y2="1">
   <stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#34d399"/>
 </linearGradient>
-<linearGradient id="el" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#15715c"/><stop offset="1" stop-color="#0a3b30"/>
-</linearGradient>
-<linearGradient id="er" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#10594a"/><stop offset="1" stop-color="#062a22"/>
-</linearGradient>
-<linearGradient id="it" x1="0" y1="0" x2="0.6" y2="1">
+<linearGradient id="gViolet" x1="0" y1="0" x2="0.4" y2="1">
   <stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#818cf8"/>
 </linearGradient>
-<linearGradient id="il" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#3b4494"/><stop offset="1" stop-color="#1d2254"/>
+<linearGradient id="gTeal" x1="0" y1="0" x2="0.4" y2="1">
+  <stop offset="0" stop-color="#99f6e4"/><stop offset="1" stop-color="#4fd1c5"/>
 </linearGradient>
-<linearGradient id="ir" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#2d3576"/><stop offset="1" stop-color="#141739"/>
+<linearGradient id="gSlab" x1="0" y1="0" x2="0.5" y2="1">
+  <stop offset="0" stop-color="#223049"/><stop offset="1" stop-color="#0f1623"/>
 </linearGradient>
-<linearGradient id="dt" x1="0" y1="0" x2="0.6" y2="1">
-  <stop offset="0" stop-color="#64748b"/><stop offset="1" stop-color="#475569"/>
+<linearGradient id="gFade" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#38bdf8" stop-opacity="0"/>
+  <stop offset="0.5" stop-color="#38bdf8" stop-opacity="0.9"/>
+  <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
 </linearGradient>
-<linearGradient id="dl" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#2b3443"/><stop offset="1" stop-color="#171d27"/>
-</linearGradient>
-<linearGradient id="dr" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#222a36"/><stop offset="1" stop-color="#10151d"/>
-</linearGradient>
-<linearGradient id="ink" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="#38bdf8"/><stop offset="0.5" stop-color="#818cf8"/>
-  <stop offset="1" stop-color="#34d399"/>
-</linearGradient>
-<filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
-  <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.55"/>
+<radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
+  <stop offset="0" stop-color="#38bdf8" stop-opacity="0.26"/>
+  <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+</radialGradient>
+<filter id="drop" x="-30%" y="-30%" width="160%" height="160%">
+  <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.55"/>
 </filter>
-<filter id="lift" x="-30%" y="-30%" width="160%" height="160%">
-  <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#021018" flood-opacity="0.7"/>
+<filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#38bdf8" flood-opacity="0.35"/>
 </filter>
 </defs>
 <style>
-  .bg{fill:#05070c}
-  .g-t{fill:url(#gt)}.g-l{fill:url(#gl)}.g-r{fill:url(#gr)}
-  .e-t{fill:url(#et)}.e-l{fill:url(#el)}.e-r{fill:url(#er)}
-  .i-t{fill:url(#it)}.i-l{fill:url(#il)}.i-r{fill:url(#ir)}
-  .d-t{fill:url(#dt)}.d-l{fill:url(#dl)}.d-r{fill:url(#dr)}
-  .ttl{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#f1f5f9}
-  .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  .sub{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#94a3b8;font-size:13px}
-  .cap{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px;fill:#64748b;letter-spacing:2px}
-  .card{fill:#0f1623;stroke:rgba(255,255,255,.08)}
-  .val{font-size:30px;font-weight:700;fill:#38bdf8}
-  .val.good{fill:#34d399}
-  .key{font-size:12px;fill:#64748b;letter-spacing:1.4px}
-  .leg{font-size:11.5px;fill:#94a3b8}
-  .grow{animation:grow 5.5s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
-  .b2{animation-delay:.4s}.b3{animation-delay:.8s}.b4{animation-delay:1.2s}
-  @keyframes grow{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-  @media (prefers-reduced-motion:reduce){.grow{animation:none}}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important}
+  }
+  .grow{animation:grow 3.6s ease-in-out infinite;transform-origin:left center}
+  .g1{animation-delay:.3s}.g2{animation-delay:.6s}.g3{animation-delay:.9s}
+  @keyframes grow{0%,100%{transform:scaleX(.92)}50%{transform:scaleX(1)}}
 </style>
-<rect class="bg" x="0" y="0" width="1200" height="340"/>
-<text class="cap" x="40" y="34">DEFAULT AI AGENT vs DEVGRAFT, MEASURED BY COMMANDS IN THIS REPOSITORY</text>
-<rect class="card" x="40" y="54" width="268" height="250" rx="16"/>
-<text class="ttl mono val" x="60" y="100">-87.2%</text>
-<text class="mono key" x="60" y="122">TOKEN BURN</text>
-<g filter="url(#lift)"><polygon class="d-l" points="86,182 116,197 116,283 86,268"/><polygon class="d-r" points="146,182 116,197 116,283 146,268"/><polygon class="d-t" points="86,182 116,167 146,182 116,197"/></g>
-<g class="grow" filter="url(#lift)"><polygon class="g-l" points="196,250 226,265 226,283 196,268"/><polygon class="g-r" points="256,250 226,265 226,283 256,268"/><polygon class="g-t" points="196,250 226,235 256,250 226,265"/></g>
-<text class="mono leg" x="116" y="294" text-anchor="middle">9,982</text>
-<text class="mono leg" x="226" y="294" text-anchor="middle">1,276</text>
-<rect class="card" x="328" y="54" width="268" height="250" rx="16"/>
-<text class="ttl mono val" x="348" y="100">-92%</text>
-<text class="mono key" x="348" y="122">FUNCTION LENGTH</text>
-<g filter="url(#lift)"><polygon class="d-l" points="374,176 404,191 404,283 374,268"/><polygon class="d-r" points="434,176 404,191 404,283 434,268"/><polygon class="d-t" points="374,176 404,161 434,176 404,191"/></g>
-<g class="grow b2" filter="url(#lift)"><polygon class="g-l" points="484,254 514,269 514,283 484,268"/><polygon class="g-r" points="544,254 514,269 514,283 544,268"/><polygon class="g-t" points="484,254 514,239 544,254 514,269"/></g>
-<text class="mono leg" x="404" y="294" text-anchor="middle">36 lines</text>
-<text class="mono leg" x="514" y="294" text-anchor="middle">3 lines</text>
-<rect class="card" x="616" y="54" width="268" height="250" rx="16"/>
-<text class="ttl mono val" x="636" y="100">0%</text>
-<text class="mono key" x="636" y="122">FAKE PACKAGES</text>
-<g filter="url(#lift)"><polygon class="d-l" points="662,190 692,205 692,283 662,268"/><polygon class="d-r" points="722,190 692,205 692,283 722,268"/><polygon class="d-t" points="662,190 692,175 722,190 692,205"/></g>
-<g class="grow b3" filter="url(#lift)"><polygon class="g-l" points="772,260 802,275 802,283 772,268"/><polygon class="g-r" points="832,260 802,275 802,283 832,268"/><polygon class="g-t" points="772,260 802,245 832,260 802,275"/></g>
-<text class="mono leg" x="692" y="294" text-anchor="middle">unguarded</text>
-<text class="mono leg" x="802" y="294" text-anchor="middle">blocked</text>
-<rect class="card" x="904" y="54" width="268" height="250" rx="16"/>
-<text class="ttl mono val good" x="924" y="100">4,300+</text>
-<text class="mono key" x="924" y="122">VERIFIED CHECKS</text>
-<g filter="url(#lift)"><polygon class="d-l" points="950,260 980,275 980,283 950,268"/><polygon class="d-r" points="1010,260 980,275 980,283 1010,268"/><polygon class="d-t" points="950,260 980,245 1010,260 980,275"/></g>
-<g class="grow b4" filter="url(#lift)"><polygon class="e-l" points="1060,172 1090,187 1090,283 1060,268"/><polygon class="e-r" points="1120,172 1090,187 1090,283 1120,268"/><polygon class="e-t" points="1060,172 1090,157 1120,172 1090,187"/></g>
-<text class="mono leg" x="980" y="294" text-anchor="middle">none</text>
-<text class="mono leg" x="1090" y="294" text-anchor="middle">every push</text>
+<rect width="1200" height="340" fill="#05070c"/>
+<ellipse cx="600" cy="200" rx="520" ry="160" fill="url(#gGlow)"/>
+<text x="110.0" y="126.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="start" letter-spacing="0.14em">CONTEXT BYTES</text>
+<rect x="110" y="136" width="200" height="10" rx="5" fill="#2a3850"/>
+<text x="110.0" y="162.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#5f748b" font-weight="500" text-anchor="start" letter-spacing="0.16em">BEFORE</text>
+<text x="310.0" y="162.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#5f748b" font-weight="500" text-anchor="end" letter-spacing="0.04em">39930</text>
+<rect class="grow g0" x="110" y="174" width="25" height="10" rx="5" fill="url(#gTop)"/>
+<text x="110.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#7dd3fc" font-weight="500" text-anchor="start" letter-spacing="0.16em">AFTER</text>
+<text x="310.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#7dd3fc" font-weight="500" text-anchor="end" letter-spacing="0.04em">5104</text>
+<text x="110.0" y="244.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="32" fill="#e6edf7" font-weight="700" letter-spacing="-0.01em">-87%</text>
+<g filter="url(#soft)"><polygon points="132.0,294.9 149.8,303.8 132.0,312.8 114.2,303.8" fill="url(#gTop)"/><polygon points="114.2,303.8 132.0,312.8 132.0,317.9 114.2,308.9" fill="#0b111c"/><polygon points="149.8,303.8 132.0,312.8 132.0,317.9 149.8,308.9" fill="#161f30"/></g>
+<text x="378.0" y="126.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="start" letter-spacing="0.14em">CODE LINES</text>
+<rect x="378" y="136" width="200" height="10" rx="5" fill="#2a3850"/>
+<text x="378.0" y="162.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#5f748b" font-weight="500" text-anchor="start" letter-spacing="0.16em">BEFORE</text>
+<text x="578.0" y="162.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#5f748b" font-weight="500" text-anchor="end" letter-spacing="0.04em">36</text>
+<rect class="grow g1" x="378" y="174" width="16" height="10" rx="5" fill="url(#gTeal)"/>
+<text x="378.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#7dd3fc" font-weight="500" text-anchor="start" letter-spacing="0.16em">AFTER</text>
+<text x="578.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#7dd3fc" font-weight="500" text-anchor="end" letter-spacing="0.04em">3</text>
+<text x="378.0" y="244.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="32" fill="#e6edf7" font-weight="700" letter-spacing="-0.01em">-92%</text>
+<g filter="url(#soft)"><polygon points="400.0,294.9 417.9,303.8 400.0,312.8 382.1,303.8" fill="url(#gTeal)"/><polygon points="382.1,303.8 400.0,312.8 400.0,317.9 382.1,308.9" fill="#0b111c"/><polygon points="417.9,303.8 400.0,312.8 400.0,317.9 417.9,308.9" fill="#161f30"/></g>
+<text x="646.0" y="126.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="start" letter-spacing="0.14em">FILES OPENED</text>
+<rect x="646" y="136" width="200" height="10" rx="5" fill="#2a3850"/>
+<text x="646.0" y="162.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#5f748b" font-weight="500" text-anchor="start" letter-spacing="0.16em">BEFORE</text>
+<text x="846.0" y="162.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#5f748b" font-weight="500" text-anchor="end" letter-spacing="0.04em">6</text>
+<rect class="grow g2" x="646" y="174" width="33" height="10" rx="5" fill="url(#gViolet)"/>
+<text x="646.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#7dd3fc" font-weight="500" text-anchor="start" letter-spacing="0.16em">AFTER</text>
+<text x="846.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#7dd3fc" font-weight="500" text-anchor="end" letter-spacing="0.04em">1</text>
+<text x="646.0" y="244.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="32" fill="#e6edf7" font-weight="700" letter-spacing="-0.01em">-83%</text>
+<g filter="url(#soft)"><polygon points="668.0,294.9 685.9,303.8 668.0,312.8 650.1,303.8" fill="url(#gViolet)"/><polygon points="650.1,303.8 668.0,312.8 668.0,317.9 650.1,308.9" fill="#0b111c"/><polygon points="685.9,303.8 668.0,312.8 668.0,317.9 685.9,308.9" fill="#161f30"/></g>
+<text x="914.0" y="126.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="start" letter-spacing="0.14em">COMMIT BYTES</text>
+<rect x="914" y="136" width="200" height="10" rx="5" fill="#2a3850"/>
+<text x="914.0" y="162.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#5f748b" font-weight="500" text-anchor="start" letter-spacing="0.16em">BEFORE</text>
+<text x="1114.0" y="162.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#5f748b" font-weight="500" text-anchor="end" letter-spacing="0.04em">434</text>
+<rect class="grow g3" x="914" y="174" width="23" height="10" rx="5" fill="url(#gMint)"/>
+<text x="914.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#7dd3fc" font-weight="500" text-anchor="start" letter-spacing="0.16em">AFTER</text>
+<text x="1114.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#7dd3fc" font-weight="500" text-anchor="end" letter-spacing="0.04em">51</text>
+<text x="914.0" y="244.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="32" fill="#e6edf7" font-weight="700" letter-spacing="-0.01em">-88%</text>
+<g filter="url(#soft)"><polygon points="936.0,294.9 953.9,303.8 936.0,312.8 918.1,303.8" fill="url(#gMint)"/><polygon points="918.1,303.8 936.0,312.8 936.0,317.9 918.1,308.9" fill="#0b111c"/><polygon points="953.9,303.8 936.0,312.8 936.0,317.9 953.9,308.9" fill="#161f30"/></g>
+<text x="90.0" y="68.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="24" fill="#e6edf7" font-weight="700" letter-spacing="-0.01em">Measured, not claimed</text>
+<text x="90.0" y="92.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#8fa3bf" font-weight="500" text-anchor="start" letter-spacing="0.14em">EVERY FIGURE REPRODUCES FROM benchmarks/before_after.md</text>
 </svg>

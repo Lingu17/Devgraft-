@@ -1,109 +1,86 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-label="devgraft pipeline: five extruded stages from auto-spec to verified output">
-<title>devgraft pipeline</title>
-<desc>Five thick isometric glass platforms connected by glowing conduits, from auto-spec through local RAG, firewalls, and the staff review gate to verified output.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-label="the five stage devgraft pipeline from spec to handoff">
+<title>devgraft</title>
+<desc>Five isometric slabs rising left to right, linked by animated conduits, labelled spec, retrieve, build, prove, handoff.</desc>
 <defs>
-<linearGradient id="gt" x1="0" y1="0" x2="0.6" y2="1">
+<linearGradient id="gTop" x1="0" y1="0" x2="0.4" y2="1">
   <stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/>
 </linearGradient>
-<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#1e4b6b"/><stop offset="1" stop-color="#0d2537"/>
+<linearGradient id="gLeft" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#1b2436"/><stop offset="1" stop-color="#0b111c"/>
 </linearGradient>
-<linearGradient id="gr" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#17374f"/><stop offset="1" stop-color="#08161f"/>
+<linearGradient id="gRight" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#243049"/><stop offset="1" stop-color="#121a28"/>
 </linearGradient>
-<linearGradient id="et" x1="0" y1="0" x2="0.6" y2="1">
+<linearGradient id="gMint" x1="0" y1="0" x2="0.4" y2="1">
   <stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#34d399"/>
 </linearGradient>
-<linearGradient id="el" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#15715c"/><stop offset="1" stop-color="#0a3b30"/>
-</linearGradient>
-<linearGradient id="er" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#10594a"/><stop offset="1" stop-color="#062a22"/>
-</linearGradient>
-<linearGradient id="it" x1="0" y1="0" x2="0.6" y2="1">
+<linearGradient id="gViolet" x1="0" y1="0" x2="0.4" y2="1">
   <stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#818cf8"/>
 </linearGradient>
-<linearGradient id="il" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#3b4494"/><stop offset="1" stop-color="#1d2254"/>
+<linearGradient id="gTeal" x1="0" y1="0" x2="0.4" y2="1">
+  <stop offset="0" stop-color="#99f6e4"/><stop offset="1" stop-color="#4fd1c5"/>
 </linearGradient>
-<linearGradient id="ir" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#2d3576"/><stop offset="1" stop-color="#141739"/>
+<linearGradient id="gSlab" x1="0" y1="0" x2="0.5" y2="1">
+  <stop offset="0" stop-color="#223049"/><stop offset="1" stop-color="#0f1623"/>
 </linearGradient>
-<linearGradient id="dt" x1="0" y1="0" x2="0.6" y2="1">
-  <stop offset="0" stop-color="#64748b"/><stop offset="1" stop-color="#475569"/>
+<linearGradient id="gFade" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#38bdf8" stop-opacity="0"/>
+  <stop offset="0.5" stop-color="#38bdf8" stop-opacity="0.9"/>
+  <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
 </linearGradient>
-<linearGradient id="dl" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#2b3443"/><stop offset="1" stop-color="#171d27"/>
-</linearGradient>
-<linearGradient id="dr" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#222a36"/><stop offset="1" stop-color="#10151d"/>
-</linearGradient>
-<linearGradient id="ink" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="#38bdf8"/><stop offset="0.5" stop-color="#818cf8"/>
-  <stop offset="1" stop-color="#34d399"/>
-</linearGradient>
-<filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
-  <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.55"/>
+<radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
+  <stop offset="0" stop-color="#38bdf8" stop-opacity="0.26"/>
+  <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+</radialGradient>
+<filter id="drop" x="-30%" y="-30%" width="160%" height="160%">
+  <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.55"/>
 </filter>
-<filter id="lift" x="-30%" y="-30%" width="160%" height="160%">
-  <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#021018" flood-opacity="0.7"/>
+<filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#38bdf8" flood-opacity="0.35"/>
 </filter>
 </defs>
 <style>
-  .bg{fill:#05070c}
-  .g-t{fill:url(#gt)}.g-l{fill:url(#gl)}.g-r{fill:url(#gr)}
-  .e-t{fill:url(#et)}.e-l{fill:url(#el)}.e-r{fill:url(#er)}
-  .i-t{fill:url(#it)}.i-l{fill:url(#il)}.i-r{fill:url(#ir)}
-  .d-t{fill:url(#dt)}.d-l{fill:url(#dl)}.d-r{fill:url(#dr)}
-  .ttl{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#f1f5f9}
-  .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  .sub{font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#94a3b8;font-size:13px}
-  .cap{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px;fill:#64748b;letter-spacing:2px}
-  .conduit{stroke:#38bdf8;stroke-width:2.2;fill:none;stroke-dasharray:6 12;opacity:.75}
-  .stage-t{font-size:18px;font-weight:700;fill:#f1f5f9}
-  .pad{fill:#0f1623;stroke:rgba(255,255,255,.08)}
-  .num{font-size:15px;font-weight:700;fill:#05070c}
-  .conduit{animation:drop 2.2s linear infinite}
-  .lift{animation:lift 6.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-  .s2{animation-delay:.45s}.s3{animation-delay:.9s}.s4{animation-delay:1.35s}.s5{animation-delay:1.8s}
-  @keyframes drop{to{stroke-dashoffset:-108}}
-  @keyframes lift{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-  @media (prefers-reduced-motion:reduce){.conduit,.lift{animation:none}}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important}
+  }
+  .rise{animation:breathe 6s ease-in-out infinite}
+  .r1{animation-delay:.4s}.r2{animation-delay:.8s}.r3{animation-delay:1.2s}.r4{animation-delay:1.6s}
+  .link{animation:flow 2.4s linear infinite}
+  .l1{animation-delay:.3s}.l2{animation-delay:.6s}.l3{animation-delay:.9s}
+  @keyframes flow{to{stroke-dashoffset:-32}}
+  @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 </style>
-<rect class="bg" x="0" y="0" width="1200" height="560"/>
-<text class="cap" x="60" y="40">INPUT: CASUAL HUMAN MESSAGE, ROUGH NOTES, OR A RAW DIFF</text>
-<g class="lift" filter="url(#soft)">
-  <polygon class="g-l" points="112,96 230,140 230,166 112,122"/><polygon class="g-r" points="348,96 230,140 230,166 348,122"/><polygon class="g-t" points="112,96 230,52 348,96 230,140"/>
-  <text class="mono num" x="230" y="102" text-anchor="middle">01</text>
-</g>
-<text class="ttl stage-t" x="430" y="94">01 Auto-Spec &amp; Human Document Engine</text>
-<text class="sub" x="430" y="120">Pillars 10 and 31 - Goal, Steps, Edge Cases, then documents that read as human</text>
-<path class="conduit" d="M230 136 V 176"/>
-<g class="lift s2" filter="url(#soft)">
-  <polygon class="i-l" points="112,194 230,238 230,264 112,220"/><polygon class="i-r" points="348,194 230,238 230,264 348,220"/><polygon class="i-t" points="112,194 230,150 348,194 230,238"/>
-  <text class="mono num" x="230" y="200" text-anchor="middle">02</text>
-</g>
-<text class="ttl stage-t" x="430" y="192">02 Local SQLite FTS5 RAG</text>
-<text class="sub" x="430" y="218">Pillar 6 - index once, read the top 3 chunks, never the whole tree</text>
-<path class="conduit" d="M230 234 V 274"/>
-<g class="lift s3" filter="url(#soft)">
-  <polygon class="g-l" points="112,292 230,336 230,362 112,318"/><polygon class="g-r" points="348,292 230,336 230,362 348,318"/><polygon class="g-t" points="112,292 230,248 348,292 230,336"/>
-  <text class="mono num" x="230" y="298" text-anchor="middle">03</text>
-</g>
-<text class="ttl stage-t" x="430" y="290">03 2-Strike Anti-Loop &amp; Firewalls</text>
-<text class="sub" x="430" y="316">Pillars 1, 7, 15 to 18, and 30 - ban the retry, quarantine untrusted text</text>
-<path class="conduit" d="M230 332 V 372"/>
-<g class="lift s4" filter="url(#soft)">
-  <polygon class="i-l" points="112,390 230,434 230,460 112,416"/><polygon class="i-r" points="348,390 230,434 230,460 348,416"/><polygon class="i-t" points="112,390 230,346 348,390 230,434"/>
-  <text class="mono num" x="230" y="396" text-anchor="middle">04</text>
-</g>
-<text class="ttl stage-t" x="430" y="388">04 Staff Engineer Final Self-Review</text>
-<text class="sub" x="430" y="414">Pillars 28 and 29 - a silent pass over the code and the prose</text>
-<path class="conduit" d="M230 430 V 470"/>
-<g class="lift s5" filter="url(#soft)">
-  <polygon class="e-l" points="112,488 230,532 230,558 112,514"/><polygon class="e-r" points="348,488 230,532 230,558 348,514"/><polygon class="e-t" points="112,488 230,444 348,488 230,532"/>
-  <text class="mono num" x="230" y="494" text-anchor="middle">05</text>
-</g>
-<text class="ttl stage-t" x="430" y="486">05 Verified Senior-Grade Output</text>
-<text class="sub" x="430" y="512">Pillars 2 and 14 - exit code 0, commands shown, nothing claimed that was not run</text>
+<rect width="1200" height="560" fill="#05070c"/>
+<ellipse cx="600" cy="300" rx="560" ry="220" fill="url(#gGlow)"/>
+<line x1="600.0" y1="368.0" x2="443.4" y2="446.3" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="617.4" y1="376.7" x2="460.8" y2="455.0" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="634.8" y1="385.4" x2="478.2" y2="463.7" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="652.2" y1="394.1" x2="495.6" y2="472.4" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="669.6" y1="402.8" x2="513.0" y2="481.1" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="687.0" y1="411.5" x2="530.4" y2="489.8" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="704.4" y1="420.2" x2="547.8" y2="498.5" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="721.8" y1="428.9" x2="565.2" y2="507.2" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="739.2" y1="437.6" x2="582.6" y2="515.9" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="756.6" y1="446.3" x2="600.0" y2="524.6" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="600.0" y1="368.0" x2="756.6" y2="446.3" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="582.6" y1="376.7" x2="739.2" y2="455.0" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="565.2" y1="385.4" x2="721.8" y2="463.7" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="547.8" y1="394.1" x2="704.4" y2="472.4" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="530.4" y1="402.8" x2="687.0" y2="481.1" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="513.0" y1="411.5" x2="669.6" y2="489.8" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="495.6" y1="420.2" x2="652.2" y2="498.5" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="478.2" y1="428.9" x2="634.8" y2="507.2" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="460.8" y1="437.6" x2="617.4" y2="515.9" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="443.4" y1="446.3" x2="600.0" y2="524.6" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/>
+<g class="rise r0" filter="url(#drop)"><polygon points="150.0,255.0 196.5,278.2 150.0,301.5 103.5,278.2" fill="url(#gTop)"/><polygon points="103.5,278.2 150.0,301.5 150.0,314.5 103.5,291.2" fill="#0e7490"/><polygon points="196.5,278.2 150.0,301.5 150.0,314.5 196.5,291.2" fill="#155e75"/></g>
+<text x="150.0" y="382.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf7" font-weight="700" text-anchor="middle" letter-spacing="0.14em">SPEC</text>
+<text x="150.0" y="404.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="middle" letter-spacing="0.04em">Goal / Steps / Edge Cases</text>
+<text x="150.0" y="432.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#38bdf8" font-weight="500" text-anchor="middle" letter-spacing="0.14em">01</text>
+<g class="rise r1" filter="url(#drop)"><polygon points="378.0,249.3 424.5,272.5 378.0,295.8 331.5,272.5" fill="url(#gTeal)"/><polygon points="331.5,272.5 378.0,295.8 378.0,314.5 331.5,291.2" fill="#0f766e"/><polygon points="424.5,272.5 378.0,295.8 378.0,314.5 424.5,291.2" fill="#115e59"/></g>
+<text x="378.0" y="382.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf7" font-weight="700" text-anchor="middle" letter-spacing="0.14em">RETRIEVE</text>
+<text x="378.0" y="404.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="middle" letter-spacing="0.04em">context_pack + rag refs</text>
+<text x="378.0" y="432.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#38bdf8" font-weight="500" text-anchor="middle" letter-spacing="0.14em">02</text>
+<g class="rise r2" filter="url(#drop)"><polygon points="606.0,243.6 652.5,266.8 606.0,290.1 559.5,266.8" fill="url(#gViolet)"/><polygon points="559.5,266.8 606.0,290.1 606.0,314.5 559.5,291.2" fill="#4338ca"/><polygon points="652.5,266.8 606.0,290.1 606.0,314.5 652.5,291.2" fill="#3730a3"/></g>
+<text x="606.0" y="382.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf7" font-weight="700" text-anchor="middle" letter-spacing="0.14em">BUILD</text>
+<text x="606.0" y="404.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="middle" letter-spacing="0.04em">edit under the code diet</text>
+<text x="606.0" y="432.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#38bdf8" font-weight="500" text-anchor="middle" letter-spacing="0.14em">03</text>
+<g class="rise r3" filter="url(#drop)"><polygon points="834.0,237.8 880.5,261.1 834.0,284.3 787.5,261.1" fill="url(#gMint)"/><polygon points="787.5,261.1 834.0,284.3 834.0,314.5 787.5,291.2" fill="#047857"/><polygon points="880.5,261.1 834.0,284.3 834.0,314.5 880.5,291.2" fill="#065f46"/></g>
+<text x="834.0" y="382.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf7" font-weight="700" text-anchor="middle" letter-spacing="0.14em">PROVE</text>
+<text x="834.0" y="404.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="middle" letter-spacing="0.04em">guard + oracle + 2x tests</text>
+<text x="834.0" y="432.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#38bdf8" font-weight="500" text-anchor="middle" letter-spacing="0.14em">04</text>
+<g class="rise r4" filter="url(#drop)"><polygon points="1062.0,232.1 1108.5,255.4 1062.0,278.6 1015.5,255.4" fill="url(#gTop)"/><polygon points="1015.5,255.4 1062.0,278.6 1062.0,314.5 1015.5,291.2" fill="#0e7490"/><polygon points="1108.5,255.4 1062.0,278.6 1062.0,314.5 1108.5,291.2" fill="#155e75"/></g>
+<text x="1062.0" y="382.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf7" font-weight="700" text-anchor="middle" letter-spacing="0.14em">HANDOFF</text>
+<text x="1062.0" y="404.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="middle" letter-spacing="0.04em">Working / Broken / Next</text>
+<text x="1062.0" y="432.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#38bdf8" font-weight="500" text-anchor="middle" letter-spacing="0.14em">05</text>
+<path class="link l0" d="M208.0 272.2 L 320.0 266.5" stroke="url(#gFade)" stroke-width="2" stroke-dasharray="6 10" fill="none"/>
+<path class="link l1" d="M436.0 266.5 L 548.0 260.8" stroke="url(#gFade)" stroke-width="2" stroke-dasharray="6 10" fill="none"/>
+<path class="link l2" d="M664.0 260.8 L 776.0 255.1" stroke="url(#gFade)" stroke-width="2" stroke-dasharray="6 10" fill="none"/>
+<path class="link l3" d="M892.0 255.1 L 1004.0 249.4" stroke="url(#gFade)" stroke-width="2" stroke-dasharray="6 10" fill="none"/>
+<text x="90.0" y="78.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="24" fill="#e6edf7" font-weight="700" letter-spacing="-0.01em">The five-stage pipeline</text>
+<text x="90.0" y="104.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#8fa3bf" font-weight="500" text-anchor="start" letter-spacing="0.14em">ONE STEP AT A TIME, EACH VERIFIED BEFORE THE NEXT BEGINS</text>
+<rect x="90" y="120" width="120" height="2" rx="1" fill="url(#gFade)"/>
+<text x="1110.0" y="78.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#7dd3fc" font-weight="500" text-anchor="end" letter-spacing="0.14em">PILLAR 10 AND 36</text>
+<text x="90.0" y="500.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#5f748b" font-weight="500" text-anchor="start" letter-spacing="0.14em">A FAILED STAGE STOPS THE RUN. IT DOES NOT CONTINUE AND HOPE.</text>
 </svg>
