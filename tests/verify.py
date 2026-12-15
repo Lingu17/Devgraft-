@@ -29,7 +29,7 @@ TRACKED = ["AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md", "install.sh", "script
            ".github/ISSUE_TEMPLATE/feature_request.md", "scripts/guard.py",
            "scripts/verify_edit.py", "scripts/research.py", ".github/workflows/ci.yml",
            ".github/CODEOWNERS", "scripts/context_pack.py", "scripts/diff_oracle.py",
-           "scripts/lessons.py"]
+           "scripts/lessons.py", ".gitattributes"]
 GUARD = "scripts/guard.py"
 VERIFY_EDIT = "scripts/verify_edit.py"
 RESEARCH = "scripts/research.py"
@@ -243,7 +243,12 @@ def run(cmd, cwd=None, env=None):
     if env:
         merged = dict(os.environ)
         merged.update(env)
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=merged)
+    if not cmd or not cmd[0]:
+        return subprocess.CompletedProcess(cmd, 127, "", "no interpreter found for %r" % (cmd,))
+    try:
+        return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=merged)
+    except OSError as err:
+        return subprocess.CompletedProcess(cmd, 127, "", "%s: %s" % (cmd[0], err))
 
 
 def strip_quoted(rel, text):
@@ -329,7 +334,7 @@ def static_docs(r, agents):
     r.check(bench.count("## ") >= 3, "benchmarks needs 3 proofs")
     inst = os.path.join(ROOT, "install.sh")
     r.check(os.access(inst, os.X_OK), "install.sh not executable")
-    r.check(run(["bash", "-n", posix(inst)]).returncode == 0, "install.sh syntax")
+    r.check(run([bash_exe(), "-n", posix(inst)]).returncode == 0, "install.sh syntax")
     r.check(read(inst).startswith("#!/usr/bin/env bash"), "install.sh shebang")
     rag = read(os.path.join(ROOT, "scripts", "rag.py"))
     r.check("fts5" in rag, "rag.py fts5")
@@ -937,7 +942,7 @@ def mcp_audit(r, work):
 
 def uninstall_audit(r, work):
     text = read(os.path.join(ROOT, "uninstall.sh"))
-    r.check(run(["bash", "-n", posix(os.path.join(ROOT, "uninstall.sh"))]).returncode == 0,
+    r.check(run([bash_exe(), "-n", posix(os.path.join(ROOT, "uninstall.sh"))]).returncode == 0,
             "uninstall.sh: syntax")
     for key in ["--purge-config", "--dest", "devgraft.py", "mcp/server.py", "drop_line",
                 "clean_aider", ".rag_index.db"]:
@@ -956,7 +961,7 @@ def uninstall_audit(r, work):
             ".gitignore": "dist\n"}
     seed_project(root, seed)
     install(root)
-    res = run(["bash", posix(os.path.join(ROOT, "uninstall.sh")), "--dest", posix(root)],
+    res = run([bash_exe(), posix(os.path.join(ROOT, "uninstall.sh")), "--dest", posix(root)],
               env={"DEVGRAFT_BIN": posix(os.path.join(work, "bin"))})
     r.check(res.returncode == 0, "uninstall: exit %d" % res.returncode)
     r.check("devgraft removed" in res.stdout, "uninstall: no confirmation")
@@ -1288,7 +1293,7 @@ def dryrun_audit(r, work):
     os.makedirs(root, exist_ok=True)
     with open(os.path.join(root, ".cursorrules"), "w", encoding="utf-8") as fh:
         fh.write("# mine\nkeep\n")
-    dry = run(["bash", posix(os.path.join(ROOT, "install.sh")), "--local", "--dry-run",
+    dry = run([bash_exe(), posix(os.path.join(ROOT, "install.sh")), "--local", "--dry-run",
                "--src", posix(ROOT), "--dest", posix(root)],
               env={"DEVGRAFT_BIN": posix(os.path.join(work, "drybin"))})
     r.check(dry.returncode == 0, "dry run: exit %d" % dry.returncode)
@@ -1456,6 +1461,12 @@ def rag_pipeline(r, work):
 
 
 def portability(r):
+    attrs = read(os.path.join(ROOT, ".gitattributes"))
+    r.check("text=auto eol=lf" in attrs, ".gitattributes: checkout does not force LF")
+    r.check(attrs.splitlines()[1].startswith("*"), ".gitattributes: no catch-all rule")
+    r.check("binary" in attrs, ".gitattributes: images not marked binary")
+    r.check(bool(bash_exe()), "no git bash found, every installer check would cascade")
+    r.check("system32" not in bash_exe().lower(), "bash resolves to the WSL launcher")
     for rel in ["install.sh", "scripts/rag.py", "tests/verify.py"]:
         raw = open(os.path.join(ROOT, rel), "rb").read()
         r.check(b"\r\n" not in raw, "%s: CRLF line endings" % rel)
@@ -1592,6 +1603,24 @@ def seed_project(root, seed):
             fh.write(body)
 
 
+def bash_exe():
+    """Windows resolves bash to the WSL launcher in System32, which is not a shell at all."""
+    if os.name != "nt":
+        return "bash"
+    for var in ("ProgramFiles", "ProgramW6432", "ProgramFiles(x86)"):
+        base = os.environ.get(var)
+        if not base:
+            continue
+        for rel in (("Git", "bin", "bash.exe"), ("Git", "usr", "bin", "bash.exe")):
+            cand = os.path.join(base, *rel)
+            if os.path.isfile(cand):
+                return cand
+    found = shutil.which("bash")
+    if found and "system32" not in found.lower():
+        return found
+    return ""
+
+
 def posix(path):
     """Git Bash reads a backslash as an escape, and MSYS resolves /c/Users over C:/Users."""
     out = path.replace("\\", "/")
@@ -1601,7 +1630,7 @@ def posix(path):
 
 
 def install(root):
-    return run(["bash", posix(os.path.join(ROOT, "install.sh")), "--local", "--src", posix(ROOT),
+    return run([bash_exe(), posix(os.path.join(ROOT, "install.sh")), "--local", "--src", posix(ROOT),
                 "--dest", posix(root)],
                env={"DEVGRAFT_BIN": posix(os.path.join(tempfile.gettempdir(), "devgraft_bin"))})
 
@@ -2032,7 +2061,7 @@ def v6_installers(r, work):
     md = os.path.join(work, "quota_home", ".claude", "CLAUDE.md")
     env = {"DEVGRAFT_CLAUDE_MD": posix(md),
            "DEVGRAFT_BIN": posix(os.path.join(work, "quota_bin"))}
-    first = run(["bash", posix(os.path.join(ROOT, "install.sh")), "--local",
+    first = run([bash_exe(), posix(os.path.join(ROOT, "install.sh")), "--local",
                  "--src", posix(ROOT), "--dest", posix(root)], env=env)
     r.check(first.returncode == 0, "quota: install exit %d" % first.returncode)
     r.check(os.path.isfile(md), "quota: global CLAUDE.md not written (%r)"
@@ -2042,7 +2071,7 @@ def v6_installers(r, work):
     r.check("tail -n 15" in body, "quota: log truncation rule missing")
     r.check("SESSION_STATE.md" in body, "quota: checkpoint rule missing")
     r.check(len([l for l in body.splitlines() if l.strip()]) == 1, "quota: more than one line")
-    second = run(["bash", posix(os.path.join(ROOT, "install.sh")), "--local",
+    second = run([bash_exe(), posix(os.path.join(ROOT, "install.sh")), "--local",
                   "--src", posix(ROOT), "--dest", posix(root)], env=env)
     r.check(second.returncode == 0, "quota: second install exit %d" % second.returncode)
     r.check(os.path.isfile(md) and read(md) == body, "quota: pointer duplicated on reinstall")

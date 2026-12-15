@@ -1,0 +1,9 @@
+# Windows checkouts default to core.autocrlf=true, and a CRLF shell script dies under bash.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.db binary
