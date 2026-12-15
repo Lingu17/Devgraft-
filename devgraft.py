@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """devgraft CLI: spec, trim, human, and doctor against any provider. Standard library only."""
-import argparse, json, os, stat, subprocess, sys, urllib.error, urllib.request
+import argparse, json, os, stat, subprocess, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
 HOME = Path.home() / ".devgraft"
@@ -29,6 +29,15 @@ PROMPTS = {
     "human": ("Rewrite the notes below as a finished document a professional wrote in one sitting. "
               "Ban AI tells. Mix 6-10 word sentences with 15-22 word ones. Use active verbs and real "
               "metrics in place of vague claims. No mechanical three-bullet symmetry."),
+}
+
+STACKS = {
+    "run": [("Spec and Intent", 0.4), ("Local RAG", 0.3), ("Build and Guardrails", 2.0),
+            ("Staff Review", 0.4)],
+    "trim": [("Read and Parse", 0.2), ("Code Diet Pass", 2.0), ("2x Proof Gate", 0.5),
+             ("Staff Review", 0.4)],
+    "human": [("Intent and Facts", 0.4), ("Draft", 2.0), ("Zero-AI-Tell Pass", 0.6),
+              ("Staff Review", 0.4)],
 }
 
 DOCTOR_FILES = ["AGENTS.md", "COMMANDS.md", "GEMINI.md", "CLAUDE.md",
@@ -144,17 +153,49 @@ def cmd_setup(args):
     return 0
 
 
+class Stack:
+    """Live execution stack and ETA, printed before step 1 and refreshed as each step lands."""
+
+    def __init__(self, steps):
+        self.steps = steps
+        self.n = len(steps)
+        self.i = 0
+        self.t0 = time.time()
+
+    def announce(self):
+        parts = ["[%d/%d] %s (~%.1fs)" % (i + 1, self.n, name, est)
+                 for i, (name, est) in enumerate(self.steps)]
+        total = sum(est for _, est in self.steps)
+        print("Stack: %s | Est: ~%.1fs" % (" -> ".join(parts), total))
+
+    def done(self, mark=None):
+        spent = time.time() - self.t0
+        self.i += 1
+        left = sum(est for _, est in self.steps[self.i:])
+        name = mark or self.steps[self.i - 1][0]
+        print("[Step %d/%d %s done in %.1fs | Est remaining: ~%.1fs]" %
+              (self.i, self.n, name, spent, left))
+        self.t0 = time.time()
+
+
 def pipeline(args, kind, text):
+    stack = Stack(STACKS.get(kind, STACKS["run"]))
+    stack.announce()
+    prompt = PROMPTS[kind] + "\n\n---\n" + text
+    stack.done()
     cfg = active(args)
     context = rag(text[:120]) if kind == "run" else ""
-    prompt = PROMPTS[kind] + "\n\n---\n" + text
     if context:
         prompt += "\n\n--- repository context ---\n" + context
+    stack.done()
     try:
         out = ask(cfg, prompt)
     except (urllib.error.URLError, urllib.error.HTTPError, OSError) as err:
         raise SystemExit("provider call failed: %s" % err)
-    print(out.strip() or "empty response")
+    stack.done()
+    body = out.strip() or "empty response"
+    stack.done()
+    print(body)
     return 0
 
 

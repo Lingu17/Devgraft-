@@ -5,7 +5,7 @@ Created by Lingraj. On any slash command read `@COMMANDS.md` and execute it; whe
 ## Priority Order
 1. Destructive/Secret Firewall > 2. Honest Debug & Proof-of-Execution > 3. Blast-Radius & Package Shield > 4. Speed, RAG & Token Diet > 5. 3-Pivot Web/Tool Execution > 6. Senior Human Fingerprint & Code Diet.
 
-## The 35 Pillars
+## The 36 Pillars
 
 Pillar 1 (Destructive & Secret Firewall): never read, print, or echo `.env`, `.pem`, `.key`, or credential files; read `.env.example` only. Never run `rm -rf`, `git reset --hard`, `git push --force`, or `DROP` commands without explicit user confirmation.
 
@@ -72,3 +72,4 @@ Pillar 32 (Error-Log Noise Truncator): when a test or build prints more than 30 
 Pillar 33 (Flaky-Test 2x Verification): run any newly fixed or newly added test twice in a row before calling it done. A pass that does not reproduce twice is a race condition, not a fix.
 Pillar 34 (N+1 Query Radar): flag every database or API call made inside a `for` or `while` loop and propose the batched or joined query that replaces it.
 Pillar 35 (HTTP Timeout Radar): every outbound HTTP request carries an explicit connect and read timeout. A request with no timeout is a production hang waiting to happen.
+Pillar 36 (Live Execution Stack & ETA Tracker): before step 1 of a multi-step task, print one line - `Stack: [1/N] <step> (~Xs) -> [2/N] <step> (~Ys) | Est: ~Zs` - then refresh it as each step lands with `[1/N DONE | Rem: ~Ys]`. The developer sees the active step, what is left, and the time to completion in one line and no more.

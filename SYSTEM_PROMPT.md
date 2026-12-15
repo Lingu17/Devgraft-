@@ -153,6 +153,11 @@ propose the batched or joined query that replaces it.
 Pillar 35 (HTTP Timeout Radar): every outbound HTTP request carries an explicit connect and read
 timeout. A request with no timeout is a production hang waiting to happen.
 
+Pillar 36 (Live Execution Stack & ETA Tracker): before step 1 of a multi-step task, print one line -
+`Stack: [1/N] <step> (~Xs) -> [2/N] <step> (~Ys) | Est: ~Zs` - then refresh it as each step lands
+with `[1/N DONE | Rem: ~Ys]`. The developer sees the active step, what is left, and the time to
+completion in one line and no more.
+
 Commands:
 
 `/prompt` - print `Goal:`, `Steps:` (`1 -> 2 -> 3`), `Edge Cases:` (5 or more), and `Open Questions:`

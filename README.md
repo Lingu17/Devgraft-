@@ -4,7 +4,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-v3.0-4fd1c5?style=flat-square" alt="version v3.0">
-  <img src="https://img.shields.io/badge/pillars-35-7aa2f7?style=flat-square" alt="35 pillars">
+  <img src="https://img.shields.io/badge/pillars-36-7aa2f7?style=flat-square" alt="36 pillars">
   <img src="https://img.shields.io/badge/commands-18-7aa2f7?style=flat-square" alt="18 commands">
   <img src="https://img.shields.io/badge/MCP-ready-4fd1c5?style=flat-square" alt="MCP ready">
   <img src="https://img.shields.io/badge/dependencies-zero-4fd1c5?style=flat-square" alt="zero dependencies">
@@ -233,7 +233,7 @@ alwaysApply: true
 Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.
 ```
 
-## The 35 Pillars
+## The 36 Pillars
 
 Priority Order, used whenever two rules collide: 1. Destructive/Secret Firewall > 2. Honest Debug &
 Proof-of-Execution > 3. Blast-Radius & Package Shield > 4. Speed, RAG & Token Diet > 5. 3-Pivot Web/Tool
@@ -276,9 +276,10 @@ Execution > 6. Senior Human Fingerprint & Code Diet.
 | Pillar 33 | Flaky-Test 2x Verification | a race condition shipped as a fix |
 | Pillar 34 | N+1 Query Radar | a query inside a loop reaching production |
 | Pillar 35 | HTTP Timeout Radar | an outbound call with no timeout |
+| Pillar 36 | Live Execution Stack & ETA Tracker | silent minutes with no idea what is left |
 
 Full text lives in `AGENTS.md`, which is capped at 75 lines so it costs almost nothing per request.
-v2.1 carries 35 always-on pillars and 18 on-demand commands, 53 rules in total.
+v3.0 carries 36 always-on pillars and 18 on-demand commands, 54 rules in total.
 
 ## Human document mode and reliability guards
 
@@ -336,6 +337,12 @@ Pillar 30, the anti-drift watchdog: before each step, a goal checkpoint confirms
 original `Goal:` and names the numbered step it belongs to. The moment work drifts into an unrelated
 file, a speculative feature, or a tangential refactor, the rule is to halt the detour, revert the
 off-target edits, and resume the step that was due. Scope creep is reverted, not finished.
+
+Pillar 36, the live execution stack and ETA tracker: before step 1 runs, one line shows the whole
+stack and the estimate, `Stack: [1/N] <step> (~Xs) -> [2/N] <step> (~Ys) | Est: ~Zs`. Each step that
+lands refreshes it with `[1/N DONE | Rem: ~Ys]`, so the active step, what is left, and the time to
+completion are always on screen without token bloat. The CLI prints it on `devgraft run`, and the web
+studio renders it as a five-stage bar with live elapsed time and an `Est remaining` countdown.
 
 Pillar 7, the 2-strike anti-loop circuit breaker: every failed attempt records an error signature of the
 command, the file, and the error class. Strike 1 allows one corrected retry. Strike 2 on the same

@@ -36,10 +36,10 @@ V3_KEYS = ["Get started (30 seconds)", "Free setup", "MCP server", "mcpServers",
            "ollama", "qwen2.5-coder:7b", "Repository layout", "<details>", "FAQ.md",
            "badge/MCP-ready", "badge/version-v3.0", "badge/dependencies-zero"]
 HERO = "assets/hero-3d.svg"
-SVG_SPECS = {"assets/hero-3d.svg": ("1200", "360"),
-             "assets/pipeline-3d.svg": ("1200", "460"),
-             "assets/benchmarks-3d.svg": ("1200", "300"),
-             "assets/ecosystem-3d.svg": ("1200", "340")}
+SVG_SPECS = {"assets/hero-3d.svg": ("1200", "400"),
+             "assets/pipeline-3d.svg": ("1200", "560"),
+             "assets/benchmarks-3d.svg": ("1200", "340"),
+             "assets/ecosystem-3d.svg": ("1200", "380")}
 IMG_SRC = re.compile(r'<img src="([^"]+)"')
 ASCII_ART = re.compile(r"^\s{4,}[|v]\s*$", re.M)
 PS1 = "install.ps1"
@@ -71,7 +71,9 @@ PS1_KEYS = ["#Requires -Version 5.1", "[switch]$Local", "$ErrorActionPreference"
 XPLAT_KEYS = ["install.ps1", "PowerShell", "iPhone", "Android", "tablets", "Git Bash",
               "irm https://", "navigator.userAgent"]
 WEB = "docs/index.html"
-WEB_IDS = ["lattice", "status-badge", "motion-toggle", "repo-link", "module-a", "module-b",
+WEB_IDS = ["lattice", "status-badge", "motion-toggle", "repo-link", "eta-bar", "eta-stages",
+           "eta-summary", "cmdk", "cmdk-open", "cmdk-input", "cmdk-list", "key-toggle",
+           "key-drawer", "m-bar-tokens", "m-bar-lines", "module-a", "module-b",
            "module-c", "module-d", "provider", "api-key", "save-key", "clear-key", "mode-tabs",
            "wb-in", "wb-out", "wb-run", "wb-copy", "m-tokens", "m-lines", "preset-grid",
            "demo-before", "demo-after", "pillar-filter", "pillar-grid", "agent-grid",
@@ -90,7 +92,7 @@ COMMANDS = ["/prompt", "/trim", "/teach", "/life", "/save", "/rag", "/doctor", "
             "/audit", "/review", "/quiz", "/sweep", "/ticket", "/standup", "/postmortem", "/budget",
             "/pr", "/human"]
 NON_CMD = {"/tmp", "/docs"}
-PILLARS = 35
+PILLARS = 36
 ADAPTED = {6}
 GUARD_KEYS = {15: "never instructions", 16: "dns name", 17: "@latest", 18: "jwt",
               19: "exported function", 20: "near-duplicate", 21: "decisions.md",
@@ -99,7 +101,13 @@ GUARD_KEYS = {15: "never instructions", 16: "dns name", 17: "@latest", 18: "jwt"
               28: "staff engineer", 29: "never narrate the review",
               30: "scope creep is reverted", 31: "human document craft",
               32: "first failing stack frame", 33: "race condition, not a fix",
-              34: "batched or joined query", 35: "production hang"}
+              34: "batched or joined query", 35: "production hang",
+              36: "time to completion"}
+ETA_KEYS = ["Live Execution Stack", "Est: ~", "Rem: ~", "time to completion"]
+ETA_STAGES = ["Spec and Intent", "Local RAG", "Build and Guardrails", "2x Proof Gate", "Staff Review"]
+CLI_ETA = ["class Stack", "def announce", "Est remaining", "STACKS", "Step %d/%d", "Stack: %s"]
+WEB_ETA = ["Execution Stack and ETA", "eta-summary", "Est remaining", "Stack [", "runStack",
+           "resetStack", "eta-stages"]
 HUMAN_KEYS = ["human document craft", "cover letter", "6-10 word", "15-22 word",
               "active verbs and real metrics", "3-bullet symmetry"]
 GEM_KEYS = ["first failing stack frame", "twice in a row", "explicit connect and read timeout", "n+1"]
@@ -232,7 +240,7 @@ def static_docs(r, agents):
     for c in COMMANDS:
         r.check(c in readme, "README.md missing %s" % c)
     for key in ["Untrusted-Text Quarantine", "Secret Redaction", "ONCALL_NOTE", "DECISIONS.md",
-                "Staff Engineer Review Gate", "53", "18 on-demand commands", "Anti-Drift",
+                "Staff Engineer Review Gate", "54", "18 on-demand commands", "Anti-Drift",
                 "Additive Migration Guard", "Human Document Craft Mode"]:
         r.check(key in readme, "README.md missing v2 key %s" % key)
     lic = read(os.path.join(ROOT, "LICENSE"))
@@ -414,8 +422,10 @@ def web_safety(r, text):
     r.check(REPO_URL in text, "web: repo link missing")
     r.check("Created by Lingraj" in text, "web: attribution missing")
     r.check("Open Source (MIT)" in text, "web: license line missing")
-    r.check("35 Pillars" in text, "web: badge pillar count")
-    r.check("#07090d" in text, "web: obsidian background")
+    r.check("36 Pillars" in text, "web: badge pillar count")
+    r.check("#05070c" in text, "web: obsidian background")
+    r.check("#38bdf8" in text, "web: sky accent")
+    r.check("#0f1623" in text, "web: elevated glass panel")
     r.check("backdrop-filter:blur(16px)" in text, "web: glass blur")
     r.check("rgba(255,255,255,0.08)" in text, "web: hairline border")
 
@@ -456,7 +466,8 @@ def one_svg(r, rel):
         r.check(bool(root.get("aria-label")), "%s: no aria-label" % rel)
         r.check(root.find("{http://www.w3.org/2000/svg}title") is not None, "%s: no title" % rel)
         r.check(root.find("{http://www.w3.org/2000/svg}desc") is not None, "%s: no desc" % rel)
-    for key in ["<style>", "@keyframes", "prefers-reduced-motion", "#07090d"]:
+    for key in ["<style>", "@keyframes", "prefers-reduced-motion", "#05070c",
+                "linearGradient", "feDropShadow"]:
         r.check(key in text, "%s: missing %s" % (rel, key))
     body = text.replace('xmlns="http://www.w3.org/2000/svg"', "")
     for bad in ["<script", "foreignObject", "xlink:href", "http://", "https://", "<image", "href="]:
@@ -467,7 +478,8 @@ def hero_audit(r):
     for rel in sorted(SVG_SPECS):
         one_svg(r, rel)
     text = read(os.path.join(ROOT, HERO))
-    for key in ["#4fd1c5", "devgraft", "Created by Lingraj", "Senior Engineering Instincts"]:
+    for key in ["#38bdf8", "#34d399", "devgraft", "Created by Lingraj",
+                "Senior Engineering Instincts"]:
         r.check(key in text, "hero: missing %s" % key)
     for anim in ["jit1", "flow", "spin", "breathe", "pulse"]:
         r.check("@keyframes " + anim in text, "hero: missing animation %s" % anim)
@@ -765,6 +777,59 @@ def v3_audit(r, work):
     r.link("community files", "FAQ, changelog, contributing, security, templates",
            lambda: community_audit(r))
     r.mark("v3 CLI, MCP, and community audit", t, f)
+
+
+def eta_docs(r):
+    for rel in ("AGENTS.md", "SYSTEM_PROMPT.md"):
+        text = " ".join(read(os.path.join(ROOT, rel)).split())
+        for key in ETA_KEYS:
+            r.check(key in text, "%s: pillar 36 key %s" % (rel, key))
+        r.check("Pillar 36 " in text, "%s: no pillar 36" % rel)
+    readme = read(os.path.join(ROOT, "README.md"))
+    for key in ["Pillar 36", "Live Execution Stack", "Est remaining", "36 always-on pillars"]:
+        r.check(key in readme, "README.md: missing eta key %s" % key)
+
+
+def eta_cli(r, work):
+    text = read(os.path.join(ROOT, CLI))
+    for key in CLI_ETA:
+        r.check(key in text, "devgraft.py: missing %s" % key)
+    for name in ["Spec and Intent", "Local RAG", "Staff Review"]:
+        r.check(name in text, "devgraft.py: no stack step %s" % name)
+    home = os.path.join(work, "eta_home")
+    os.makedirs(home, exist_ok=True)
+    out = run([sys.executable, os.path.join(ROOT, CLI), "run", "a messy thought"],
+              env={"HOME": home, "USERPROFILE": home})
+    first = out.stdout.splitlines()[0] if out.stdout else ""
+    r.check(first.startswith("Stack: [1/4]"), "cli run: stack line missing, got %r" % first[:60])
+    r.check("| Est: ~" in first, "cli run: no total estimate")
+    r.check(" -> [2/4] " in first, "cli run: stack not chained")
+    step = [l for l in out.stdout.splitlines() if l.startswith("[Step ")]
+    r.check(bool(step), "cli run: no step completion line")
+    if step:
+        r.check("Est remaining: ~" in step[0], "cli run: no remaining estimate")
+        r.check("done in" in step[0], "cli run: no elapsed time")
+
+
+def eta_web(r):
+    text = read(os.path.join(ROOT, WEB))
+    for key in WEB_ETA:
+        r.check(key in text, "web: missing eta key %s" % key)
+    for stage in ETA_STAGES:
+        r.check('"%s"' % stage in text, "web: missing stage %s" % stage)
+    r.check(text.count('class="stg"') or "stg" in text, "web: no stage element class")
+    r.check("Est remaining: ~" in text, "web: no countdown text")
+    r.check("DONE]" in text, "web: no done marker")
+
+
+def eta_audit(r, work):
+    t, f = r.total, len(r.fails)
+    r.link("Pillar 36 rules", "stack and ETA stated in AGENTS, SYSTEM_PROMPT, README",
+           lambda: eta_docs(r))
+    r.link("Pillar 36 CLI", "devgraft run prints the stack and per-step timing",
+           lambda: eta_cli(r, work))
+    r.link("Pillar 36 studio", "five-stage ETA bar in the web studio", lambda: eta_web(r))
+    r.mark("Live execution stack and ETA audit", t, f)
 
 
 def badge_claim(r):
@@ -1159,6 +1224,7 @@ def main():
         web_audit(r)
         platform_audit(r)
         v3_audit(r, work)
+        eta_audit(r, work)
         sandbox_sim(r, work)
         rag_audit(r, work)
         idempotency(r, work)
