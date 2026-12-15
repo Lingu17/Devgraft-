@@ -19,7 +19,22 @@ TRACKED = ["AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md", "install.sh", "script
            "benchmarks/before_after.md", "tests/verify.py", "README.md", "LICENSE",
            "docs/index.html", "install.ps1", "assets/hero-3d.svg",
            "assets/pipeline-3d.svg", "assets/benchmarks-3d.svg", "assets/ecosystem-3d.svg",
-           "finetune/generate_dataset.py"]
+           "finetune/generate_dataset.py", "devgraft.py", "pyproject.toml", "mcp/server.py",
+           "uninstall.sh", "uninstall.ps1", "FAQ.md", "CHANGELOG.md", "CONTRIBUTING.md",
+           "SECURITY.md", ".github/ISSUE_TEMPLATE/bug_report.md",
+           ".github/ISSUE_TEMPLATE/feature_request.md"]
+CLI = "devgraft.py"
+MCP = "mcp/server.py"
+CLI_CMDS = ["setup", "run", "trim", "human", "doctor", "status", "help"]
+CLI_PROVIDERS = ["ollama", "gemini", "groq", "openrouter", "anthropic", "openai"]
+MCP_TOOLS = ["devgraft_rag_search", "devgraft_doctor", "devgraft_get_rules", "devgraft_save_state"]
+COMMUNITY = {"FAQ.md": "# devgraft FAQ", "CHANGELOG.md": "# Changelog",
+             "CONTRIBUTING.md": "# Contributing to devgraft", "SECURITY.md": "# Security Policy"}
+TEMPLATES = [".github/ISSUE_TEMPLATE/bug_report.md", ".github/ISSUE_TEMPLATE/feature_request.md"]
+V3_KEYS = ["Get started (30 seconds)", "Free setup", "MCP server", "mcpServers",
+           "pyproject.toml", "uninstall.sh", "uninstall.ps1", "mcp/server.py", "devgraft.py",
+           "ollama", "qwen2.5-coder:7b", "Repository layout", "<details>", "FAQ.md",
+           "badge/MCP-ready", "badge/version-v3.0", "badge/dependencies-zero"]
 HERO = "assets/hero-3d.svg"
 SVG_SPECS = {"assets/hero-3d.svg": ("1200", "360"),
              "assets/pipeline-3d.svg": ("1200", "460"),
@@ -94,7 +109,7 @@ DRIFT_KEYS = ["goal checkpoint", "speculative feature", "tangential refactor", "
               "revert the off-target", "scope creep is reverted"]
 CMD_TOKEN = re.compile(r"`(/[a-z]+)`")
 CMD_DEF = re.compile(r"^## (/[a-z]+)$", re.M)
-PATH_TOKEN = re.compile(r"`([A-Za-z0-9_./-]+\.(?:md|py|sh|ps1|yml|mdc|db|html|svg))`")
+PATH_TOKEN = re.compile(r"`([A-Za-z0-9_./-]+\.(?:md|py|sh|ps1|yml|toml|mdc|db|html|svg))`")
 PILLAR_HEAD = re.compile(r"^Pillar (\d+) \(([^)]*)\)", re.M)
 PRIORITY = ["Destructive/Secret Firewall", "Honest Debug & Proof-of-Execution",
             "Blast-Radius & Package Shield", "Speed, RAG & Token Diet",
@@ -141,8 +156,12 @@ def read(path):
         return fh.read()
 
 
-def run(cmd, cwd=None):
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+def run(cmd, cwd=None, env=None):
+    merged = None
+    if env:
+        merged = dict(os.environ)
+        merged.update(env)
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=merged)
 
 
 def strip_quoted(rel, text):
@@ -542,6 +561,212 @@ def platform_audit(r):
     r.mark("Cross-platform and hero graphic audit", t, f)
 
 
+def cli_static(r):
+    text = read(os.path.join(ROOT, CLI))
+    r.check(text.startswith("#!/usr/bin/env python3"), "devgraft.py: shebang")
+    for name in CLI_CMDS:
+        r.check('"%s"' % name in text, "devgraft.py: no %s command" % name)
+    for name in CLI_PROVIDERS:
+        r.check('"%s"' % name in text, "devgraft.py: no %s provider" % name)
+    for key in ["urllib.request", "argparse", "TIMEOUT = 30", "S_IRUSR", "config.json",
+                "localhost:11434", "GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY",
+                "ANTHROPIC_API_KEY", "OPENAI_API_KEY"]:
+        r.check(key in text, "devgraft.py: missing %s" % key)
+    for bad in ["import requests", "import httpx", "pip install", "from openai"]:
+        r.check(bad not in text, "devgraft.py: third-party dependency %s" % bad)
+    toml = read(os.path.join(ROOT, "pyproject.toml"))
+    for key in ['devgraft = "devgraft:main"', "dependencies = []", 'requires-python = ">=3.8"',
+                '[project.scripts]', 'name = "devgraft"', 'version = "3.0.0"']:
+        r.check(key in toml, "pyproject.toml: missing %s" % key)
+
+
+def cli_runtime(r, work):
+    home = os.path.join(work, "cli_home")
+    os.makedirs(home, exist_ok=True)
+    env = {"HOME": home, "USERPROFILE": home}
+    cli = os.path.join(ROOT, CLI)
+    out = run([sys.executable, cli, "help"], env=env)
+    r.check(out.returncode == 0, "cli help: exit %d" % out.returncode)
+    r.check("usage: devgraft" in out.stdout, "cli help: no usage block")
+    for name in CLI_CMDS:
+        r.check(name in out.stdout, "cli help: %s not listed" % name)
+    out = run([sys.executable, cli, "status"], env=env)
+    r.check(out.returncode == 0, "cli status: exit %d" % out.returncode)
+    for key in ["provider:", "model:", "config:", "key set:"]:
+        r.check(key in out.stdout, "cli status: missing %s" % key)
+    out = run([sys.executable, cli, "setup", "--provider", "ollama",
+               "--model", "qwen2.5-coder:7b"], env=env)
+    r.check(out.returncode == 0, "cli setup: exit %d" % out.returncode)
+    cfg_path = os.path.join(home, ".devgraft", "config.json")
+    if r.check(os.path.isfile(cfg_path), "cli setup: no config written"):
+        cfg = json.loads(read(cfg_path))
+        r.check(cfg.get("provider") == "ollama", "cli setup: provider not saved")
+        r.check(cfg.get("model") == "qwen2.5-coder:7b", "cli setup: model not saved")
+        if os.name == "posix":
+            mode = oct(os.stat(cfg_path).st_mode & 0o777)
+            r.check(mode == "0o600", "cli setup: config mode %s" % mode)
+    sandbox = os.path.join(work, "cli_doctor")
+    os.makedirs(sandbox, exist_ok=True)
+    install(sandbox)
+    out = run([sys.executable, cli, "doctor", "--dest", sandbox], env=env)
+    r.check(out.returncode == 0, "cli doctor: exit %d on a clean install" % out.returncode)
+    r.check("FAIL" not in out.stdout, "cli doctor: false failure on a clean install")
+    r.check(out.stdout.count("PASS") >= 10, "cli doctor: too few PASS lines")
+    empty = os.path.join(work, "cli_empty")
+    os.makedirs(empty, exist_ok=True)
+    out = run([sys.executable, cli, "doctor", "--dest", empty], env=env)
+    r.check(out.returncode != 0, "cli doctor: empty dir should fail")
+    r.check("FAIL" in out.stdout, "cli doctor: no FAIL line on an empty dir")
+    sample = os.path.join(work, "trim_sample.py")
+    with open(sample, "w", encoding="utf-8") as fh:
+        fh.write("x = 1\n# fixme later\n" + "# " + "=" * 6 + "\n")
+    out = run([sys.executable, cli, "trim", "--offline", sample], env=env)
+    r.check(out.returncode == 0, "cli trim offline: exit %d" % out.returncode)
+    r.check("findings" in out.stdout, "cli trim offline: no findings summary")
+    r.check("leftover marker" in out.stdout, "cli trim offline: missed the marker")
+    r.check("divider banner" in out.stdout, "cli trim offline: missed the banner")
+
+
+def mcp_session(messages, cwd=None):
+    payload = "\n".join(json.dumps(m) for m in messages) + "\n"
+    out = subprocess.run([sys.executable, os.path.join(ROOT, MCP)], input=payload,
+                         capture_output=True, text=True, cwd=cwd)
+    rows = []
+    for line in out.stdout.splitlines():
+        if line.strip():
+            try:
+                rows.append(json.loads(line))
+            except ValueError:
+                pass
+    return rows, out
+
+
+def mcp_audit(r, work):
+    text = read(os.path.join(ROOT, MCP))
+    for name in MCP_TOOLS:
+        r.check('"%s"' % name in text, "mcp: tool %s not declared" % name)
+    for key in ["jsonrpc", "tools/list", "tools/call", "initialize", "inputSchema"]:
+        r.check(key in text, "mcp: missing %s" % key)
+    for bad in ["import mcp", "fastmcp", "pip install"]:
+        r.check(bad not in text, "mcp: third-party dependency %s" % bad)
+    cwd = os.path.join(work, "mcp_run")
+    os.makedirs(cwd, exist_ok=True)
+    rows, out = mcp_session([
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+        {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+        {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+         "params": {"name": "devgraft_get_rules", "arguments": {"section": "agents"}}},
+        {"jsonrpc": "2.0", "id": 4, "method": "tools/call",
+         "params": {"name": "devgraft_save_state",
+                    "arguments": {"working": "w", "broken": "b", "next": "n"}}},
+        {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "nope"}},
+        {"jsonrpc": "2.0", "id": 6, "method": "bogus"},
+    ], cwd=cwd)
+    r.check(out.returncode == 0, "mcp: server exit %d" % out.returncode)
+    r.check(len(rows) == 6, "mcp: expected 6 replies, got %d" % len(rows))
+    by_id = {row.get("id"): row for row in rows}
+    init = (by_id.get(1) or {}).get("result", {})
+    r.check(init.get("protocolVersion", "").startswith("2024"), "mcp: no protocol version")
+    r.check(init.get("serverInfo", {}).get("name") == "devgraft", "mcp: server name")
+    r.check("tools" in init.get("capabilities", {}), "mcp: tools capability")
+    tools = (by_id.get(2) or {}).get("result", {}).get("tools", [])
+    r.check(len(tools) == 4, "mcp: tools/list returned %d tools" % len(tools))
+    names = [t.get("name") for t in tools]
+    for name in MCP_TOOLS:
+        r.check(name in names, "mcp: tools/list missing %s" % name)
+    for t in tools:
+        r.check(bool(t.get("description")), "mcp: %s has no description" % t.get("name"))
+        r.check(t.get("inputSchema", {}).get("type") == "object",
+                "mcp: %s has no object schema" % t.get("name"))
+    rules = (by_id.get(3) or {}).get("result", {}).get("content", [{}])[0].get("text", "")
+    r.check("Pillar 1 " in rules, "mcp: get_rules did not return the pillars")
+    r.check(len(rules) > 2000, "mcp: get_rules returned a short body")
+    saved = (by_id.get(4) or {}).get("result", {}).get("content", [{}])[0].get("text", "")
+    r.check("SESSION_STATE.md" in saved, "mcp: save_state did not report a path")
+    state_file = os.path.join(cwd, "SESSION_STATE.md")
+    if r.check(os.path.isfile(state_file), "mcp: SESSION_STATE.md not written"):
+        body = read(state_file)
+        for key in ["Working:", "Broken:", "Next:"]:
+            r.check(key in body, "mcp: state missing %s" % key)
+    r.check((by_id.get(5) or {}).get("error", {}).get("code") == -32602, "mcp: unknown tool code")
+    r.check((by_id.get(6) or {}).get("error", {}).get("code") == -32601, "mcp: unknown method code")
+    bad_rows, _ = mcp_session([{"jsonrpc": "2.0", "id": 9, "method": "ping"}], cwd=cwd)
+    r.check(bad_rows and "result" in bad_rows[0], "mcp: ping failed")
+
+
+def uninstall_audit(r, work):
+    text = read(os.path.join(ROOT, "uninstall.sh"))
+    r.check(run(["bash", "-n", os.path.join(ROOT, "uninstall.sh")]).returncode == 0,
+            "uninstall.sh: syntax")
+    for key in ["--purge-config", "--dest", "devgraft.py", "mcp/server.py", "drop_line",
+                "clean_aider", ".rag_index.db"]:
+        r.check(key in text, "uninstall.sh: missing %s" % key)
+    ps = read(os.path.join(ROOT, "uninstall.ps1"))
+    for key in ["#Requires -Version 5.1", "PurgeConfig", "Remove-Line", "Clear-AiderConfig",
+                "devgraft.py", "mcp/server.py"]:
+        r.check(key in ps, "uninstall.ps1: missing %s" % key)
+    r.check(ps.count("{") == ps.count("}"), "uninstall.ps1: unbalanced braces")
+    r.check(b"\r\n" not in open(os.path.join(ROOT, "uninstall.ps1"), "rb").read(),
+            "uninstall.ps1: CRLF")
+    root = os.path.join(work, "uninstall_run")
+    os.makedirs(root, exist_ok=True)
+    seed = {".cursorrules": "# my rules\nkeep me\n",
+            ".aider.conf.yml": "model: gpt-4o\nread: [NOTES.md]\n",
+            ".gitignore": "dist\n"}
+    seed_project(root, seed)
+    install(root)
+    res = run(["bash", os.path.join(ROOT, "uninstall.sh"), "--dest", root],
+              env={"DEVGRAFT_BIN": os.path.join(work, "bin")})
+    r.check(res.returncode == 0, "uninstall: exit %d" % res.returncode)
+    r.check("devgraft removed" in res.stdout, "uninstall: no confirmation")
+    for rel in PAYLOAD + [".cursor/rules/devgraft.mdc", "devgraft.py", "mcp/server.py"]:
+        r.check(not os.path.exists(os.path.join(root, rel)), "uninstall: %s left behind" % rel)
+    for rel in TARGETS:
+        path = os.path.join(root, rel)
+        left = read(path) if os.path.isfile(path) else ""
+        r.check(PTR not in left, "uninstall: pointer left in %s" % rel)
+    for rel, body in seed.items():
+        r.check(read(os.path.join(root, rel)) == body, "uninstall: %s not restored" % rel)
+
+
+def community_audit(r):
+    for rel, head in COMMUNITY.items():
+        text = read(os.path.join(ROOT, rel))
+        r.check(text.startswith(head), "%s: wrong heading" % rel)
+        r.check(len(text.splitlines()) >= 15, "%s: too thin" % rel)
+    changelog = read(os.path.join(ROOT, "CHANGELOG.md"))
+    for tag in ["v3.0.0", "v2.1.0", "v2.0.0", "v1.0.0"]:
+        r.check(tag in changelog, "CHANGELOG.md: no %s entry" % tag)
+    sec = read(os.path.join(ROOT, "SECURITY.md"))
+    for key in ["Reporting a vulnerability", "Supported versions", "0600", "localStorage"]:
+        r.check(key in sec, "SECURITY.md: missing %s" % key)
+    con = read(os.path.join(ROOT, "CONTRIBUTING.md"))
+    for key in ["python3 tests/verify.py", "exit code 0", "75 lines", "standard library"]:
+        r.check(key in con, "CONTRIBUTING.md: missing %s" % key)
+    for rel in TEMPLATES:
+        text = read(os.path.join(ROOT, rel))
+        lines = text.splitlines()
+        r.check(lines[0] == "---", "%s: no frontmatter" % rel)
+        r.check("---" in lines[1:], "%s: unclosed frontmatter" % rel)
+        for key in ["name:", "about:", "title:", "labels:"]:
+            r.check(key in text, "%s: frontmatter missing %s" % (rel, key))
+    readme = read(os.path.join(ROOT, "README.md"))
+    for key in V3_KEYS:
+        r.check(key in readme, "README.md: missing v3 key %s" % key)
+
+
+def v3_audit(r, work):
+    t, f = r.total, len(r.fails)
+    r.link("devgraft.py", "CLI structure, providers, and config safety", lambda: cli_static(r))
+    r.link("CLI runtime", "help, status, setup, doctor, and offline trim", lambda: cli_runtime(r, work))
+    r.link("mcp/server.py", "JSON-RPC initialize, tools/list, tools/call", lambda: mcp_audit(r, work))
+    r.link("uninstallers", "clean removal that keeps user rules", lambda: uninstall_audit(r, work))
+    r.link("community files", "FAQ, changelog, contributing, security, templates",
+           lambda: community_audit(r))
+    r.mark("v3 CLI, MCP, and community audit", t, f)
+
+
 def badge_claim(r):
     text = read(os.path.join(ROOT, WEB))
     m = re.search(r"([\d,]+)\+ Verified Checks", text)
@@ -778,7 +1003,8 @@ def seed_project(root, seed):
 
 
 def install(root):
-    return run(["bash", os.path.join(ROOT, "install.sh"), "--local", "--src", ROOT, "--dest", root])
+    return run(["bash", os.path.join(ROOT, "install.sh"), "--local", "--src", ROOT, "--dest", root],
+               env={"DEVGRAFT_BIN": os.path.join(tempfile.gettempdir(), "devgraft_bin")})
 
 
 def sandbox_sim(r, work):
@@ -932,6 +1158,7 @@ def main():
         e2e_audit(r, work)
         web_audit(r)
         platform_audit(r)
+        v3_audit(r, work)
         sandbox_sim(r, work)
         rag_audit(r, work)
         idempotency(r, work)

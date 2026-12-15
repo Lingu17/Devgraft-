@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""devgraft CLI: spec, trim, human, and doctor against any provider. Standard library only."""
+import argparse, json, os, stat, subprocess, sys, urllib.error, urllib.request
+from pathlib import Path
+
+HOME = Path.home() / ".devgraft"
+CFG = HOME / "config.json"
+ROOT = Path(__file__).resolve().parent
+TIMEOUT = 30
+OLLAMA = "http://localhost:11434"
+
+PROVIDERS = {
+    "ollama": {"env": None, "model": "qwen2.5-coder:7b", "free": True},
+    "gemini": {"env": "GEMINI_API_KEY", "model": "gemini-2.0-flash", "free": True},
+    "groq": {"env": "GROQ_API_KEY", "model": "llama-3.3-70b-versatile", "free": True},
+    "openrouter": {"env": "OPENROUTER_API_KEY", "model": "meta-llama/llama-3.3-70b-instruct", "free": True},
+    "anthropic": {"env": "ANTHROPIC_API_KEY", "model": "claude-sonnet-4-5", "free": False},
+    "openai": {"env": "OPENAI_API_KEY", "model": "gpt-4o-mini", "free": False},
+}
+ORDER = ["ollama", "gemini", "groq", "openrouter", "anthropic", "openai"]
+
+PROMPTS = {
+    "run": ("Convert the message below into a build spec, then stop. Output exactly: Goal: one "
+            "sentence. Steps: numbered atomic steps in 1 -> 2 -> 3 order. Edge Cases: five or more "
+            "one-line failure modes. Open Questions: at most two."),
+    "trim": ("Rewrite the code below under a strict code diet: delete dead code, collapse wrapper "
+             "classes, early returns, short names, identical behavior. Return only the rewritten "
+             "code, then one line with the before and after line counts."),
+    "human": ("Rewrite the notes below as a finished document a professional wrote in one sitting. "
+              "Ban AI tells. Mix 6-10 word sentences with 15-22 word ones. Use active verbs and real "
+              "metrics in place of vague claims. No mechanical three-bullet symmetry."),
+}
+
+DOCTOR_FILES = ["AGENTS.md", "COMMANDS.md", "GEMINI.md", "CLAUDE.md",
+                ".cursor/rules/devgraft.mdc", ".github/copilot-instructions.md",
+                ".windsurfrules", ".clinerules", ".roorules", ".aider.conf.yml"]
+PTR = "Read and strictly follow @AGENTS.md and @COMMANDS.md in project root."
+
+
+def load_cfg():
+    if not CFG.exists():
+        return {}
+    try:
+        return json.loads(CFG.read_text(encoding="utf-8"))
+    except ValueError:
+        return {}
+
+
+def save_cfg(cfg):
+    HOME.mkdir(parents=True, exist_ok=True)
+    CFG.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+    if os.name == "posix":
+        CFG.chmod(stat.S_IRUSR | stat.S_IWUSR)
+
+
+def ollama_up():
+    try:
+        with urllib.request.urlopen(OLLAMA + "/api/tags", timeout=2) as res:
+            return res.status == 200
+    except Exception:
+        return False
+
+
+def detect():
+    if ollama_up():
+        return "ollama", ""
+    for name in ORDER[1:]:
+        env = PROVIDERS[name]["env"]
+        key = os.environ.get(env, "")
+        if key:
+            return name, key
+    return "", ""
+
+
+def post(url, payload, headers):
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as res:
+        return json.loads(res.read().decode("utf-8"))
+
+
+def ask(cfg, prompt):
+    name, model, key = cfg.get("provider"), cfg.get("model"), cfg.get("key", "")
+    msgs = [{"role": "user", "content": prompt}]
+    if name == "ollama":
+        body = post(OLLAMA + "/api/chat", {"model": model, "messages": msgs, "stream": False},
+                    {"Content-Type": "application/json"})
+        return body.get("message", {}).get("content", "")
+    if name == "gemini":
+        url = ("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent" % model)
+        body = post(url, {"contents": [{"parts": [{"text": prompt}]}]},
+                    {"Content-Type": "application/json", "x-goog-api-key": key})
+        cand = (body.get("candidates") or [{}])[0]
+        return "".join(p.get("text", "") for p in cand.get("content", {}).get("parts", []))
+    if name == "anthropic":
+        body = post("https://api.anthropic.com/v1/messages",
+                    {"model": model, "max_tokens": 2048, "messages": msgs},
+                    {"Content-Type": "application/json", "x-api-key": key,
+                     "anthropic-version": "2023-06-01"})
+        return "".join(b.get("text", "") for b in body.get("content", []))
+    base = {"groq": "https://api.groq.com/openai/v1",
+            "openrouter": "https://openrouter.ai/api/v1",
+            "openai": "https://api.openai.com/v1"}.get(name)
+    if not base:
+        raise SystemExit("no provider configured: run devgraft setup")
+    body = post(base + "/chat/completions", {"model": model, "messages": msgs},
+                {"Content-Type": "application/json", "Authorization": "Bearer " + key})
+    return (body.get("choices") or [{}])[0].get("message", {}).get("content", "")
+
+
+def rag(query):
+    db = Path.cwd() / ".rag_index.db"
+    script = ROOT / "scripts" / "rag.py"
+    if not db.exists() or not script.exists():
+        return ""
+    out = subprocess.run([sys.executable, str(script), "search", query],
+                         capture_output=True, text=True)
+    return out.stdout.strip() if out.returncode == 0 else ""
+
+
+def active(args):
+    cfg = load_cfg()
+    if not cfg.get("provider"):
+        name, key = detect()
+        if not name:
+            raise SystemExit("no provider found: run devgraft setup")
+        cfg = {"provider": name, "model": PROVIDERS[name]["model"], "key": key}
+    if getattr(args, "model", None):
+        cfg["model"] = args.model
+    return cfg
+
+
+def cmd_setup(args):
+    name = args.provider
+    if not name:
+        name, key = detect()
+        if not name:
+            raise SystemExit("no provider found: set an API key or start Ollama, then rerun setup")
+    else:
+        key = args.key or os.environ.get(PROVIDERS[name]["env"] or "", "")
+    cfg = {"provider": name, "model": args.model or PROVIDERS[name]["model"], "key": key}
+    save_cfg(cfg)
+    print("provider: %s\nmodel: %s\nconfig: %s" % (cfg["provider"], cfg["model"], CFG))
+    return 0
+
+
+def pipeline(args, kind, text):
+    cfg = active(args)
+    context = rag(text[:120]) if kind == "run" else ""
+    prompt = PROMPTS[kind] + "\n\n---\n" + text
+    if context:
+        prompt += "\n\n--- repository context ---\n" + context
+    try:
+        out = ask(cfg, prompt)
+    except (urllib.error.URLError, urllib.error.HTTPError, OSError) as err:
+        raise SystemExit("provider call failed: %s" % err)
+    print(out.strip() or "empty response")
+    return 0
+
+
+def offline_lint(path):
+    lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+    flags = []
+    for i, line in enumerate(lines, 1):
+        low = line.lower()
+        if "todo" in low or "fixme" in low:
+            flags.append("%d: leftover marker" % i)
+        if line.strip().startswith(("# " + "===", "// " + "===")):
+            flags.append("%d: divider banner" % i)
+        if "except Exception" in line and "pass" in line:
+            flags.append("%d: swallowed error" % i)
+    print("%s: %d lines, %d findings" % (path, len(lines), len(flags)))
+    for f in flags:
+        print(f)
+    return 0
+
+
+def cmd_trim(args):
+    if args.offline:
+        return offline_lint(args.file)
+    return pipeline(args, "trim", Path(args.file).read_text(encoding="utf-8"))
+
+
+def cmd_doctor(args):
+    root = Path(args.dest or ".")
+    bad = 0
+    for rel in DOCTOR_FILES:
+        path = root / rel
+        if not path.exists():
+            print("FAIL %s: missing" % rel)
+            bad += 1
+            continue
+        body = path.read_text(encoding="utf-8", errors="replace")
+        if rel.endswith(".mdc"):
+            head = body.splitlines()
+            ok = len(head) > 4 and head[0] == "---" and "alwaysApply: true" in body
+        elif rel.endswith(".yml"):
+            ok = "AGENTS.md" in body and "COMMANDS.md" in body
+        else:
+            ok = PTR in body or rel in ("AGENTS.md", "COMMANDS.md")
+        print(("PASS %s" if ok else "FAIL %s: pointer or frontmatter missing") % rel)
+        bad += 0 if ok else 1
+    db = root / ".rag_index.db"
+    print("PASS .rag_index.db" if db.exists() else "WARN .rag_index.db: not built yet")
+    print("%d of %d targets passed" % (len(DOCTOR_FILES) - bad, len(DOCTOR_FILES)))
+    return 1 if bad else 0
+
+
+def cmd_status(args):
+    cfg = load_cfg()
+    name = cfg.get("provider") or detect()[0] or "none"
+    print("provider: %s" % name)
+    print("model: %s" % (cfg.get("model") or PROVIDERS.get(name, {}).get("model", "none")))
+    print("key set: %s" % ("yes" if cfg.get("key") else "no"))
+    print("config: %s" % CFG)
+    print("rules: %s" % (ROOT / "AGENTS.md"))
+    return 0
+
+
+def build_parser():
+    ap = argparse.ArgumentParser(prog="devgraft", description="devgraft CLI, created by Lingraj")
+    ap.add_argument("--model", default="")
+    sub = ap.add_subparsers(dest="cmd")
+    s = sub.add_parser("setup", help="pick and save a provider")
+    s.add_argument("--provider", choices=sorted(PROVIDERS), default="")
+    s.add_argument("--key", default="")
+    s.add_argument("--model", default="")
+    r = sub.add_parser("run", help="turn a messy thought into a spec")
+    r.add_argument("text")
+    t = sub.add_parser("trim", help="code diet pass on a file")
+    t.add_argument("file")
+    t.add_argument("--offline", action="store_true")
+    h = sub.add_parser("human", help="human document craft mode")
+    h.add_argument("text")
+    d = sub.add_parser("doctor", help="audit agent configs in this directory")
+    d.add_argument("--dest", default="")
+    sub.add_parser("status", help="show the active provider")
+    sub.add_parser("help", help="show this help")
+    return ap
+
+
+def main(argv=None):
+    ap = build_parser()
+    args = ap.parse_args(argv)
+    if not args.cmd or args.cmd == "help":
+        ap.print_help()
+        return 0
+    if args.cmd == "setup":
+        return cmd_setup(args)
+    if args.cmd == "status":
+        return cmd_status(args)
+    if args.cmd == "doctor":
+        return cmd_doctor(args)
+    if args.cmd == "trim":
+        return cmd_trim(args)
+    return pipeline(args, args.cmd, args.text)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -3,11 +3,23 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v2.1-4fd1c5?style=flat-square" alt="version v2.1">
+  <img src="https://img.shields.io/badge/version-v3.0-4fd1c5?style=flat-square" alt="version v3.0">
   <img src="https://img.shields.io/badge/pillars-35-7aa2f7?style=flat-square" alt="35 pillars">
   <img src="https://img.shields.io/badge/commands-18-7aa2f7?style=flat-square" alt="18 commands">
+  <img src="https://img.shields.io/badge/MCP-ready-4fd1c5?style=flat-square" alt="MCP ready">
+  <img src="https://img.shields.io/badge/dependencies-zero-4fd1c5?style=flat-square" alt="zero dependencies">
   <img src="https://img.shields.io/badge/verified%20checks-3%2C000%2B-4fd1c5?style=flat-square" alt="3,000+ verified checks">
   <img src="https://img.shields.io/badge/license-MIT-97a3b6?style=flat-square" alt="MIT license">
+</p>
+
+<p align="center">
+  <a href="#what-is-this">What Is This</a> |
+  <a href="#free-setup">Free Setup</a> |
+  <a href="#get-started-30-seconds">Quick Start</a> |
+  <a href="#commands">Commands</a> |
+  <a href="#mcp-server">MCP</a> |
+  <a href="#how-devgraft-works">Architecture</a> |
+  <a href="FAQ.md">FAQ</a>
 </p>
 
 <p align="center">
@@ -15,6 +27,8 @@
 </p>
 
 # devgraft
+
+## What is this
 
 One rule set, every coding agent. Created by Lingraj.
 
@@ -25,6 +39,84 @@ every run. It ships a zero-dependency local RAG index so an agent searches your 
 reading it file by file.
 
 Zero runtime dependencies. Python standard library and POSIX shell only.
+
+## Get started (30 seconds)
+
+macOS and Linux:
+
+```bash
+curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash
+```
+
+Windows PowerShell, native, no Git Bash or WSL:
+
+```powershell
+irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex
+```
+
+Free and fully offline, with a local model:
+
+```bash
+ollama pull qwen2.5-coder:7b
+python3 devgraft.py setup --provider ollama --model qwen2.5-coder:7b
+python3 devgraft.py run "the login thing breaks when the token expires"
+```
+
+That is it. Your agents now read the same 35 pillars, and `devgraft doctor` tells you if one of them
+silently ignored the config.
+
+## Free setup
+
+devgraft costs nothing to run. Pick whichever row you already have.
+
+| Provider | Cost | Privacy | Setup |
+| --- | --- | --- | --- |
+| Ollama (local) | free, no account | nothing leaves the machine | `python3 devgraft.py setup --provider ollama --model qwen2.5-coder:7b` |
+| Google Gemini | free tier | prompts go to Google | `export GEMINI_API_KEY=... && python3 devgraft.py setup --provider gemini` |
+| Groq | free tier | prompts go to Groq | `export GROQ_API_KEY=... && python3 devgraft.py setup --provider groq` |
+| OpenRouter | free models available | prompts go to the routed model | `export OPENROUTER_API_KEY=... && python3 devgraft.py setup --provider openrouter` |
+| Anthropic or OpenAI | paid | prompts go to the provider | `python3 devgraft.py setup --provider anthropic` |
+
+`devgraft setup` with no flags auto-detects in that order: a running Ollama first, then the first API
+key it finds in the environment. The choice is saved to `~/.devgraft/config.json` with `0600`
+permissions on POSIX.
+
+## CLI
+
+```bash
+python3 devgraft.py run "messy thought"      # Goal, Steps, Edge Cases, then stop
+python3 devgraft.py trim app/handler.py      # code diet pass, or --offline for a static lint
+python3 devgraft.py human "resume notes"     # Human Document Craft Mode
+python3 devgraft.py doctor                   # PASS or FAIL per agent config, non-zero on failure
+python3 devgraft.py status                   # active provider, model, config path
+```
+
+The installer also drops a wrapper at `~/.local/bin/devgraft` on POSIX and
+`%USERPROFILE%\.devgraft\bin\devgraft.cmd` on Windows, so plain `devgraft doctor` works once that
+directory is on your `PATH`. `pip install -e .` installs the same entry point from `pyproject.toml`.
+
+## MCP server
+
+`mcp/server.py` speaks JSON-RPC 2.0 over stdin and stdout with no pip install. Point any MCP client at
+it:
+
+```json
+{
+  "mcpServers": {
+    "devgraft": {
+      "command": "python3",
+      "args": ["mcp/server.py"]
+    }
+  }
+}
+```
+
+| Tool | What it does |
+| --- | --- |
+| `devgraft_rag_search` | top 3 chunks from the local SQLite FTS5 index, building it first if needed |
+| `devgraft_doctor` | the same audit as the CLI, as text the agent can act on |
+| `devgraft_get_rules` | returns the pillars or the slash commands verbatim |
+| `devgraft_save_state` | writes `SESSION_STATE.md` as Working, Broken, Next |
 
 ## Live 3D Web App
 
@@ -331,6 +423,47 @@ failure. Measured savings are in `benchmarks/before_after.md`.
 - Prints a three-line confirmation and exits 0.
 
 Run it twice and nothing changes: pointer lines are matched whole-line before any write.
+
+## Repository layout
+
+<details>
+<summary>Full tree</summary>
+
+```text
+devgraft/
+|-- AGENTS.md                  the 35 pillars, capped at 75 lines
+|-- COMMANDS.md                all 18 slash commands
+|-- SYSTEM_PROMPT.md           standalone prompt for ChatGPT, Gemini, Claude web chats
+|-- devgraft.py                standalone CLI, standard library only
+|-- pyproject.toml             console script, zero dependencies
+|-- install.sh                 POSIX installer
+|-- install.ps1                native Windows PowerShell installer
+|-- uninstall.sh               POSIX uninstaller
+|-- uninstall.ps1              Windows uninstaller
+|-- mcp/server.py              stdio MCP server, JSON-RPC 2.0, 4 tools
+|-- scripts/rag.py             SQLite FTS5 local RAG engine
+|-- finetune/generate_dataset.py   JSONL dataset builder
+|-- assets/hero-3d.svg         animated isometric hero
+|-- assets/pipeline-3d.svg     5-stage pipeline diagram
+|-- assets/benchmarks-3d.svg   measured comparison cards
+|-- assets/ecosystem-3d.svg    agent sync diagram
+|-- docs/index.html            the 3D studio web app
+|-- benchmarks/before_after.md measured proofs
+|-- tests/verify.py            the automated suite
+|-- .github/ISSUE_TEMPLATE/bug_report.md
+|-- .github/ISSUE_TEMPLATE/feature_request.md
+|-- FAQ.md
+|-- CHANGELOG.md
+|-- CONTRIBUTING.md
+|-- SECURITY.md
+|-- VERIFICATION_REPORT.md     generated by the suite
+`-- LICENSE
+```
+
+</details>
+
+Removing it is one command: `bash uninstall.sh --dest .` or `.\uninstall.ps1 -Dest .`, plus
+`--purge-config` to drop `~/.devgraft` and the CLI wrapper.
 
 ## License
 

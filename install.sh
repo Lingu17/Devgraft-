@@ -7,7 +7,7 @@ BASE="${DEVGRAFT_BASE:-https://raw.githubusercontent.com/Lingu17/Devgraft-/main}
 MODE="remote"
 SRC=""
 DEST="$PWD"
-PAYLOAD="AGENTS.md COMMANDS.md scripts/rag.py"
+PAYLOAD="AGENTS.md COMMANDS.md scripts/rag.py devgraft.py mcp/server.py"
 TARGETS="GEMINI.md CLAUDE.md .cursorrules .github/copilot-instructions.md .windsurfrules .clinerules .roorules"
 
 usage() {
@@ -112,7 +112,7 @@ aider_cfg() {
   done
 }
 
-mkdir -p "$DEST" "$DEST/scripts" "$DEST/.cursor/rules" "$DEST/.github"
+mkdir -p "$DEST" "$DEST/scripts" "$DEST/mcp" "$DEST/.cursor/rules" "$DEST/.github"
 
 for rel in $PAYLOAD; do
   fetch "$rel"
@@ -129,6 +129,21 @@ aider_cfg
 if [ -f "$DEST/.gitignore" ]; then
   add_exact "$DEST/.gitignore" '.rag_index.db'
 fi
+
+install_bin() {
+  bin="${DEVGRAFT_BIN:-$HOME/.local/bin}"
+  if [ -z "${HOME:-}" ]; then
+    return 0
+  fi
+  if ! mkdir -p "$bin" 2>/dev/null; then
+    return 0
+  fi
+  printf '#!/usr/bin/env bash\nexec python3 "%s/devgraft.py" "$@"\n' "$DEST" > "$bin/devgraft"
+  chmod +x "$bin/devgraft"
+  printf 'cli: %s/devgraft\n' "$bin"
+}
+
+install_bin
 
 printf '%s\n' "Welcome to devgraft" "Created by Lingraj" \
   "Synced across Gemini, Claude, Cursor, Copilot, Windsurf, Cline, Roo, Codex, and Aider."

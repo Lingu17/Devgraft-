@@ -15,7 +15,7 @@ $ErrorActionPreference = "Stop"
 
 $Ptr = 'Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.'
 $Base = if ($env:DEVGRAFT_BASE) { $env:DEVGRAFT_BASE } else { "https://raw.githubusercontent.com/Lingu17/Devgraft-/main" }
-$Payload = @("AGENTS.md", "COMMANDS.md", "scripts/rag.py")
+$Payload = @("AGENTS.md", "COMMANDS.md", "scripts/rag.py", "devgraft.py", "mcp/server.py")
 $Targets = @("GEMINI.md", "CLAUDE.md", ".cursorrules", ".github/copilot-instructions.md",
              ".windsurfrules", ".clinerules", ".roorules")
 
@@ -98,6 +98,7 @@ function Set-AiderConfig() {
 
 New-Dir $Dest
 New-Dir (Join-Path $Dest "scripts")
+New-Dir (Join-Path $Dest "mcp")
 New-Dir (Join-Path $Dest ".github")
 
 foreach ($rel in $Payload) { Get-Payload $rel }
@@ -110,6 +111,17 @@ Set-AiderConfig
 
 $gitignore = Join-Path $Dest ".gitignore"
 if (Test-Path -LiteralPath $gitignore) { Add-Exact $gitignore ".rag_index.db" }
+
+function Install-Cli() {
+    $bin = if ($env:DEVGRAFT_BIN) { $env:DEVGRAFT_BIN } else { Join-Path $env:USERPROFILE ".devgraft\bin" }
+    if (-not $bin) { return }
+    New-Dir $bin
+    $cli = Join-Path $Dest "devgraft.py"
+    Write-Lf (Join-Path $bin "devgraft.cmd") "@echo off`r`npython `"$cli`" %*`r`n"
+    Write-Output "cli: $bin\devgraft.cmd"
+}
+
+Install-Cli
 
 Write-Output "Welcome to devgraft — Created by Lingraj"
 Write-Output "Synced across Gemini, Claude, Cursor, Copilot, Windsurf, Cline, Roo, Codex, and Aider."
