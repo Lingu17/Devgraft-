@@ -10,6 +10,13 @@ reading it file by file.
 
 Zero runtime dependencies. Python standard library and POSIX shell only.
 
+## Live 3D Web App
+
+The devgraft studio is a single file, `docs/index.html`, with no build step: a Three.js lattice that
+reacts to cursor, scroll, and tool state, a bring-your-own-key workbench, four zero-key demos, a
+guardrail inspector, and an install configurator. Served from GitHub Pages at
+https://lingu17.github.io/Devgraft-/ once Pages is pointed at `main` and the `/docs` folder.
+
 ## Install
 
 Terminal, from the root of any repository:

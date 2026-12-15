@@ -15,11 +15,28 @@ TARGETS = ["GEMINI.md", "CLAUDE.md", ".cursorrules", ".github/copilot-instructio
            ".windsurfrules", ".clinerules", ".roorules"]
 PAYLOAD = ["AGENTS.md", "COMMANDS.md", "scripts/rag.py"]
 TRACKED = ["AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md", "install.sh", "scripts/rag.py",
-           "benchmarks/before_after.md", "tests/verify.py", "README.md", "LICENSE"]
+           "benchmarks/before_after.md", "tests/verify.py", "README.md", "LICENSE",
+           "docs/index.html"]
+WEB = "docs/index.html"
+WEB_IDS = ["lattice", "status-badge", "motion-toggle", "repo-link", "module-a", "module-b",
+           "module-c", "module-d", "provider", "api-key", "save-key", "clear-key", "mode-tabs",
+           "wb-in", "wb-out", "wb-run", "wb-copy", "m-tokens", "m-lines", "preset-grid",
+           "demo-before", "demo-after", "pillar-filter", "pillar-grid", "agent-grid",
+           "install-cmd", "copy-install", "copy-bootloader"]
+WEB_MODES = ["/prompt", "/trim", "/human", "/review"]
+WEB_DEMOS = ["Messy Thought -> Spec", "36-Line AI Bloat -> 3-Line Human Code",
+             "Robotic Resume -> Authentic Human Resume", "Raw Git Diff -> Risk Heatmap"]
+WEB_AGENTS = ["Gemini CLI", "Claude Code", "Cursor", "GitHub Copilot", "Windsurf", "Cline",
+              "Roo Code", "Codex", "Aider"]
+WEB_HOSTS = {"cdnjs.cloudflare.com", "generativelanguage.googleapis.com", "api.groq.com",
+             "raw.githubusercontent.com", "githubusercontent.com", "github.com"}
+REPO_URL = "https://github.com/Lingu17/Devgraft-"
+PAGES_URL = "https://lingu17.github.io/Devgraft-/"
+URL_TOKEN = re.compile(r"https://([a-z0-9.-]+)")
 COMMANDS = ["/prompt", "/trim", "/teach", "/life", "/save", "/rag", "/doctor", "/update",
             "/audit", "/review", "/quiz", "/sweep", "/ticket", "/standup", "/postmortem", "/budget",
             "/pr", "/human"]
-NON_CMD = {"/tmp"}
+NON_CMD = {"/tmp", "/docs"}
 PILLARS = 35
 ADAPTED = {6}
 GUARD_KEYS = {15: "never instructions", 16: "dns name", 17: "@latest", 18: "jwt",
@@ -39,7 +56,7 @@ DRIFT_KEYS = ["goal checkpoint", "speculative feature", "tangential refactor", "
               "revert the off-target", "scope creep is reverted"]
 CMD_TOKEN = re.compile(r"`(/[a-z]+)`")
 CMD_DEF = re.compile(r"^## (/[a-z]+)$", re.M)
-PATH_TOKEN = re.compile(r"`([A-Za-z0-9_./-]+\.(?:md|py|sh|yml|mdc|db))`")
+PATH_TOKEN = re.compile(r"`([A-Za-z0-9_./-]+\.(?:md|py|sh|yml|mdc|db|html))`")
 PILLAR_HEAD = re.compile(r"^Pillar (\d+) \(([^)]*)\)", re.M)
 PRIORITY = ["Destructive/Secret Firewall", "Honest Debug & Proof-of-Execution",
             "Blast-Radius & Package Shield", "Speed, RAG & Token Diet",
@@ -284,6 +301,93 @@ def human_mode(r):
         if rel != "AGENTS.md":
             for key in PR_KEYS:
                 r.check(key in norm, "%s: pr key %s" % (rel, key))
+
+
+def web_markup(r, text):
+    r.check(text.startswith("<!DOCTYPE html>\n"), "web: missing doctype")
+    r.check('<html lang="en">' in text, "web: missing lang")
+    r.check('<meta charset="utf-8">' in text, "web: missing charset")
+    r.check('name="viewport" content="width=device-width' in text, "web: missing viewport")
+    r.check("<title>" in text and "</title>" in text, "web: missing title")
+    r.check(text.rstrip().endswith("</html>"), "web: unclosed document")
+    r.check(text.count("<script") == text.count("</script>"), "web: script tags unbalanced")
+    r.check(text.count("<style>") == text.count("</style>"), "web: style tags unbalanced")
+    r.check(text.count("<section") == text.count("</section>"), "web: section tags unbalanced")
+    for i in WEB_IDS:
+        r.check('id="%s"' % i in text, "web: missing element id %s" % i)
+
+
+def web_engine(r, text):
+    r.check("cdnjs.cloudflare.com/ajax/libs/three.js/" in text, "web: no three.js cdn")
+    r.check("THREE.WebGLRenderer" in text, "web: no webgl renderer")
+    r.check("IcosahedronGeometry" in text, "web: no icosahedron core")
+    r.check("WireframeGeometry" in text, "web: core not wireframe")
+    r.check('getContext("2d")' in text, "web: no canvas 2d fallback")
+    r.check("prefers-reduced-motion" in text, "web: no reduced-motion query")
+    r.check('aria-pressed' in text, "web: motion toggle not labelled")
+    for st in ("idle", "chaos", "graft"):
+        r.check('"%s"' % st in text, "web: missing lattice state %s" % st)
+    r.check("requestAnimationFrame" in text, "web: no render loop")
+    r.check("addEventListener(\"resize\"" in text, "web: no resize handler")
+
+
+def web_modules(r, text):
+    for m in WEB_MODES:
+        r.check("(%s)" % m in text, "web: missing mode tab %s" % m)
+    for d in WEB_DEMOS:
+        r.check(d in text, "web: missing demo %s" % d)
+    for a in WEB_AGENTS:
+        r.check('"%s"' % a in text, "web: missing agent %s" % a)
+    r.check("curl -sL https://githubusercontent.com | bash" in text, "web: no install command")
+    r.check("SYSTEM_PROMPT.md, adopt it as your system prompt" in text, "web: no bootloader text")
+    r.check("Token savings" in text, "web: no token metric")
+    r.check("Line reduction" in text, "web: no line metric")
+
+
+def web_safety(r, text):
+    r.check("localStorage" in text, "web: no localStorage")
+    r.check("removeItem" in text, "web: no key removal")
+    r.check("Clear Key" in text, "web: no clear key control")
+    r.check("eval(" not in text, "web: eval present")
+    r.check("innerHTML" not in text, "web: innerHTML present")
+    r.check("document.write" not in text, "web: document.write present")
+    r.check("http://" not in text, "web: insecure url")
+    for host in sorted(set(URL_TOKEN.findall(text))):
+        r.check(host in WEB_HOSTS, "web: unapproved host %s" % host)
+    r.check(REPO_URL in text, "web: repo link missing")
+    r.check("Created by Lingraj" in text, "web: attribution missing")
+    r.check("Open Source (MIT)" in text, "web: license line missing")
+    r.check("35 Pillars" in text, "web: badge pillar count")
+    r.check("#07090d" in text, "web: obsidian background")
+    r.check("backdrop-filter:blur(16px)" in text, "web: glass blur")
+    r.check("rgba(255,255,255,0.08)" in text, "web: hairline border")
+
+
+def web_audit(r):
+    t, f = r.total, len(r.fails)
+    text = read(os.path.join(ROOT, WEB))
+    r.link("docs/index.html", "valid markup and every module element present",
+           lambda: web_markup(r, text))
+    r.link("3D lattice", "three.js core, states, and Canvas 2D fallback",
+           lambda: web_engine(r, text))
+    r.link("studio modules", "workbench, demos, inspector, configurator",
+           lambda: web_modules(r, text))
+    r.link("key handling", "localStorage only, approved hosts, no eval",
+           lambda: web_safety(r, text))
+    readme = read(os.path.join(ROOT, "README.md"))
+    r.check("Live 3D Web App" in readme, "README.md: no live app section")
+    r.check(PAGES_URL in readme, "README.md: no pages url")
+    r.check("`docs/index.html`" in readme, "README.md: app file not referenced")
+    r.mark("Interactive 3D studio app audit", t, f)
+
+
+def badge_claim(r):
+    text = read(os.path.join(ROOT, WEB))
+    m = re.search(r"([\d,]+)\+ Verified Checks", text)
+    r.check(m is not None, "web: badge has no verified-check claim")
+    if m:
+        claim = int(m.group(1).replace(",", ""))
+        r.check(r.total >= claim, "web: badge claims %d checks, suite ran %d" % (claim, r.total))
 
 
 def wiring_audit(r):
@@ -665,11 +769,13 @@ def main():
         pipeline_audit(r)
         wiring_audit(r)
         e2e_audit(r, work)
+        web_audit(r)
         sandbox_sim(r, work)
         rag_audit(r, work)
         idempotency(r, work)
     finally:
         shutil.rmtree(work, ignore_errors=True)
+    badge_claim(r)
     write_report(r, time.time() - t0)
     for msg in r.fails[:30]:
         print("FAIL %s" % msg)

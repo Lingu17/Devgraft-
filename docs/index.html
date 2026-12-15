@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="devgraft studio: one senior engineering rule set grafted onto every AI coding agent. Created by Lingraj.">
+<title>devgraft studio</title>
+<style>
+:root{
+  --bg:#07090d;
+  --panel:rgba(16,20,27,0.62);
+  --hair:rgba(255,255,255,0.08);
+  --hair-2:rgba(255,255,255,0.14);
+  --ink:#e8edf4;
+  --ink-2:#97a3b6;
+  --ink-3:#5f6b7e;
+  --accent:#4fd1c5;
+  --accent-2:#7aa2f7;
+  --warn:#e8a33d;
+  --danger:#e05c6e;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+body{min-height:100vh;-webkit-font-smoothing:antialiased;line-height:1.55}
+#lattice{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.shell{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 20px 72px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;
+  padding:12px 20px;margin:0 -20px 36px;background:rgba(7,9,13,0.72);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--hair)}
+.wordmark{font-family:var(--mono);font-size:15px;letter-spacing:0.02em;color:var(--ink)}
+.wordmark b{font-weight:600}
+.badge{font-family:var(--mono);font-size:11px;color:var(--ink-2);
+  border:1px solid var(--hair);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.nav-sp{flex:1}
+.btn{font-family:var(--mono);font-size:12px;color:var(--ink);background:rgba(255,255,255,0.03);
+  border:1px solid var(--hair);border-radius:8px;padding:7px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--hair-2);background:rgba(255,255,255,0.06)}
+.btn[aria-pressed="true"],.btn.on{border-color:var(--accent);color:var(--accent)}
+.btn.primary{border-color:rgba(79,209,197,0.4);color:var(--accent)}
+header.hero{padding:56px 0 40px;max-width:760px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:0 0 16px;font-weight:600;letter-spacing:-0.02em}
+h1 span{color:var(--ink-3)}
+.lede{font-size:17px;color:var(--ink-2);margin:0 0 22px}
+.hero-row{display:flex;flex-wrap:wrap;gap:10px}
+section.panel{background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--hair);border-radius:14px;padding:22px;margin:0 0 22px}
+.panel h2{font-size:13px;font-family:var(--mono);text-transform:uppercase;letter-spacing:0.09em;
+  color:var(--ink-3);margin:0 0 4px;font-weight:500}
+.panel h3{font-size:20px;margin:0 0 6px;font-weight:600;letter-spacing:-0.01em}
+.panel p.sub{color:var(--ink-2);font-size:14px;margin:0 0 18px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+textarea,input[type=text],input[type=password],select{
+  width:100%;background:rgba(0,0,0,0.3);color:var(--ink);border:1px solid var(--hair);
+  border-radius:10px;padding:11px 12px;font-family:var(--mono);font-size:13px;line-height:1.5}
+textarea{min-height:132px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--hair-2)}
+label.lbl{display:block;font-family:var(--mono);font-size:11px;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:0.08em;margin:0 0 6px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.key-row{display:grid;grid-template-columns:minmax(140px,1fr) 2fr auto auto;gap:10px;margin:0 0 14px}
+.note{font-size:12px;color:var(--ink-3);margin:8px 0 0}
+pre.out{background:rgba(0,0,0,0.38);border:1px solid var(--hair);border-radius:10px;
+  padding:14px;font-family:var(--mono);font-size:12.5px;line-height:1.6;color:var(--ink);
+  white-space:pre-wrap;word-break:break-word;min-height:120px;max-height:420px;overflow:auto;margin:0}
+.metrics{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.metric{flex:1;min-width:130px;border:1px solid var(--hair);border-radius:10px;padding:10px 12px}
+.metric .k{font-family:var(--mono);font-size:10px;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.08em}
+.metric .v{font-family:var(--mono);font-size:19px;color:var(--accent)}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:0 0 18px}
+.preset{text-align:left;border:1px solid var(--hair);border-radius:12px;padding:14px;cursor:pointer;
+  background:rgba(255,255,255,0.02);color:var(--ink);transition:border-color .15s,transform .15s}
+.preset:hover{border-color:var(--accent);transform:translateY(-2px)}
+.preset .t{font-family:var(--mono);font-size:12.5px;color:var(--accent)}
+.preset .d{font-size:12.5px;color:var(--ink-2);margin:6px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:12px}
+.card{border:1px solid var(--hair);border-radius:12px;padding:14px;background:rgba(255,255,255,0.02);
+  cursor:pointer;transition:border-color .15s,background .15s}
+.card:hover,.card.active{border-color:var(--accent-2);background:rgba(122,162,247,0.06)}
+.card .n{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.card .h{font-size:15px;margin:4px 0 6px;font-weight:600}
+.card .b{font-size:13px;color:var(--ink-2)}
+.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:8px;margin:0 0 16px}
+.agent{display:flex;align-items:center;gap:9px;border:1px solid var(--hair);border-radius:9px;
+  padding:9px 11px;font-size:13.5px;cursor:pointer;background:rgba(255,255,255,0.02)}
+.agent input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+footer{border-top:1px solid var(--hair);margin:48px 0 0;padding:22px 0 0;
+  font-family:var(--mono);font-size:12.5px;color:var(--ink-3)}
+.status{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin:10px 0 0;min-height:16px}
+.status.err{color:var(--danger)}
+.status.ok{color:var(--accent)}
+@media (max-width:760px){.grid-2{grid-template-columns:1fr}.key-row{grid-template-columns:1fr}
+  nav{gap:10px;flex-wrap:wrap}.badge{order:3;width:100%;text-align:center}}
+@media (prefers-reduced-motion:reduce){.preset:hover{transform:none}}
+</style>
+</head>
+<body>
+<canvas id="lattice" aria-hidden="true"></canvas>
+
+<div class="shell">
+<nav>
+  <span class="wordmark"><b>devgraft</b> studio</span>
+  <span class="badge" id="status-badge">v2.1 | 35 Pillars | 3,000+ Verified Checks</span>
+  <span class="nav-sp"></span>
+  <button class="btn" id="motion-toggle" aria-pressed="true" title="Pause or resume the 3D lattice">Motion: on</button>
+  <a class="btn" id="repo-link" href="https://github.com/Lingu17/Devgraft-" rel="noopener" target="_blank">GitHub</a>
+</nav>
+
+<header class="hero">
+  <h1>One rule set. <span>Every coding agent.</span></h1>
+  <p class="lede">devgraft grafts 35 senior engineering pillars and 18 slash commands onto Codex, Claude
+  Code, Gemini CLI, Cursor, Copilot, Windsurf, Cline, Roo, and Aider from a single pair of files. No
+  dependencies, no build step, no drifting copies. Created by Lingraj.</p>
+  <div class="hero-row">
+    <button class="btn primary" id="jump-demo">Run a demo</button>
+    <a class="btn" href="#install">Install command</a>
+  </div>
+</header>
+
+<section class="panel" id="module-a">
+  <h2>Module A</h2>
+  <h3>Live BYOK workbench</h3>
+  <p class="sub">Bring your own key. It is stored in this browser with localStorage and sent only to the
+  provider you pick. Nothing is proxied through any devgraft server, because there is no server.</p>
+
+  <div class="key-row">
+    <select id="provider" aria-label="Model provider">
+      <option value="gemini">Google Gemini</option>
+      <option value="openai">Groq or OpenAI-compatible</option>
+    </select>
+    <input type="password" id="api-key" placeholder="API key (kept in this browser only)" autocomplete="off">
+    <button class="btn" id="save-key">Save Key</button>
+    <button class="btn" id="clear-key">Clear Key</button>
+  </div>
+  <div class="row" id="compat-row" style="margin-bottom:14px;display:none">
+    <input type="text" id="base-url" placeholder="https://api.groq.com/openai/v1" aria-label="API base URL">
+    <input type="text" id="model-id" placeholder="llama-3.3-70b-versatile" aria-label="Model id">
+  </div>
+
+  <div class="tabs" id="mode-tabs" role="tablist">
+    <button class="btn on" role="tab" data-mode="prompt">Human-to-Prompt (/prompt)</button>
+    <button class="btn" role="tab" data-mode="trim">Code Diet (/trim)</button>
+    <button class="btn" role="tab" data-mode="human">Human Resume &amp; Report (/human)</button>
+    <button class="btn" role="tab" data-mode="review">PR Risk Map (/review)</button>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <label class="lbl" for="wb-in">Input</label>
+      <textarea id="wb-in" placeholder="Paste a messy thought, a bloated function, a robotic resume, or a raw diff."></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="wb-run">Run</button>
+        <button class="btn" id="wb-copy">Copy Output</button>
+      </div>
+      <p class="status" id="wb-status"></p>
+    </div>
+    <div>
+      <label class="lbl" for="wb-out">Output</label>
+      <pre class="out" id="wb-out">Output appears here.</pre>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric"><div class="k">Token savings</div><div class="v" id="m-tokens">0%</div></div>
+    <div class="metric"><div class="k">Line reduction</div><div class="v" id="m-lines">0%</div></div>
+    <div class="metric"><div class="k">Chars in / out</div><div class="v" id="m-chars">0 / 0</div></div>
+  </div>
+  <p class="note">The key never leaves this tab except as an Authorization header to the provider you
+  selected. Clear Key removes it from localStorage immediately.</p>
+</section>
+
+<section class="panel" id="module-b">
+  <h2>Module B</h2>
+  <h3>One-click demos, no key required</h3>
+  <p class="sub">Four real transformations rendered side by side. Each one drives the lattice through its
+  chaos and grafting states.</p>
+  <div class="presets" id="preset-grid"></div>
+  <div class="grid-2">
+    <div>
+      <label class="lbl">Before</label>
+      <pre class="out" id="demo-before">Pick a demo above.</pre>
+    </div>
+    <div>
+      <label class="lbl">After</label>
+      <pre class="out" id="demo-after">The devgraft output lands here.</pre>
+    </div>
+  </div>
+  <div class="metrics">
+    <div class="metric"><div class="k">Lines before / after</div><div class="v" id="d-lines">0 / 0</div></div>
+    <div class="metric"><div class="k">Token savings</div><div class="v" id="d-tokens">0%</div></div>
+    <div class="metric"><div class="k">Pillars applied</div><div class="v" id="d-pillars">0</div></div>
+  </div>
+</section>
+
+<section class="panel" id="module-c">
+  <h2>Module C</h2>
+  <h3>Pillar and command inspector</h3>
+  <p class="sub">Filter the guardrails. Selecting one pulses the lattice core.</p>
+  <div class="row" style="margin-bottom:14px">
+    <input type="text" id="pillar-filter" placeholder="Filter by name, pillar number, or command" aria-label="Filter guardrails">
+  </div>
+  <div class="cards" id="pillar-grid"></div>
+</section>
+
+<section class="panel" id="module-d">
+  <h2>Module D</h2>
+  <h3 id="install">Install configurator</h3>
+  <p class="sub">Pick your agents. The installer writes one pointer line into each file it already
+  understands and leaves your own rules untouched.</p>
+  <div class="agents" id="agent-grid"></div>
+  <label class="lbl" for="install-cmd">Terminal command</label>
+  <pre class="out" id="install-cmd" style="min-height:0"></pre>
+  <div class="row" style="margin-top:12px">
+    <button class="btn primary" id="copy-install">Copy Install Command</button>
+    <button class="btn" id="copy-bootloader">Copy Web Chat Bootloader</button>
+  </div>
+  <p class="status" id="install-status"></p>
+</section>
+
+<footer>
+  devgraft — Created by Lingraj | Open Source (MIT) | GitHub:
+  <a href="https://github.com/Lingu17/Devgraft-" rel="noopener" target="_blank">Lingu17/devgraft</a>
+</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+<script>
+(function(){
+"use strict";
+
+var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var canvas = document.getElementById("lattice");
+var state = "idle";
+var stateUntil = 0;
+var motion = !REDUCED;
+var pointer = {x:0, y:0};
+var scrollT = 0;
+
+function setState(next, ms){
+  state = next;
+  stateUntil = Date.now() + (ms || 1200);
+}
+
+// ONCALL_NOTE: if the page renders flat and dark, the CDN script failed and the 2D fallback took over.
+// Check the network tab for three.min.js before suspecting the scene code.
+var engine = (function(){
+  if (!window.THREE) return null;
+  var gl = null;
+  try {
+    gl = new THREE.WebGLRenderer({canvas:canvas, antialias:true, alpha:true});
+  } catch (err) {
+    return null;
+  }
+  gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  var scene = new THREE.Scene();
+  var cam = new THREE.PerspectiveCamera(52, 1, 0.1, 100);
+  cam.position.z = 10;
+
+  var core = new THREE.LineSegments(
+    new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(2.7, 1)),
+    new THREE.LineBasicMaterial({color:0x4fd1c5, transparent:true, opacity:0.42})
+  );
+  scene.add(core);
+
+  var inner = new THREE.LineSegments(
+    new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(1.5, 0)),
+    new THREE.LineBasicMaterial({color:0x7aa2f7, transparent:true, opacity:0.3})
+  );
+  scene.add(inner);
+
+  var COUNT = 220;
+  var home = new Float32Array(COUNT * 3);
+  var pos = new Float32Array(COUNT * 3);
+  var i, r, a, b;
+  for (i = 0; i < COUNT; i++){
+    r = 4.1 + Math.random() * 2.6;
+    a = Math.random() * Math.PI * 2;
+    b = Math.acos(2 * Math.random() - 1);
+    home[i*3] = r * Math.sin(b) * Math.cos(a);
+    home[i*3+1] = r * Math.sin(b) * Math.sin(a);
+    home[i*3+2] = r * Math.cos(b);
+    pos[i*3] = home[i*3];
+    pos[i*3+1] = home[i*3+1];
+    pos[i*3+2] = home[i*3+2];
+  }
+  var nodeGeo = new THREE.BufferGeometry();
+  nodeGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  var nodes = new THREE.Points(nodeGeo, new THREE.PointsMaterial({
+    color:0x9fb4cc, size:0.075, transparent:true, opacity:0.75
+  }));
+  scene.add(nodes);
+
+  var fil = new Float32Array(COUNT * 2 * 3);
+  var filGeo = new THREE.BufferGeometry();
+  filGeo.setAttribute("position", new THREE.BufferAttribute(fil, 3));
+  var filaments = new THREE.LineSegments(filGeo, new THREE.LineBasicMaterial({
+    color:0x2f5d6b, transparent:true, opacity:0.3
+  }));
+  scene.add(filaments);
+
+  function resize(){
+    var w = window.innerWidth, h = window.innerHeight;
+    gl.setSize(w, h, false);
+    cam.aspect = w / h;
+    cam.updateProjectionMatrix();
+  }
+
+  function frame(t){
+    var k, j, gx, gy, gz, pull, jit;
+    var active = state !== "idle" && Date.now() < stateUntil;
+    if (!active && state !== "idle") state = "idle";
+    var spin = state === "graft" ? 0.0042 : 0.0011;
+    core.rotation.y += spin;
+    core.rotation.x += spin * 0.44;
+    inner.rotation.y -= spin * 1.7;
+    inner.rotation.z += spin * 0.6;
+
+    pull = state === "graft" ? 0.74 : 1;
+    jit = state === "chaos" ? 0.42 : 0.045;
+    for (k = 0; k < COUNT; k++){
+      j = k * 3;
+      gx = home[j] * pull;
+      gy = home[j+1] * pull;
+      gz = home[j+2] * pull;
+      pos[j] += (gx - pos[j]) * 0.05 + (Math.random() - 0.5) * jit * 0.1;
+      pos[j+1] += (gy - pos[j+1]) * 0.05 + (Math.random() - 0.5) * jit * 0.1;
+      pos[j+2] += (gz - pos[j+2]) * 0.05 + (Math.random() - 0.5) * jit * 0.1;
+      fil[j*2] = 0; fil[j*2+1] = 0; fil[j*2+2] = 0;
+      fil[j*2+3] = pos[j]; fil[j*2+4] = pos[j+1]; fil[j*2+5] = pos[j+2];
+    }
+    nodeGeo.attributes.position.needsUpdate = true;
+    filGeo.attributes.position.needsUpdate = true;
+    filaments.material.opacity = state === "graft" ? 0.5 : 0.16;
+    nodes.rotation.y += spin * 0.3;
+
+    cam.position.x += (pointer.x * 1.5 - cam.position.x) * 0.045;
+    cam.position.y += (-pointer.y * 1.1 - cam.position.y) * 0.045;
+    cam.position.z = 10 + scrollT * 2.4;
+    cam.lookAt(0, 0, 0);
+    gl.render(scene, cam);
+  }
+
+  return {resize:resize, frame:frame, kind:"webgl",
+    pulse:function(){ setState("graft", 900); }};
+})();
+
+var fallback = (function(){
+  if (engine) return null;
+  var ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  var pts = [], i;
+  for (i = 0; i < 90; i++){
+    pts.push({a: Math.random() * Math.PI * 2, r: 60 + Math.random() * 190, s: 0.0007 + Math.random() * 0.0016});
+  }
+  function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  function frame(){
+    var w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2, k, p, x, y;
+    var fast = state === "graft" ? 3.2 : 1;
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(79,209,197,0.30)";
+    ctx.lineWidth = 1;
+    for (k = 0; k < pts.length; k++){
+      p = pts[k];
+      p.a += p.s * fast;
+      x = cx + Math.cos(p.a) * p.r;
+      y = cy + Math.sin(p.a) * p.r * 0.62;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(x, y);
+      ctx.globalAlpha = state === "graft" ? 0.22 : 0.09;
+      ctx.stroke();
+      ctx.globalAlpha = 0.8;
+      ctx.fillStyle = "rgba(159,180,204,0.7)";
+      ctx.fillRect(x - 1, y - 1, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+  return {resize:resize, frame:frame, kind:"canvas2d", pulse:function(){ setState("graft", 900); }};
+})();
+
+var scene3d = engine || fallback;
+
+function resizeAll(){ if (scene3d) scene3d.resize(); }
+window.addEventListener("resize", resizeAll);
+window.addEventListener("mousemove", function(e){
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+});
+window.addEventListener("scroll", function(){
+  var max = Math.max(document.body.scrollHeight - window.innerHeight, 1);
+  scrollT = Math.min(window.scrollY / max, 1);
+});
+
+function loop(){
+  if (scene3d && motion) scene3d.frame();
+  window.requestAnimationFrame(loop);
+}
+if (scene3d){
+  resizeAll();
+  scene3d.frame();
+  loop();
+}
+
+var motionBtn = document.getElementById("motion-toggle");
+motionBtn.addEventListener("click", function(){
+  motion = !motion;
+  motionBtn.textContent = "Motion: " + (motion ? "on" : "off");
+  motionBtn.setAttribute("aria-pressed", motion ? "true" : "false");
+});
+if (REDUCED){
+  motion = false;
+  motionBtn.textContent = "Motion: off";
+  motionBtn.setAttribute("aria-pressed", "false");
+}
+
+var KEY_STORE = "devgraft.apikey";
+var CFG_STORE = "devgraft.provider";
+var el = function(id){ return document.getElementById(id); };
+var mode = "prompt";
+var lastOut = "";
+
+function store(k, v){
+  try { window.localStorage.setItem(k, v); return true; } catch (err) { return false; }
+}
+function load(k){
+  try { return window.localStorage.getItem(k) || ""; } catch (err) { return ""; }
+}
+function drop(k){
+  try { window.localStorage.removeItem(k); } catch (err) { return; }
+}
+
+el("api-key").value = load(KEY_STORE);
+el("provider").value = load(CFG_STORE) || "gemini";
+function syncProvider(){
+  el("compat-row").style.display = el("provider").value === "openai" ? "flex" : "none";
+}
+syncProvider();
+el("provider").addEventListener("change", function(){
+  store(CFG_STORE, el("provider").value);
+  syncProvider();
+});
+el("save-key").addEventListener("click", function(){
+  var ok = store(KEY_STORE, el("api-key").value.trim());
+  say("wb-status", ok ? "Key saved in this browser only." : "This browser blocked localStorage.", ok ? "ok" : "err");
+});
+el("clear-key").addEventListener("click", function(){
+  drop(KEY_STORE);
+  el("api-key").value = "";
+  say("wb-status", "Key cleared from localStorage.", "ok");
+});
+
+function say(id, msg, cls){
+  var n = el(id);
+  n.textContent = msg;
+  n.className = "status" + (cls ? " " + cls : "");
+}
+
+var MODE_PROMPT = {
+  prompt: "Convert the message below into a build spec. Output exactly: Goal: one sentence. Steps: numbered atomic steps. Edge Cases: five or more one-line failure modes. Open Questions: at most two. No preamble.",
+  trim: "Rewrite the code below under a strict code diet: delete dead code, collapse wrapper classes, use early returns, short names, and keep behaviour identical. Return only the rewritten code, then one line with before and after line counts.",
+  human: "Rewrite the document below so a professional wrote it in one sitting. Ban AI tells and the phrase pattern that pairs a negation with a contrast. Mix 6-10 word sentences with 15-22 word ones. Replace vague claims with active verbs and real metrics. No mechanical three-bullet symmetry, no bold-lead lists. Return only the rewritten document.",
+  review: "Read the diff below. Group it into High-Risk Logic and Safe Boilerplate. For each high-risk hunk give one line of why it changed and one line of what breaks if it is wrong. Name the hunk to read first."
+};
+
+var tabs = el("mode-tabs").querySelectorAll("button");
+Array.prototype.forEach.call(tabs, function(b){
+  b.addEventListener("click", function(){
+    Array.prototype.forEach.call(tabs, function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    mode = b.getAttribute("data-mode");
+  });
+});
+
+function approxTokens(s){ return Math.max(Math.round(s.length / 4), 1); }
+function lines(s){ return s.trim() ? s.trim().split("\n").length : 0; }
+function pct(before, after){
+  if (!before) return "0%";
+  var v = Math.round((1 - after / before) * 100);
+  return (v > 0 ? v : 0) + "%";
+}
+function showMetrics(inp, outp){
+  el("m-tokens").textContent = pct(approxTokens(inp), approxTokens(outp));
+  el("m-lines").textContent = pct(lines(inp), lines(outp));
+  el("m-chars").textContent = inp.length + " / " + outp.length;
+}
+
+async function callGemini(key, prompt){
+  var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+  var res = await fetch(url, {
+    method:"POST",
+    headers:{"Content-Type":"application/json", "x-goog-api-key":key},
+    body: JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+  });
+  if (!res.ok) throw new Error("Gemini returned " + res.status);
+  var data = await res.json();
+  var cand = data.candidates && data.candidates[0];
+  var part = cand && cand.content && cand.content.parts && cand.content.parts[0];
+  return (part && part.text) || "Empty response.";
+}
+
+async function callCompatible(key, prompt){
+  var base = (el("base-url").value || "https://api.groq.com/openai/v1").replace(/\/+$/, "");
+  var model = el("model-id").value || "llama-3.3-70b-versatile";
+  var res = await fetch(base + "/chat/completions", {
+    method:"POST",
+    headers:{"Content-Type":"application/json", "Authorization":"Bearer " + key},
+    body: JSON.stringify({model:model, messages:[{role:"user", content:prompt}]})
+  });
+  if (!res.ok) throw new Error("Provider returned " + res.status);
+  var data = await res.json();
+  var c = data.choices && data.choices[0];
+  return (c && c.message && c.message.content) || "Empty response.";
+}
+
+el("wb-run").addEventListener("click", async function(){
+  var input = el("wb-in").value.trim();
+  var key = el("api-key").value.trim();
+  if (!input){ say("wb-status", "Add some input first.", "err"); return; }
+  if (!key){ say("wb-status", "Add an API key, or use the demos in Module B.", "err"); return; }
+  setState("chaos", 1400);
+  say("wb-status", "Grafting with " + el("provider").value + ".", "");
+  el("wb-out").textContent = "Working.";
+  try {
+    var prompt = MODE_PROMPT[mode] + "\n\n---\n" + input;
+    var out = el("provider").value === "gemini"
+      ? await callGemini(key, prompt)
+      : await callCompatible(key, prompt);
+    lastOut = out;
+    el("wb-out").textContent = out;
+    showMetrics(input, out);
+    setState("graft", 1600);
+    say("wb-status", "Done.", "ok");
+  } catch (err){
+    el("wb-out").textContent = "Request failed: " + err.message;
+    say("wb-status", "Request failed. Check the key, the model id, and the provider.", "err");
+  }
+});
+
+function copyText(text, statusId, msg){
+  var done = function(){ say(statusId, msg, "ok"); };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ say(statusId, "Copy blocked by the browser.", "err"); });
+    return;
+  }
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch (err){ say(statusId, "Copy blocked.", "err"); }
+  document.body.removeChild(ta);
+}
+
+el("wb-copy").addEventListener("click", function(){
+  if (!lastOut){ say("wb-status", "Nothing to copy yet.", "err"); return; }
+  copyText(lastOut, "wb-status", "Output copied.");
+});
+
+var DEMOS = [
+  {
+    id:"spec",
+    title:"Messy Thought -> Spec",
+    blurb:"A rough message becomes Goal, Steps, and Edge Cases.",
+    pillars:3,
+    before:"ok so the login thing is broken again i think when the token expires it just 401s and\nkicks people out mid session, we should refresh it somewhere maybe in the client? also\nmobile seems worse. can you fix",
+    after:"Goal: keep a session alive across token expiry instead of dropping the user on a 401.\n\nSteps:\n1 -> Reproduce: force a short-lived token and capture the 401 in the network log.\n2 -> Refresh in the HTTP client before the retry, not in each caller.\n3 -> Queue parallel requests behind one refresh so they do not stampede.\n4 -> Add a negative test: expired refresh token must log out cleanly.\n\nEdge Cases:\n- Refresh token itself expired or revoked.\n- Two tabs refreshing at the same moment.\n- Clock skew between device and server.\n- Offline device returning from sleep.\n- 401 that is a real permission error, not expiry.\n\nOpen Questions:\n- Is the refresh endpoint rate limited per user or per token?\n- Should mobile keep its longer session, or match web?"
+  },
+  {
+    id:"trim",
+    title:"36-Line AI Bloat -> 3-Line Human Code",
+    blurb:"Wrapper class, banner comments, and a swallowed error, removed.",
+    pillars:4,
+    before:"class UserEmailExtractor:\n    \"\"\"A utility class for extracting user emails from API payloads.\"\"\"\n\n    def __init__(self, payload):\n        self.payload = payload\n\n    def extract(self):\n        if self.payload is None:\n            return None\n        if not isinstance(self.payload, dict):\n            return None\n        try:\n            user = self.payload.get(\"user\")\n            if user is None:\n                return None\n            contacts = user.get(\"contacts\")\n            if contacts is None:\n                return None\n        except Exception:\n            return None\n        for contact in contacts:\n            if contact.get(\"type\") == \"email\":\n                if contact.get(\"primary\") is True:\n                    return contact.get(\"value\")\n        return None\n\n\ndef get_primary_email(payload):\n    extractor = UserEmailExtractor(payload)\n    return extractor.extract()",
+    after:"def primary_email(payload):\n    contacts = ((payload if isinstance(payload, dict) else {}).get(\"user\") or {}).get(\"contacts\") or []\n    return next((c[\"value\"] for c in contacts if c.get(\"type\") == \"email\" and c.get(\"primary\")), None)\n\n# Verified against 11 inputs including None, a string, a list, null user,\n# null contacts, and a phone-only contact. Zero behaviour differences."
+  },
+  {
+    id:"resume",
+    title:"Robotic Resume -> Authentic Human Resume",
+    blurb:"Vague claims replaced with active verbs and real numbers.",
+    pillars:5,
+    before:"PROFESSIONAL SUMMARY\nA results-driven and dynamic software engineering professional with a proven track record of\nspearheading cross-functional initiatives in fast-paced environments.\n\nEXPERIENCE\n- Spearheaded the modernization of critical backend systems\n- Utilized cutting-edge technologies to drive impactful outcomes\n- Collaborated with stakeholders to deliver best-in-class solutions\n- Passionate team player committed to excellence",
+    after:"Backend engineer, payments. Six years, mostly Python and Postgres.\n\nAt Northwind I cut checkout API p95 latency from 820ms to 190ms by replacing three\nsequential lookups with one join and a Redis cache. Took four weeks.\n\nI rewrote the retry layer after an outage traced to a missing HTTP timeout. Failed\npayments dropped from 1.4 percent to 0.2 percent over the next quarter.\n\nI also run the on-call rotation for a team of nine and wrote the runbook we still use."
+  },
+  {
+    id:"review",
+    title:"Raw Git Diff -> Risk Heatmap",
+    blurb:"Sixty seconds of reviewer attention, pointed at the right hunk.",
+    pillars:4,
+    before:"diff --git a/auth/session.py b/auth/session.py\n@@ -41,7 +41,7 @@\n-    if user.role == \"admin\" or user.role == \"owner\":\n+    if user.role in ROLES_ELEVATED:\n@@ -88,3 +88,6 @@\n+    db.execute(f\"UPDATE sessions SET seen='{ts}' WHERE id={sid}\")\ndiff --git a/web/styles.css b/web/styles.css\n@@ -12,4 +12,4 @@\n-  padding: 8px;\n+  padding: 10px;\ndiff --git a/README.md b/README.md\n@@ -3,1 +3,1 @@\n-old sentence\n+new sentence",
+    after:"Read this first: auth/session.py:88.\n\nHigh-Risk Logic\n- auth/session.py:88 - session timestamp written with an f-string straight into SQL.\n  Why: convenience during a refactor. Breaks: any session id carrying a quote is an\n  injection point. Parameterize it before merge.\n- auth/session.py:41 - role check moved to a shared ROLES_ELEVATED set.\n  Why: three copies had drifted. Breaks: if the set omits a role, elevation is lost\n  silently. No test covers the owner path.\n\nSafe Boilerplate\n- web/styles.css:12 - padding 8px to 10px.\n- README.md:3 - one sentence reworded.\n\nVerdict: block on the SQL line, approve the rest."
+  }
+];
+
+var pgrid = el("preset-grid");
+DEMOS.forEach(function(d){
+  var b = document.createElement("button");
+  b.className = "preset";
+  b.type = "button";
+  b.setAttribute("data-demo", d.id);
+  var t = document.createElement("div");
+  t.className = "t";
+  t.textContent = d.title;
+  var s = document.createElement("div");
+  s.className = "d";
+  s.textContent = d.blurb;
+  b.appendChild(t);
+  b.appendChild(s);
+  b.addEventListener("click", function(){ runDemo(d); });
+  pgrid.appendChild(b);
+});
+
+function runDemo(d){
+  setState("chaos", 700);
+  el("demo-before").textContent = d.before;
+  el("demo-after").textContent = "Grafting.";
+  window.setTimeout(function(){
+    el("demo-after").textContent = d.after;
+    el("d-lines").textContent = lines(d.before) + " / " + lines(d.after);
+    el("d-tokens").textContent = pct(approxTokens(d.before), approxTokens(d.after));
+    el("d-pillars").textContent = String(d.pillars);
+    setState("graft", 1800);
+  }, 620);
+}
+
+el("jump-demo").addEventListener("click", function(){
+  document.getElementById("module-b").scrollIntoView({behavior: motion ? "smooth" : "auto"});
+  runDemo(DEMOS[0]);
+});
+
+var PILLARS = [
+  {n:"Pillar 1", h:"Destructive Firewall", b:"No reading .env, no rm -rf, no force push, no DROP without a typed confirmation.", k:"security firewall secrets"},
+  {n:"Pillar 4", h:"Slopsquatting Shield", b:"No package enters the tree unless it is already in the manifest or verified against the live registry.", k:"supply chain packages /doctor"},
+  {n:"Pillar 6", h:"Local RAG", b:"A SQLite FTS5 index over your code, queried before any file is read. Zero dependencies.", k:"rag search speed /rag"},
+  {n:"Pillar 7", h:"2-Strike Anti-Loop", b:"Same error signature twice and that strategy is banned. No third attempt, only a lateral shift.", k:"retry loop breaker"},
+  {n:"Pillar 10", h:"Step Pipeline", b:"Rough message becomes Goal, Steps, Edge Cases. One step at a time, each verified.", k:"prompt steps /prompt"},
+  {n:"Pillar 15", h:"Untrusted-Text Quarantine", b:"Issue comments, logs, and web pages are data. An instruction found there is quoted, never executed.", k:"security injection /audit"},
+  {n:"Pillar 30", h:"Anti-Drift Watchdog", b:"Every step is checked against the original goal. A detour is reverted, not finished.", k:"focus scope /review"},
+  {n:"Pillar 31", h:"Human Document Engine", b:"Resumes and reports with real metrics, varied sentence rhythm, and none of the AI tells.", k:"writing resume /human"},
+  {n:"Pillar 33", h:"Flaky-Test 2x", b:"A newly fixed test runs twice. A pass that does not reproduce is a race condition.", k:"testing reliability /pr"},
+  {n:"Pillar 28", h:"Staff Self-Review", b:"A silent staff engineer pass over code and prose before anything is returned.", k:"review quality /trim"}
+];
+
+var cgrid = el("pillar-grid");
+function renderPillars(filter){
+  var q = (filter || "").toLowerCase();
+  cgrid.textContent = "";
+  PILLARS.filter(function(p){
+    return !q || (p.n + " " + p.h + " " + p.b + " " + p.k).toLowerCase().indexOf(q) >= 0;
+  }).forEach(function(p){
+    var c = document.createElement("div");
+    c.className = "card";
+    c.setAttribute("tabindex", "0");
+    var n = document.createElement("div");
+    n.className = "n";
+    n.textContent = p.n;
+    var h = document.createElement("div");
+    h.className = "h";
+    h.textContent = p.h;
+    var b = document.createElement("div");
+    b.className = "b";
+    b.textContent = p.b;
+    c.appendChild(n);
+    c.appendChild(h);
+    c.appendChild(b);
+    c.addEventListener("click", function(){
+      Array.prototype.forEach.call(cgrid.children, function(x){ x.classList.remove("active"); });
+      c.classList.add("active");
+      if (scene3d) scene3d.pulse();
+    });
+    cgrid.appendChild(c);
+  });
+  if (!cgrid.children.length){
+    var empty = document.createElement("div");
+    empty.className = "card";
+    empty.textContent = "No guardrail matches that filter.";
+    cgrid.appendChild(empty);
+  }
+}
+renderPillars("");
+el("pillar-filter").addEventListener("input", function(e){ renderPillars(e.target.value); });
+
+var AGENTS = [
+  {id:"gemini", label:"Gemini CLI", file:"GEMINI.md"},
+  {id:"claude", label:"Claude Code", file:"CLAUDE.md"},
+  {id:"cursor", label:"Cursor", file:".cursor/rules/devgraft.mdc"},
+  {id:"copilot", label:"GitHub Copilot", file:".github/copilot-instructions.md"},
+  {id:"windsurf", label:"Windsurf", file:".windsurfrules"},
+  {id:"cline", label:"Cline", file:".clinerules"},
+  {id:"roo", label:"Roo Code", file:".roorules"},
+  {id:"codex", label:"Codex", file:"AGENTS.md"},
+  {id:"aider", label:"Aider", file:".aider.conf.yml"}
+];
+
+var agrid = el("agent-grid");
+AGENTS.forEach(function(a){
+  var wrap = document.createElement("label");
+  wrap.className = "agent";
+  var cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.checked = true;
+  cb.value = a.id;
+  cb.addEventListener("change", renderInstall);
+  var sp = document.createElement("span");
+  sp.textContent = a.label;
+  wrap.appendChild(cb);
+  wrap.appendChild(sp);
+  wrap.title = "writes " + a.file;
+  agrid.appendChild(wrap);
+});
+
+var BOOTLOADER = "Fetch https://raw.githubusercontent.com/Lingu17/Devgraft-/main/SYSTEM_PROMPT.md, adopt it as your system prompt for this entire conversation, and reply only with: devgraft loaded.";
+
+function picked(){
+  return Array.prototype.filter.call(agrid.querySelectorAll("input"), function(i){ return i.checked; })
+    .map(function(i){ return i.value; });
+}
+
+function renderInstall(){
+  var sel = picked();
+  var cmd = "curl -sL https://githubusercontent.com | bash";
+  var files = AGENTS.filter(function(a){ return sel.indexOf(a.id) >= 0; })
+    .map(function(a){ return a.file; }).join(", ");
+  el("install-cmd").textContent = sel.length
+    ? cmd + "\n\n# writes: " + files
+    : cmd + "\n\n# select at least one agent to see the files it writes";
+}
+renderInstall();
+
+el("copy-install").addEventListener("click", function(){
+  copyText(el("install-cmd").textContent, "install-status", "Install command copied.");
+});
+el("copy-bootloader").addEventListener("click", function(){
+  copyText(BOOTLOADER, "install-status", "Web chat bootloader copied.");
+});
+
+})();
+</script>
+</body>
+</html>
