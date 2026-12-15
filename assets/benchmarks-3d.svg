@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="devgraft benchmarks: tokens, function lines, hallucinated packages, and automated checks">
+<title>devgraft benchmarks</title>
+<desc>Four isometric glass metric cards comparing a default AI agent against devgraft on tokens, function length, hallucinated packages, and automated checks.</desc>
+<style>
+  .bg { fill: #07090d; }
+  .card { fill: #0d131c; stroke: rgba(255,255,255,0.08); stroke-width: 1; }
+  .bar-dim-top { fill: #39424f; }
+  .bar-dim-side { fill: #272e38; }
+  .bar-hot-top { fill: #4fd1c5; }
+  .bar-hot-side { fill: #2f8f88; }
+  .val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 26px; font-weight: 600; fill: #4fd1c5; }
+  .key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #5f6b7e; letter-spacing: 1.6px; }
+  .leg { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; fill: #7f8da3; }
+  .cap { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #5f6b7e; letter-spacing: 2px; }
+
+  .grow { animation: grow 5s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+  .b2 { animation-delay: 0.4s; }
+  .b3 { animation-delay: 0.8s; }
+  .b4 { animation-delay: 1.2s; }
+  @keyframes grow { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.94); } }
+  @media (prefers-reduced-motion: reduce) { .grow { animation: none; } }
+</style>
+
+<rect class="bg" x="0" y="0" width="1200" height="300"/>
+<text class="cap" x="40" y="32">DEFAULT AI AGENT vs DEVGRAFT, MEASURED BY COMMANDS IN THIS REPOSITORY</text>
+
+<g>
+  <rect class="card" x="40" y="52" width="264" height="212" rx="12"/>
+  <polygon class="bar-dim-top" points="92,118 126,134 92,150 58,134"/>
+  <polygon class="bar-dim-side" points="58,134 92,150 92,206 58,190"/>
+  <polygon class="bar-dim-side" points="126,134 92,150 92,206 126,190" opacity="0.75"/>
+  <g class="grow">
+    <polygon class="bar-hot-top" points="214,176 248,192 214,208 180,192"/>
+    <polygon class="bar-hot-side" points="180,192 214,208 214,228 180,212"/>
+    <polygon class="bar-hot-side" points="248,192 214,208 214,228 248,212" opacity="0.75"/>
+  </g>
+  <text class="leg" x="92" y="226" text-anchor="middle">9,982</text>
+  <text class="leg" x="214" y="248" text-anchor="middle">1,276</text>
+  <text class="val" x="56" y="90">-87.2%</text>
+  <text class="key" x="56" y="106">TOKENS PER REPO QUESTION</text>
+</g>
+
+<g>
+  <rect class="card" x="328" y="52" width="264" height="212" rx="12"/>
+  <polygon class="bar-dim-top" points="380,112 414,128 380,144 346,128"/>
+  <polygon class="bar-dim-side" points="346,128 380,144 380,206 346,190"/>
+  <polygon class="bar-dim-side" points="414,128 380,144 380,206 414,190" opacity="0.75"/>
+  <g class="grow b2">
+    <polygon class="bar-hot-top" points="502,182 536,198 502,214 468,198"/>
+    <polygon class="bar-hot-side" points="468,198 502,214 502,228 468,212"/>
+    <polygon class="bar-hot-side" points="536,198 502,214 502,228 536,212" opacity="0.75"/>
+  </g>
+  <text class="leg" x="380" y="226" text-anchor="middle">36 lines</text>
+  <text class="leg" x="502" y="248" text-anchor="middle">3 lines</text>
+  <text class="val" x="344" y="90">-92%</text>
+  <text class="key" x="344" y="106">FUNCTION LINES, SAME BEHAVIOR</text>
+</g>
+
+<g>
+  <rect class="card" x="616" y="52" width="264" height="212" rx="12"/>
+  <polygon class="bar-dim-top" points="668,126 702,142 668,158 634,142"/>
+  <polygon class="bar-dim-side" points="634,142 668,158 668,206 634,190"/>
+  <polygon class="bar-dim-side" points="702,142 668,158 668,206 702,190" opacity="0.75"/>
+  <g class="grow b3">
+    <polygon class="bar-hot-top" points="790,196 824,212 790,228 756,212"/>
+    <polygon class="bar-hot-side" points="756,212 790,228 790,232 756,216"/>
+    <polygon class="bar-hot-side" points="824,212 790,228 790,232 824,216" opacity="0.75"/>
+  </g>
+  <text class="leg" x="668" y="226" text-anchor="middle">unguarded</text>
+  <text class="leg" x="790" y="252" text-anchor="middle">blocked</text>
+  <text class="val" x="632" y="90">0%</text>
+  <text class="key" x="632" y="106">HALLUCINATED PACKAGES</text>
+</g>
+
+<g>
+  <rect class="card" x="904" y="52" width="264" height="212" rx="12"/>
+  <polygon class="bar-dim-top" points="956,196 990,212 956,228 922,212"/>
+  <polygon class="bar-dim-side" points="922,212 956,228 956,232 922,216"/>
+  <polygon class="bar-dim-side" points="990,212 956,228 956,232 990,216" opacity="0.75"/>
+  <g class="grow b4">
+    <polygon class="bar-hot-top" points="1078,110 1112,126 1078,142 1044,126"/>
+    <polygon class="bar-hot-side" points="1044,126 1078,142 1078,206 1044,190"/>
+    <polygon class="bar-hot-side" points="1112,126 1078,142 1078,206 1112,190" opacity="0.75"/>
+  </g>
+  <text class="leg" x="956" y="252" text-anchor="middle">none</text>
+  <text class="leg" x="1078" y="226" text-anchor="middle">every push</text>
+  <text class="val" x="920" y="90">3,000+</text>
+  <text class="key" x="920" y="106">AUTOMATED CHECKS, EXIT 0</text>
+</g>
+</svg>

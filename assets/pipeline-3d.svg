@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" role="img" aria-label="devgraft pipeline: five isometric stages from auto-spec to verified senior-grade output">
+<title>devgraft pipeline</title>
+<desc>Five stacked isometric glass plates connected by flowing paths, from auto-spec through RAG, firewalls, and the staff review gate to verified output.</desc>
+<style>
+  .bg { fill: #07090d; }
+  .plate { fill: #101722; stroke: #4fd1c5; stroke-width: 1.4; }
+  .plate-dim { fill: #0d131c; stroke: #2f5d6b; stroke-width: 1.2; }
+  .riser { stroke: #1b2735; stroke-width: 1; fill: #0b1119; }
+  .num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; font-weight: 600; fill: #07090d; }
+  .ttl { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 16px; fill: #e8edf4; }
+  .sub { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #7f8da3; letter-spacing: 0.4px; }
+  .pill { fill: #4fd1c5; }
+  .flow { stroke: #4fd1c5; stroke-width: 1.6; fill: none; stroke-dasharray: 5 11; }
+  .flow-2 { stroke: #7aa2f7; stroke-width: 1.2; fill: none; stroke-dasharray: 3 9; }
+  .cap { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #5f6b7e; letter-spacing: 2px; }
+
+  .flow { animation: drop 2.4s linear infinite; }
+  .flow-2 { animation: drop 3.6s linear infinite; }
+  .lift { animation: lift 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .d2 { animation-delay: 0.5s; }
+  .d3 { animation-delay: 1s; }
+  .d4 { animation-delay: 1.5s; }
+  .d5 { animation-delay: 2s; }
+
+  @keyframes drop { to { stroke-dashoffset: -96; } }
+  @keyframes lift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flow, .flow-2, .lift { animation: none; }
+  }
+</style>
+
+<rect class="bg" x="0" y="0" width="1200" height="460"/>
+<text class="cap" x="60" y="34">INPUT: CASUAL HUMAN MESSAGE, ROUGH NOTES, OR A RAW DIFF</text>
+
+<g class="flow">
+  <path d="M250 96 V140"/>
+  <path d="M250 184 V228"/>
+  <path d="M250 272 V316"/>
+  <path d="M250 360 V404"/>
+</g>
+<g class="flow-2">
+  <path d="M470 78 H1140"/>
+  <path d="M470 166 H1140"/>
+  <path d="M470 254 H1140"/>
+  <path d="M470 342 H1140"/>
+  <path d="M470 430 H1140"/>
+</g>
+
+<g class="lift">
+  <polygon class="plate" points="250,52 392,78 250,104 108,78"/>
+  <circle class="pill" cx="250" cy="78" r="13"/>
+  <text class="num" x="250" y="83" text-anchor="middle">1</text>
+  <text class="ttl" x="470" y="72">Stage 1: Auto-Spec and Human Document Engine</text>
+  <text class="sub" x="470" y="92">Pillars 10 and 31 - Goal, Steps, Edge Cases, then resumes and reports</text>
+</g>
+
+<g class="lift d2">
+  <polygon class="plate" points="250,140 392,166 250,192 108,166"/>
+  <circle class="pill" cx="250" cy="166" r="13"/>
+  <text class="num" x="250" y="171" text-anchor="middle">2</text>
+  <text class="ttl" x="470" y="160">Stage 2: Zero-Dependency Local SQLite FTS5 RAG</text>
+  <text class="sub" x="470" y="180">Pillar 6 - index once, query the top 3 chunks, never read the whole tree</text>
+</g>
+
+<g class="lift d3">
+  <polygon class="plate" points="250,228 392,254 250,280 108,254"/>
+  <circle class="pill" cx="250" cy="254" r="13"/>
+  <text class="num" x="250" y="259" text-anchor="middle">3</text>
+  <text class="ttl" x="470" y="248">Stage 3: 2-Strike Anti-Loop and Security Firewalls</text>
+  <text class="sub" x="470" y="268">Pillars 1, 7, 15 to 18, and 30 - ban the retry, quarantine untrusted text</text>
+</g>
+
+<g class="lift d4">
+  <polygon class="plate" points="250,316 392,342 250,368 108,342"/>
+  <circle class="pill" cx="250" cy="342" r="13"/>
+  <text class="num" x="250" y="347" text-anchor="middle">4</text>
+  <text class="ttl" x="470" y="336">Stage 4: Staff Engineer Final Self-Review Gate</text>
+  <text class="sub" x="470" y="356">Pillars 28 and 29 - a silent pass over the code and the prose</text>
+</g>
+
+<g class="lift d5">
+  <polygon class="plate-dim" points="250,404 392,430 250,456 108,430"/>
+  <circle class="pill" cx="250" cy="430" r="13"/>
+  <text class="num" x="250" y="435" text-anchor="middle">5</text>
+  <text class="ttl" x="470" y="424">Stage 5: Verified Senior-Grade Output</text>
+  <text class="sub" x="470" y="444">Exit code 0, commands shown, nothing claimed that was not run</text>
+</g>
+</svg>

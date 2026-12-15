@@ -18,8 +18,15 @@ PAYLOAD = ["AGENTS.md", "COMMANDS.md", "scripts/rag.py"]
 TRACKED = ["AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md", "install.sh", "scripts/rag.py",
            "benchmarks/before_after.md", "tests/verify.py", "README.md", "LICENSE",
            "docs/index.html", "install.ps1", "assets/hero-3d.svg",
+           "assets/pipeline-3d.svg", "assets/benchmarks-3d.svg", "assets/ecosystem-3d.svg",
            "finetune/generate_dataset.py"]
 HERO = "assets/hero-3d.svg"
+SVG_SPECS = {"assets/hero-3d.svg": ("1200", "360"),
+             "assets/pipeline-3d.svg": ("1200", "460"),
+             "assets/benchmarks-3d.svg": ("1200", "300"),
+             "assets/ecosystem-3d.svg": ("1200", "340")}
+IMG_SRC = re.compile(r'<img src="([^"]+)"')
+ASCII_ART = re.compile(r"^\s{4,}[|v]\s*$", re.M)
 PS1 = "install.ps1"
 OWNER_REPO = "Lingu17/Devgraft-"
 URL_ANY = re.compile(r"https://[^\s\"'`<>)\]}]+")
@@ -412,31 +419,50 @@ def web_audit(r):
     r.mark("Interactive 3D studio app audit", t, f)
 
 
-def hero_audit(r):
-    text = read(os.path.join(ROOT, HERO))
+def one_svg(r, rel):
+    text = read(os.path.join(ROOT, rel))
+    w, h = SVG_SPECS[rel]
     try:
         root = ET.fromstring(text)
         parsed = True
     except ET.ParseError:
         root = None
         parsed = False
-    r.check(parsed, "hero: svg does not parse as xml")
+    r.check(parsed, "%s: does not parse as xml" % rel)
     if parsed:
-        r.check(root.tag.endswith("svg"), "hero: root is not svg")
-        r.check(root.get("viewBox") == "0 0 1200 360", "hero: viewBox")
-        r.check(root.get("width") == "1200" and root.get("height") == "360", "hero: size")
-        r.check(root.get("role") == "img", "hero: no img role")
-        r.check(bool(root.get("aria-label")), "hero: no aria-label")
-    for key in ["<style>", "@keyframes", "prefers-reduced-motion", "#07090d", "#4fd1c5",
-                "devgraft", "Created by Lingraj", "Senior Engineering Instincts",
-                "<title>", "<desc>"]:
+        r.check(root.tag.endswith("svg"), "%s: root is not svg" % rel)
+        r.check(root.get("viewBox") == "0 0 %s %s" % (w, h), "%s: viewBox" % rel)
+        r.check(root.get("width") == w and root.get("height") == h, "%s: size" % rel)
+        r.check(root.get("role") == "img", "%s: no img role" % rel)
+        r.check(bool(root.get("aria-label")), "%s: no aria-label" % rel)
+        r.check(root.find("{http://www.w3.org/2000/svg}title") is not None, "%s: no title" % rel)
+        r.check(root.find("{http://www.w3.org/2000/svg}desc") is not None, "%s: no desc" % rel)
+    for key in ["<style>", "@keyframes", "prefers-reduced-motion", "#07090d"]:
+        r.check(key in text, "%s: missing %s" % (rel, key))
+    body = text.replace('xmlns="http://www.w3.org/2000/svg"', "")
+    for bad in ["<script", "foreignObject", "xlink:href", "http://", "https://", "<image", "href="]:
+        r.check(bad not in body, "%s: external or unsafe node %s" % (rel, bad))
+
+
+def hero_audit(r):
+    for rel in sorted(SVG_SPECS):
+        one_svg(r, rel)
+    text = read(os.path.join(ROOT, HERO))
+    for key in ["#4fd1c5", "devgraft", "Created by Lingraj", "Senior Engineering Instincts"]:
         r.check(key in text, "hero: missing %s" % key)
     for anim in ["jit1", "flow", "spin", "breathe", "pulse"]:
         r.check("@keyframes " + anim in text, "hero: missing animation %s" % anim)
-    body = text.replace('xmlns="http://www.w3.org/2000/svg"', "")
-    for bad in ["<script", "foreignObject", "xlink:href", "http://", "https://", "<image",
-                "href="]:
-        r.check(bad not in body, "hero: external or unsafe node %s" % bad)
+    readme = read(os.path.join(ROOT, "README.md"))
+    srcs = IMG_SRC.findall(readme)
+    for rel in sorted(SVG_SPECS):
+        r.check(rel in srcs, "README.md: %s not embedded" % rel)
+    for src in srcs:
+        if src.startswith("http"):
+            continue
+        r.check(os.path.isfile(os.path.join(ROOT, src)), "README.md: broken image path %s" % src)
+    r.check(not ASCII_ART.search(readme), "README.md: ascii pipeline art remains")
+    r.check("Universal Agent Sync" in readme, "README.md: no agent sync section")
+    r.check("Verified proof and benchmarks" in readme, "README.md: no benchmark section")
 
 
 def placeholder_audit(r):
@@ -478,7 +504,7 @@ def mobile_audit(r):
         r.check(key in readme, "README.md: missing cross-platform key %s" % key)
     r.check("3%2C000%2B" in readme, "README.md: badge check count")
     r.check("How devgraft works" in readme, "README.md: no architecture flow")
-    r.check("Hard proof" in readme, "README.md: no proof table")
+    r.check("Verified proof and benchmarks" in readme, "README.md: no proof table")
     r.check("Created and maintained by Lingraj (Lingu17)" in readme, "README.md: attribution")
     r.check("finetune/generate_dataset.py" in readme, "README.md: finetune not documented")
 
@@ -507,7 +533,7 @@ def url_lint(r):
 
 def platform_audit(r):
     t, f = r.total, len(r.fails)
-    r.link("assets/hero-3d.svg", "valid animated svg with no external assets", lambda: hero_audit(r))
+    r.link("assets 3d svgs", "4 valid animated svgs, embedded and on disk", lambda: hero_audit(r))
     r.link("repository urls", "every url points at Lingu17/Devgraft-", lambda: placeholder_audit(r))
     r.link("install.ps1", "native PowerShell installer structure", lambda: ps1_audit(r))
     r.link("responsive studio", "touch, breakpoints, and the OS install switcher",

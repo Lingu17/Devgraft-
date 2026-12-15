@@ -35,31 +35,25 @@ https://lingu17.github.io/Devgraft-/ once Pages is pointed at `main` and the `/d
 
 ## How devgraft works
 
-```text
-casual human message, rough notes, or a raw diff
-          |
-          v
-  Pillar 10   Auto-Spec and Step Pipeline     Goal: / Steps: / Edge Cases:, one step at a time
-  Pillar 31   Human Document Engine           resume, report, cover letter, email, article
-          |
-          v
-  Pillar 6    Local SQLite FTS5 RAG           scripts/rag.py index, then search, before any file read
-          |
-          v
-  Pillar 7    2-Strike Anti-Loop Breaker      error signature, ban the strategy, shift laterally
-  Pillars 1, 15 to 18  Security Firewalls     secrets, injection, pinning, redaction
-  Pillar 30   Anti-Drift Watchdog             goal checkpoint before every step
-          |
-          v
-  Pillars 28 and 29   Staff Engineer Review   silent pass over the code and the prose
-          |
-          v
-output a senior engineer would put their name on
-```
+<p align="center">
+  <img src="assets/pipeline-3d.svg" alt="devgraft pipeline: auto-spec, local RAG, firewalls, staff review, verified output" width="100%">
+</p>
 
-## Hard proof
+| Stage | Pillars | What it does |
+| --- | --- | --- |
+| 1. Auto-Spec and Human Document Engine | 10, 31 | turns a rough message into `Goal:`, `Steps:`, `Edge Cases:`, then drafts documents that read as human |
+| 2. Zero-Dependency Local SQLite FTS5 RAG | 6 | indexes the repo once and answers from the top 3 chunks instead of reading files |
+| 3. 2-Strike Anti-Loop and Security Firewalls | 1, 7, 15 to 18, 30 | bans a strategy after two identical failures, quarantines untrusted text, redacts secrets |
+| 4. Staff Engineer Final Self-Review Gate | 28, 29 | a silent pass over the code and the prose before anything is returned |
+| 5. Verified Senior-Grade Output | 2, 14 | the commands that were run, their exit codes, and nothing claimed beyond them |
 
-Every number below comes from a command in this repository, not an estimate.
+## Verified proof and benchmarks
+
+<p align="center">
+  <img src="assets/benchmarks-3d.svg" alt="benchmarks: 87.2 percent fewer tokens, 92 percent fewer function lines, zero hallucinated packages, 3,000+ automated checks" width="100%">
+</p>
+
+Every number below comes from a command in this repository, not an estimate. Hard proof, not a claim.
 
 | Metric | Default AI agent | devgraft | How it was measured |
 | --- | --- | --- | --- |
@@ -116,7 +110,11 @@ or Project instructions. To load it for a single conversation instead, paste thi
 Fetch https://raw.githubusercontent.com/Lingu17/Devgraft-/main/SYSTEM_PROMPT.md, adopt it as your system prompt for this entire conversation, and reply only with: devgraft loaded.
 ```
 
-## Compatibility
+## Universal Agent Sync
+
+<p align="center">
+  <img src="assets/ecosystem-3d.svg" alt="one AGENTS.md wired to Claude Code, Gemini CLI, Cursor, Copilot, Windsurf, Aider, Codex, and web or mobile" width="100%">
+</p>
 
 | Agent | File devgraft writes | Method |
 | --- | --- | --- |

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="devgraft ecosystem: one AGENTS.md cube wired to Claude Code, Gemini CLI, Cursor, Copilot, Windsurf, Aider, Codex, and web or mobile">
+<title>devgraft ecosystem</title>
+<desc>A central AGENTS.md cube projecting isometric beams to eight agent nodes.</desc>
+<style>
+  .bg { fill: #07090d; }
+  .beam { stroke: #2f5d6b; stroke-width: 1.3; fill: none; stroke-dasharray: 4 10; }
+  .cube-top { fill: #4fd1c5; }
+  .cube-l { fill: #2f8f88; }
+  .cube-r { fill: #216a66; }
+  .node-top { fill: #7aa2f7; }
+  .node-l { fill: #41558c; }
+  .node-r { fill: #2d3c66; }
+  .halo { fill: #4fd1c5; opacity: 0.06; }
+  .lbl { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; fill: #c9d4e2; }
+  .core-lbl { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; fill: #4fd1c5; letter-spacing: 0.6px; }
+  .cap { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #5f6b7e; letter-spacing: 2px; }
+
+  .beam { animation: pull 3s linear infinite; }
+  .core { animation: hum 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .halo { animation: glow 6s ease-in-out infinite; }
+  @keyframes pull { to { stroke-dashoffset: -84; } }
+  @keyframes hum { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes glow { 0%, 100% { opacity: 0.04; } 50% { opacity: 0.1; } }
+  @media (prefers-reduced-motion: reduce) { .beam, .core, .halo { animation: none; } }
+</style>
+
+<rect class="bg" x="0" y="0" width="1200" height="340"/>
+<text class="cap" x="40" y="32">ONE RULE SET, GRAFTED ONTO EVERY AGENT YOU ALREADY RUN</text>
+
+<g class="beam">
+  <path d="M600 168 L210 100"/>
+  <path d="M600 168 L210 258"/>
+  <path d="M600 168 L408 82"/>
+  <path d="M600 168 L408 278"/>
+  <path d="M600 168 L792 82"/>
+  <path d="M600 168 L792 278"/>
+  <path d="M600 168 L990 100"/>
+  <path d="M600 168 L990 258"/>
+</g>
+
+<circle class="halo" cx="600" cy="168" r="96"/>
+<g class="core">
+  <polygon class="cube-top" points="600,116 652,144 600,172 548,144"/>
+  <polygon class="cube-l" points="548,144 600,172 600,222 548,194"/>
+  <polygon class="cube-r" points="652,144 600,172 600,222 652,194"/>
+</g>
+<text class="core-lbl" x="600" y="254" text-anchor="middle">AGENTS.md + COMMANDS.md</text>
+
+<g>
+  <polygon class="node-top" points="210,86 236,100 210,114 184,100"/>
+  <polygon class="node-l" points="184,100 210,114 210,134 184,120"/>
+  <polygon class="node-r" points="236,100 210,114 210,134 236,120"/>
+  <text class="lbl" x="166" y="104" text-anchor="end">Claude Code</text>
+</g>
+<g>
+  <polygon class="node-top" points="210,244 236,258 210,272 184,258"/>
+  <polygon class="node-l" points="184,258 210,272 210,292 184,278"/>
+  <polygon class="node-r" points="236,258 210,272 210,292 236,278"/>
+  <text class="lbl" x="166" y="262" text-anchor="end">Gemini CLI</text>
+</g>
+<g>
+  <polygon class="node-top" points="408,68 434,82 408,96 382,82"/>
+  <polygon class="node-l" points="382,82 408,96 408,116 382,102"/>
+  <polygon class="node-r" points="434,82 408,96 408,116 434,102"/>
+  <text class="lbl" x="408" y="58" text-anchor="middle">Cursor</text>
+</g>
+<g>
+  <polygon class="node-top" points="408,264 434,278 408,292 382,278"/>
+  <polygon class="node-l" points="382,278 408,292 408,312 382,298"/>
+  <polygon class="node-r" points="434,278 408,292 408,312 434,298"/>
+  <text class="lbl" x="408" y="330" text-anchor="middle">GitHub Copilot</text>
+</g>
+<g>
+  <polygon class="node-top" points="792,68 818,82 792,96 766,82"/>
+  <polygon class="node-l" points="766,82 792,96 792,116 766,102"/>
+  <polygon class="node-r" points="818,82 792,96 792,116 818,102"/>
+  <text class="lbl" x="792" y="58" text-anchor="middle">Windsurf</text>
+</g>
+<g>
+  <polygon class="node-top" points="792,264 818,278 792,292 766,278"/>
+  <polygon class="node-l" points="766,278 792,292 792,312 766,298"/>
+  <polygon class="node-r" points="818,278 792,292 792,312 818,298"/>
+  <text class="lbl" x="792" y="330" text-anchor="middle">Aider</text>
+</g>
+<g>
+  <polygon class="node-top" points="990,86 1016,100 990,114 964,100"/>
+  <polygon class="node-l" points="964,100 990,114 990,134 964,120"/>
+  <polygon class="node-r" points="1016,100 990,114 990,134 1016,120"/>
+  <text class="lbl" x="1034" y="104">Codex</text>
+</g>
+<g>
+  <polygon class="node-top" points="990,244 1016,258 990,272 964,258"/>
+  <polygon class="node-l" points="964,258 990,272 990,292 964,278"/>
+  <polygon class="node-r" points="1016,258 990,272 990,292 1016,278"/>
+  <text class="lbl" x="1034" y="262">Web / Mobile</text>
+</g>
+</svg>
