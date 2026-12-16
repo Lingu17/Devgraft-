@@ -357,19 +357,19 @@ footer{border-top:1px solid var(--line);background:var(--surface);padding:64px 0
 <div class="wrap install-strip">
 <div class="term" id="install">
       <div class="term-tabs" role="tablist" id="itabs">
-        <button class="tab on" role="tab" data-i="0">npm</button>
-        <button class="tab" role="tab" data-i="1">curl</button>
-        <button class="tab" role="tab" data-i="2">PowerShell</button>
+        <button class="tab on" role="tab" data-i="0">curl</button>
+        <button class="tab" role="tab" data-i="1">PowerShell</button>
+        <button class="tab" role="tab" data-i="2">npm</button>
         <button class="tab" role="tab" data-i="3">uv</button>
         <button class="tab" role="tab" data-i="4">pipx</button>
         <button class="tab" role="tab" data-i="5">Homebrew</button>
         <button class="tab" role="tab" data-i="6">Docker</button>
       </div>
       <div class="term-body">
-        <pre><span class="pfx">$ </span><span id="icmd">npm install -g devgraft</span></pre>
+        <pre><span class="pfx">$ </span><span id="icmd">curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash</span></pre>
         <button class="copy" id="icopy">Copy</button>
       </div>
-      <div class="term-foot" id="inote">Node 16 or newer.</div>
+      <div class="term-foot" id="inote">macOS and Linux. Pulls straight from GitHub, so it works today with no registry involved.</div>
     </div>
     <div class="term" style="margin-top:14px">
       <div class="term-body">
@@ -981,9 +981,9 @@ var RAW = "https://raw.githubusercontent.com/Lingu17/Devgraft-/main/SYSTEM_PROMP
 var BASE = "http://localhost:20129";
 var RULES = document.getElementById("system-prompt").textContent.trim();
 var FULL_RULES = RULES_PREFIX + "\n\n" + RULES;
-var INSTALL = [["npm", "npm install -g devgraft", "Node 16 or newer."], ["curl", "curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash", "macOS and Linux. Installs to ~/.devgraft and writes nothing to your project."], ["PowerShell", "irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex", "Native Windows. No Git Bash or WSL."], ["uv", "uv tool install devgraft", "Python 3.8 or newer."], ["pipx", "pipx install devgraft", "Python 3.8 or newer."], ["Homebrew", "brew install Lingu17/tap/devgraft", "macOS and Linux."], ["Docker", "docker run -p 127.0.0.1:20129:20129 devgraft", "Published to loopback on the host, never to the network."]];
-var TOOLS = [{"id": "claude", "name": "Claude Code", "auto": true, "run": "claude", "writes": "~/.claude/settings.json and ~/.claude.json", "manual": "ANTHROPIC_BASE_URL=http://localhost:20129"}, {"id": "codex", "name": "Codex CLI", "auto": true, "run": "codex", "writes": "~/.codex/config.toml", "manual": "base_url = \"http://localhost:20129/v1\""}, {"id": "cursor", "name": "Cursor", "auto": true, "run": "", "writes": "~/.cursor/mcp.json", "manual": "Settings, Models, Override OpenAI Base URL: http://localhost:20129/v1"}, {"id": "cline", "name": "Cline", "auto": false, "run": "", "writes": "", "manual": "API Provider: OpenAI Compatible, Base URL: http://localhost:20129/v1"}, {"id": "copilot", "name": "GitHub Copilot", "auto": false, "run": "", "writes": "", "manual": "github.copilot.chat.byok.openAIBaseUrl: http://localhost:20129/v1"}, {"id": "opencode", "name": "OpenCode", "auto": true, "run": "opencode", "writes": "~/.config/opencode/opencode.json", "manual": "baseURL: http://localhost:20129/v1"}, {"id": "gemini", "name": "Gemini CLI", "auto": true, "run": "gemini", "writes": "~/.gemini/settings.json", "manual": "httpUrl: http://localhost:20129/mcp"}, {"id": "antigravity", "name": "Antigravity", "auto": true, "run": "", "writes": "the Gemini settings Antigravity shares", "manual": "Settings, Model Providers, OpenAI compatible: http://localhost:20129/v1"}, {"id": "aider", "name": "Aider", "auto": true, "run": "aider", "writes": "~/.aider.conf.yml", "manual": "openai-api-base: http://localhost:20129/v1"}, {"id": "zed", "name": "Zed", "auto": true, "run": "", "writes": "~/.config/zed/settings.json", "manual": "api_url: http://localhost:20129/v1"}, {"id": "windsurf", "name": "Windsurf", "auto": false, "run": "", "writes": "", "manual": "Settings, Model Providers, OpenAI compatible: http://localhost:20129/v1"}];
-var pick = 0;
+var INSTALL = [["curl", "curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash", "macOS and Linux. Pulls straight from GitHub, so it works today with no registry involved."], ["PowerShell", "irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex", "Native Windows, no Git Bash or WSL. Pulls straight from GitHub."], ["npm", "npm install -g github:Lingu17/Devgraft-", "Works today from the repository. Once the npm release lands: npm install -g devgraft"], ["uv", "uv tool install git+https://github.com/Lingu17/Devgraft-", "Works today from the repository. Once the PyPI release lands: uv tool install devgraft"], ["pipx", "pipx install git+https://github.com/Lingu17/Devgraft-", "Works today from the repository. Once the PyPI release lands: pipx install devgraft"], ["Homebrew", "brew install Lingu17/tap/devgraft", "macOS and Linux, once the tap is published."], ["Docker", "docker run -p 127.0.0.1:20129:20129 devgraft", "Published to loopback on the host, never to the network."]];
+var IS_WIN = /Windows NT/i.test(navigator.userAgent);
+var pick = IS_WIN ? 1 : 0;
 
 function el(id){ return document.getElementById(id); }
 
@@ -1096,7 +1096,7 @@ el("icopy").addEventListener("click", function(){ copy(INSTALL[pick][1], "Instal
 el("copy-full").addEventListener("click", function(){ copy(FULL_RULES, "Full rule set copied."); });
 el("copy-raw").addEventListener("click", function(){ copy(RAW, "Raw URL copied."); });
 
-setInstall(0);
+setInstall(pick);
 render(TOOLS[0].id);
 </script>
 </body>

@@ -8,3 +8,6 @@ outputs/
 build/
 dist/
 *.egg-info/
+
+# npm pack output
+*.tgz
