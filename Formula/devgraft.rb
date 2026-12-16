@@ -2,7 +2,7 @@ class Devgraft < Formula
   desc "Senior engineering rules for every AI coding agent: 38 pillars, local RAG, post-edit guard"
   homepage "https://lingu17.github.io/Devgraft-/"
   url "https://github.com/Lingu17/Devgraft-/archive/refs/tags/v6.0.0.tar.gz"
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  sha256 "da1d21b82e5375a50a27221e91c6c6150b02c6978292adf168373d21ae6da46e"
   version "6.0.0"
   license "MIT"
   head "https://github.com/Lingu17/Devgraft-.git", branch: "main"
