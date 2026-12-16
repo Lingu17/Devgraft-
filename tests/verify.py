@@ -69,7 +69,7 @@ MCP_TOOLS = ["devgraft_rag_search", "devgraft_doctor", "devgraft_get_rules", "de
 COMMUNITY = {"FAQ.md": "# devgraft FAQ", "CHANGELOG.md": "# Changelog",
              "CONTRIBUTING.md": "# Contributing to devgraft", "SECURITY.md": "# Security Policy"}
 TEMPLATES = [".github/ISSUE_TEMPLATE/bug_report.md", ".github/ISSUE_TEMPLATE/feature_request.md"]
-V3_KEYS = ["Get started (30 seconds)", "Free setup", "MCP server", "mcpServers",
+V3_KEYS = ["Get started", "Running it for free", "MCP server", "mcpServers",
            "pyproject.toml", "uninstall.sh", "uninstall.ps1", "mcp/server.py", "devgraft.py",
            "ollama", "qwen2.5-coder:7b", "Repository layout", "<details>", "FAQ.md",
            "badge/MCP-ready", "badge/version-v6.0", "badge/dependencies-zero",
@@ -340,7 +340,7 @@ def static_docs(r, agents):
     readme = read(os.path.join(ROOT, "README.md"))
     for key in ["Created by Lingraj", "curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash",
                 "install.sh --local", "VERIFICATION_REPORT.md", "Codex", "Aider", "Windsurf",
-                "Cline", "Roo", "Copilot", "Cursor", "Gemini", "Session Bootloader"]:
+                "Cline", "Roo", "Copilot", "Cursor", "Gemini", "session bootloader"]:
         r.check(key in readme, "README.md missing %s" % key)
     for i in range(1, PILLARS + 1):
         r.check("Pillar %d" % i in readme, "README.md missing pillar %d" % i)
@@ -653,13 +653,41 @@ def web_numbers(r, text):
             "docs/dashboard.png: not published with the site")
 
 
+PARITY = [("pillar count", r"\b38\b"), ("command count", r"\b19\b"),
+          ("tool count", r"\b11\b"), ("token saving", r"87\.2"),
+          ("token before", r"9,982"), ("token after", r"1,276"),
+          ("gateway port", r"20129"), ("credential classes", r"[Ss]even classes"),
+          ("live endpoint", r"devgraft\.lingrajmalipatil1\.workers\.dev")]
+
+
+def site_readme_parity(r):
+    """A claim on the site that the README cannot back is a claim that will drift."""
+    web = read(os.path.join(ROOT, WEB))
+    readme = read(os.path.join(ROOT, "README.md"))
+    visible = re.sub(r"<script[^>]*>.*?</script>|<style>.*?</style>", " ", web, flags=re.S)
+    for name, pattern in PARITY:
+        on_site = re.search(pattern, visible) is not None
+        in_readme = re.search(pattern, readme) is not None
+        r.check(on_site, "web: %s is not stated on the site" % name)
+        r.check(in_readme, "README.md: %s is on the site but not in the README" % name)
+    for leg in ("Inject", "Compress", "Redact", "Route", "Return"):
+        r.check(leg in visible and leg in readme,
+                "the request leg %s is not named in both places" % leg)
+    secrets = read(os.path.join(ROOT, "devgraft", "proxy.py"))
+    block = re.search(r"SECRETS\s*=\s*\[(.*?)\n\]", secrets, re.S)
+    if r.check(block is not None, "devgraft/proxy.py: no SECRETS table"):
+        count = len(re.findall(r'\(\s*"', block.group(1)))
+        r.check(count == 7, "devgraft/proxy.py: %d credential patterns, both docs say seven"
+                % count)
+
+
 def no_fetch_prompts(r):
     for rel in ("README.md", WEB, "SYSTEM_PROMPT.md"):
         text = read(os.path.join(ROOT, rel))
         r.check("Fetch https://" not in text, "%s: a fetch prompt remains" % rel)
         r.check("Fetch " + '"' + " + RAW" not in text, "%s: a built fetch prompt remains" % rel)
     readme = read(os.path.join(ROOT, "README.md"))
-    r.check("Copy-Paste Setup by App" in readme, "README.md: no per-app setup section")
+    r.check("Copy-paste setup by app" in readme, "README.md: no per-app setup section")
     for name in PLATFORMS + ["OpenCode", "Trae", "Zed"]:
         r.check(name in readme, "README.md: no setup block for %s" % name)
     for name, url in sorted(APP_LINKS.items()):
@@ -738,10 +766,13 @@ def hero_audit(r):
     for rel in sorted(SVG_SPECS):
         one_svg(r, rel)
         art = read(os.path.join(ROOT, rel))
-        for dark in ("#0b111c", "#0f1623", "#161f30", "#05070c", "#38bdf8"):
+        for stale in ("#0b111c", "#0f1623", "#161f30", "#05070c", "#38bdf8",
+                      "#0f7f74", "#2a9d94", "#0b6158"):
+            r.check(stale not in art, "%s: stale palette colour %s remains" % (rel, stale))
+        for dark in ("#0b111c",):
             r.check(dark not in art, "%s: dark palette colour %s remains" % (rel, dark))
     text = read(os.path.join(ROOT, HERO))
-    for key in ["#0f7f74", "#067647", "devgraft", "Created by Lingraj",
+    for key in ["#b0500f", "#e58a3c", ">Devgraft<", "Created by Lingraj Malipatil",
                 "Senior Engineering Instincts"]:
         r.check(key in text, "hero: missing %s" % key)
     for dark in ("#38bdf8", "#0b111c", "#161f30", "#05070c"):
@@ -757,7 +788,7 @@ def hero_audit(r):
             continue
         r.check(os.path.isfile(os.path.join(ROOT, src)), "README.md: broken image path %s" % src)
     r.check(not ASCII_ART.search(readme), "README.md: ascii pipeline art remains")
-    r.check("Universal Agent Sync" in readme, "README.md: no agent sync section")
+    r.check("Universal agent sync" in readme, "README.md: no agent sync section")
     r.check("Verified proof and benchmarks" in readme, "README.md: no benchmark section")
 
 
@@ -800,8 +831,8 @@ def mobile_audit(r):
     readme = read(os.path.join(ROOT, "README.md"))
     for key in XPLAT_KEYS:
         r.check(key in readme, "README.md: missing cross-platform key %s" % key)
-    r.check("6%2C890%2B" in readme, "README.md: badge check count")
-    r.check("How devgraft works" in readme, "README.md: no architecture flow")
+    r.check("6%2C920%2B" in readme, "README.md: badge check count")
+    r.check("How Devgraft works" in readme, "README.md: no architecture flow")
     r.check("Verified proof and benchmarks" in readme, "README.md: no proof table")
     r.check("Created and maintained by Lingraj (Lingu17)" in readme, "README.md: attribution")
     r.check("finetune/generate_dataset.py" in readme, "README.md: finetune not documented")
@@ -963,7 +994,7 @@ def shape_vscode(r, rel, data):
 
 def plugin_docs(r):
     readme = read(os.path.join(ROOT, "README.md"))
-    r.check("## Native Plugins and Extensions" in readme, "README.md: no plugin section")
+    r.check("## Native plugins and extensions" in readme, "README.md: no plugin section")
     for key in ["/plugin marketplace add Lingu17/Devgraft-", "gemini extensions install",
                 "devgraft: Install rules into this workspace", "vscode-extension/extension.js"]:
         r.check(key in readme, "README.md: plugin section missing %s" % key)
@@ -1532,11 +1563,21 @@ def dryrun_audit(r, work):
 
 def ci_audit(r):
     text = read(os.path.join(ROOT, CI))
-    for key in ["name: CI", "on:", "push:", "pull_request:", "ubuntu-latest", "macos-latest",
-                "windows-latest", "actions/checkout@v7", "actions/setup-python@v7",
-                "actions/upload-artifact@v7", "GITHUB_STEP_SUMMARY",
+    for key in ["name: CI", "on:", "push:", "pull_request:", "actions/checkout@v7",
+                "actions/setup-python@v7", "actions/upload-artifact@v7", "GITHUB_STEP_SUMMARY",
                 "python3 tests/verify.py", "scripts/guard.py", "shell: bash"]:
         r.check(key in text, "ci.yml: missing %s" % key)
+    matrix = re.search(r"^\s*os: \[(.+?)\]", text, re.M)
+    if r.check(matrix is not None, "ci.yml: no runner matrix"):
+        runners = [o.strip() for o in matrix.group(1).split(",")]
+        r.check(len(runners) == 3, "ci.yml: %d runners, three systems are claimed" % len(runners))
+        for family in ("ubuntu", "macos", "windows"):
+            r.check(any(o.startswith(family) for o in runners),
+                    "ci.yml: no %s runner in the matrix" % family)
+        r.check("macos-latest" not in runners,
+                "ci.yml: macos-latest is the arm64 pool that failed to acquire a runner")
+    r.check("fail-fast: false" in text,
+            "ci.yml: one runner outage would cancel the other systems")
     r.check(text.count("python3 tests/verify.py") >= 2, "ci.yml: suite not run twice")
     owners = read(os.path.join(ROOT, ".github", "CODEOWNERS"))
     r.check("* @Lingu17" in owners, "CODEOWNERS: no owner rule")
@@ -2259,7 +2300,7 @@ def v6_offload_docs(r):
                 "devgraft_context_pack", "devgraft_recall_lessons", "38 always-on pillars",
                 "57 rules in total", "capped at 78 lines"]:
         r.check(key in readme, "README.md: missing v6 key %s" % key)
-    for key in ["badge/version-v6.0", "badge/pillars-38", "6%2C890%2B"]:
+    for key in ["badge/version-v6.0", "badge/pillars-38", "6%2C920%2B"]:
         r.check(key in readme, "README.md: stale badge %s" % key)
     changelog = read(os.path.join(ROOT, "CHANGELOG.md"))
     r.check("## v6.0.0" in changelog, "CHANGELOG.md: no v6.0.0 entry")
@@ -3091,7 +3132,8 @@ out.sse = { status: r.status, ctype: r.headers.get("Content-Type"),
             head: (await r.text()).slice(0, 14) };
 process.stdout.write(JSON.stringify(out));
 """
-POLICIES = ["PRIVACY.md", "TERMS.md", "server.json", "mcpb/manifest.json", "wrangler.toml"]
+POLICIES = ["PRIVACY.md", "TERMS.md", "server.json", "mcpb/manifest.json",
+            "cloudflare/wrangler.toml"]
 PROSE_FILES = ["README.md", "PRIVACY.md", "TERMS.md", WEB]
 
 
@@ -3207,10 +3249,21 @@ def policies(r):
     privacy = read(os.path.join(ROOT, "PRIVACY.md"))
     r.check("Nothing." in privacy, "PRIVACY.md: does not state zero retention")
     r.check("devgraft_research" in privacy, "PRIVACY.md: does not disclose the outbound call")
-    wrangler = read(os.path.join(ROOT, "wrangler.toml"))
-    for key in ('name = "devgraft"', 'main = "worker/index.js"',
+    wrangler = read(os.path.join(ROOT, "cloudflare", "wrangler.toml"))
+    for key in ('name = "devgraft"', 'main = "../worker/index.js"',
                 'compatibility_date = "2026-01-01"'):
-        r.check(key in wrangler, "wrangler.toml: missing %s" % key)
+        r.check(key in wrangler, "cloudflare/wrangler.toml: missing %s" % key)
+    r.check(not os.path.isfile(os.path.join(ROOT, "wrangler.toml")),
+            "wrangler.toml: a root config would put the build back beside pyproject.toml")
+    entry = os.path.join(ROOT, "cloudflare", "wrangler.toml")
+    target = os.path.normpath(os.path.join(os.path.dirname(entry), "../worker/index.js"))
+    r.check(os.path.isfile(target), "cloudflare/wrangler.toml: main does not resolve to the worker")
+    build_root = read(os.path.join(ROOT, "cloudflare", "package.json"))
+    r.check('"type": "module"' in build_root,
+            "cloudflare/package.json: the worker is an es module")
+    for stray in ("pyproject.toml", "requirements.txt", "Pipfile", "setup.py"):
+        r.check(not os.path.isfile(os.path.join(ROOT, "cloudflare", stray)),
+                "cloudflare/%s: a python marker here brings the pip step back" % stray)
 
 
 def banned_words():
@@ -3308,6 +3361,9 @@ def main():
         wiring_audit(r)
         e2e_audit(r, work)
         web_audit(r)
+        r.link("Site and README parity",
+               "every figure the site states is backed by the README",
+               lambda: site_readme_parity(r))
         platform_audit(r)
         v3_audit(r, work)
         eta_audit(r, work)

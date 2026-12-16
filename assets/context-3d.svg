@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="three context sources merging into one bundle">
-<title>devgraft</title>
+<title>Devgraft</title>
 <desc>Three source cards on the left feed through conduits into a single lit isometric bundle on the right.</desc>
 <defs>
 <linearGradient id="gTop" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#2a9d94"/><stop offset="1" stop-color="#0f7f74"/>
+  <stop offset="0" stop-color="#e58a3c"/><stop offset="1" stop-color="#b0500f"/>
 </linearGradient>
 <linearGradient id="gLeft" x1="0" y1="0" x2="0" y2="1">
   <stop offset="0" stop-color="#e4e7ec"/><stop offset="1" stop-color="#ffffff"/>
@@ -12,31 +12,31 @@
   <stop offset="0" stop-color="#d8dee6"/><stop offset="1" stop-color="#f0f2f5"/>
 </linearGradient>
 <linearGradient id="gMint" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#2f9e68"/><stop offset="1" stop-color="#067647"/>
+  <stop offset="0" stop-color="#d07a2c"/><stop offset="1" stop-color="#b0500f"/>
 </linearGradient>
 <linearGradient id="gViolet" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#5b61c9"/><stop offset="1" stop-color="#5b61c9"/>
+  <stop offset="0" stop-color="#b85f1c"/><stop offset="1" stop-color="#b85f1c"/>
 </linearGradient>
 <linearGradient id="gTeal" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#2a9d94"/><stop offset="1" stop-color="#0f7f74"/>
+  <stop offset="0" stop-color="#e58a3c"/><stop offset="1" stop-color="#b0500f"/>
 </linearGradient>
 <linearGradient id="gSlab" x1="0" y1="0" x2="0.5" y2="1">
   <stop offset="0" stop-color="#dfe3ea"/><stop offset="1" stop-color="#f7f8fa"/>
 </linearGradient>
 <linearGradient id="gFade" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="#0f7f74" stop-opacity="0"/>
-  <stop offset="0.5" stop-color="#0f7f74" stop-opacity="0.9"/>
-  <stop offset="1" stop-color="#067647" stop-opacity="0"/>
+  <stop offset="0" stop-color="#b0500f" stop-opacity="0"/>
+  <stop offset="0.5" stop-color="#b0500f" stop-opacity="0.9"/>
+  <stop offset="1" stop-color="#b0500f" stop-opacity="0"/>
 </linearGradient>
 <radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
-  <stop offset="0" stop-color="#0f7f74" stop-opacity="0.26"/>
-  <stop offset="1" stop-color="#0f7f74" stop-opacity="0"/>
+  <stop offset="0" stop-color="#b0500f" stop-opacity="0.26"/>
+  <stop offset="1" stop-color="#b0500f" stop-opacity="0"/>
 </radialGradient>
 <filter id="drop" x="-30%" y="-30%" width="160%" height="160%">
   <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#d0d5dd" flood-opacity="0.55"/>
 </filter>
 <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
-  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f7f74" flood-opacity="0.35"/>
+  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#b0500f" flood-opacity="0.35"/>
 </filter>
 </defs>
 <style>
@@ -64,9 +64,9 @@
 <text x="112.0" y="280.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="700" text-anchor="start" letter-spacing="0.14em">MATCHING TEST FILE</text>
 <text x="112.0" y="298.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.03em">cases listed, fixtures skipped</text>
 <path class="feed c2" d="M424 284 C 560 284, 640 220, 724 220" stroke="url(#gFade)" stroke-width="2" fill="none" stroke-dasharray="6 10"/>
-<g class="breathe" filter="url(#drop)"><polygon points="860.0,182.8 929.0,217.3 860.0,251.8 791.0,217.3" fill="url(#gTeal)"/><polygon points="791.0,217.3 860.0,251.8 860.0,283.0 791.0,248.5" fill="#0b6158"/><polygon points="929.0,217.3 860.0,251.8 860.0,283.0 929.0,248.5" fill="#0b6158"/></g>
+<g class="breathe" filter="url(#drop)"><polygon points="860.0,182.8 929.0,217.3 860.0,251.8 791.0,217.3" fill="url(#gTeal)"/><polygon points="791.0,217.3 860.0,251.8 860.0,283.0 791.0,248.5" fill="#944a12"/><polygon points="929.0,217.3 860.0,251.8 860.0,283.0 929.0,248.5" fill="#944a12"/></g>
 <text x="860.0" y="224.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#e6f4f2" font-weight="700" text-anchor="middle" letter-spacing="0.12em">ONE BUNDLE</text>
-<text x="860.0" y="336.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#2a9d94" font-weight="500" text-anchor="middle" letter-spacing="0.14em">UNDER 1,200 TOKENS, DEDUPLICATED</text>
+<text x="860.0" y="336.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#e58a3c" font-weight="500" text-anchor="middle" letter-spacing="0.14em">UNDER 1,200 TOKENS, DEDUPLICATED</text>
 <text x="860.0" y="358.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="middle" letter-spacing="0.14em">FOUR TO SIX FILE READS COLLAPSE INTO ONE TURN</text>
 <text x="90.0" y="64.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="24" fill="#101828" font-weight="700" letter-spacing="-0.01em">Turn-one context, in one shot</text>
 </svg>

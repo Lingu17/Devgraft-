@@ -22,7 +22,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # macos-15-intel rather than macos-latest: the arm64 pool behind macos-latest
+        # repeatedly failed to acquire a runner, which fails the job before a step runs.
+        # The suite is pure standard library, so the architecture does not change coverage.
+        os: [ubuntu-latest, macos-15-intel, windows-latest]
     defaults:
       run:
         shell: bash

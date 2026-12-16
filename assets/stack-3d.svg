@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-label="the four layers of the devgraft architecture">
-<title>devgraft</title>
+<title>Devgraft</title>
 <desc>Four stacked isometric plates labelled rule, local cpu, control, and surface layer, each annotated with the files it holds.</desc>
 <defs>
 <linearGradient id="gTop" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#2a9d94"/><stop offset="1" stop-color="#0f7f74"/>
+  <stop offset="0" stop-color="#e58a3c"/><stop offset="1" stop-color="#b0500f"/>
 </linearGradient>
 <linearGradient id="gLeft" x1="0" y1="0" x2="0" y2="1">
   <stop offset="0" stop-color="#e4e7ec"/><stop offset="1" stop-color="#ffffff"/>
@@ -12,31 +12,31 @@
   <stop offset="0" stop-color="#d8dee6"/><stop offset="1" stop-color="#f0f2f5"/>
 </linearGradient>
 <linearGradient id="gMint" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#2f9e68"/><stop offset="1" stop-color="#067647"/>
+  <stop offset="0" stop-color="#d07a2c"/><stop offset="1" stop-color="#b0500f"/>
 </linearGradient>
 <linearGradient id="gViolet" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#5b61c9"/><stop offset="1" stop-color="#5b61c9"/>
+  <stop offset="0" stop-color="#b85f1c"/><stop offset="1" stop-color="#b85f1c"/>
 </linearGradient>
 <linearGradient id="gTeal" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#2a9d94"/><stop offset="1" stop-color="#0f7f74"/>
+  <stop offset="0" stop-color="#e58a3c"/><stop offset="1" stop-color="#b0500f"/>
 </linearGradient>
 <linearGradient id="gSlab" x1="0" y1="0" x2="0.5" y2="1">
   <stop offset="0" stop-color="#dfe3ea"/><stop offset="1" stop-color="#f7f8fa"/>
 </linearGradient>
 <linearGradient id="gFade" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="#0f7f74" stop-opacity="0"/>
-  <stop offset="0.5" stop-color="#0f7f74" stop-opacity="0.9"/>
-  <stop offset="1" stop-color="#067647" stop-opacity="0"/>
+  <stop offset="0" stop-color="#b0500f" stop-opacity="0"/>
+  <stop offset="0.5" stop-color="#b0500f" stop-opacity="0.9"/>
+  <stop offset="1" stop-color="#b0500f" stop-opacity="0"/>
 </linearGradient>
 <radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
-  <stop offset="0" stop-color="#0f7f74" stop-opacity="0.26"/>
-  <stop offset="1" stop-color="#0f7f74" stop-opacity="0"/>
+  <stop offset="0" stop-color="#b0500f" stop-opacity="0.26"/>
+  <stop offset="1" stop-color="#b0500f" stop-opacity="0"/>
 </radialGradient>
 <filter id="drop" x="-30%" y="-30%" width="160%" height="160%">
   <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#d0d5dd" flood-opacity="0.55"/>
 </filter>
 <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
-  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f7f74" flood-opacity="0.35"/>
+  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#b0500f" flood-opacity="0.35"/>
 </filter>
 </defs>
 <style>
@@ -50,25 +50,25 @@
 </style>
 <rect width="1200" height="520" fill="#ffffff"/>
 <ellipse cx="400" cy="300" rx="380" ry="230" fill="url(#gGlow)"/>
-<line x1="400.0" y1="448.0" x2="227.2" y2="534.4" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="421.6" y1="458.8" x2="248.8" y2="545.2" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="443.2" y1="469.6" x2="270.4" y2="556.0" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="464.8" y1="480.4" x2="292.0" y2="566.8" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="486.4" y1="491.2" x2="313.6" y2="577.6" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="508.0" y1="502.0" x2="335.2" y2="588.4" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="529.6" y1="512.8" x2="356.8" y2="599.2" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="551.2" y1="523.6" x2="378.4" y2="610.0" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="572.8" y1="534.4" x2="400.0" y2="620.8" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="400.0" y1="448.0" x2="572.8" y2="534.4" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="378.4" y1="458.8" x2="551.2" y2="545.2" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="356.8" y1="469.6" x2="529.6" y2="556.0" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="335.2" y1="480.4" x2="508.0" y2="566.8" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="313.6" y1="491.2" x2="486.4" y2="577.6" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="292.0" y1="502.0" x2="464.8" y2="588.4" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="270.4" y1="512.8" x2="443.2" y2="599.2" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="248.8" y1="523.6" x2="421.6" y2="610.0" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/><line x1="227.2" y1="534.4" x2="400.0" y2="620.8" stroke="#0f7f74" stroke-opacity="0.05" stroke-width="1"/>
-<g class="lift v0" filter="url(#drop)"><polygon points="400.0,238.9 493.8,285.8 400.0,332.8 306.2,285.8" fill="url(#gTop)"/><polygon points="306.2,285.8 400.0,332.8 400.0,342.3 306.2,295.4" fill="#0b6158"/><polygon points="493.8,285.8 400.0,332.8 400.0,342.3 493.8,295.4" fill="#0b6158"/></g>
-<line x1="612" y1="285.8" x2="742" y2="285.8" stroke="#0f7f74" stroke-opacity="0.22" stroke-width="1"/>
+<line x1="400.0" y1="448.0" x2="227.2" y2="534.4" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="421.6" y1="458.8" x2="248.8" y2="545.2" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="443.2" y1="469.6" x2="270.4" y2="556.0" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="464.8" y1="480.4" x2="292.0" y2="566.8" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="486.4" y1="491.2" x2="313.6" y2="577.6" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="508.0" y1="502.0" x2="335.2" y2="588.4" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="529.6" y1="512.8" x2="356.8" y2="599.2" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="551.2" y1="523.6" x2="378.4" y2="610.0" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="572.8" y1="534.4" x2="400.0" y2="620.8" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="400.0" y1="448.0" x2="572.8" y2="534.4" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="378.4" y1="458.8" x2="551.2" y2="545.2" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="356.8" y1="469.6" x2="529.6" y2="556.0" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="335.2" y1="480.4" x2="508.0" y2="566.8" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="313.6" y1="491.2" x2="486.4" y2="577.6" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="292.0" y1="502.0" x2="464.8" y2="588.4" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="270.4" y1="512.8" x2="443.2" y2="599.2" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="248.8" y1="523.6" x2="421.6" y2="610.0" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/><line x1="227.2" y1="534.4" x2="400.0" y2="620.8" stroke="#b0500f" stroke-opacity="0.05" stroke-width="1"/>
+<g class="lift v0" filter="url(#drop)"><polygon points="400.0,238.9 493.8,285.8 400.0,332.8 306.2,285.8" fill="url(#gTop)"/><polygon points="306.2,285.8 400.0,332.8 400.0,342.3 306.2,295.4" fill="#944a12"/><polygon points="493.8,285.8 400.0,332.8 400.0,342.3 493.8,295.4" fill="#944a12"/></g>
+<line x1="612" y1="285.8" x2="742" y2="285.8" stroke="#b0500f" stroke-opacity="0.22" stroke-width="1"/>
 <text x="756.0" y="289.8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#101828" font-weight="700" text-anchor="start" letter-spacing="0.14em">RULE LAYER</text>
 <text x="756.0" y="308.8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.03em">AGENTS.md   COMMANDS.md   SYSTEM_PROMPT.md</text>
-<g class="lift v1" filter="url(#drop)"><polygon points="400.0,286.8 493.8,333.7 400.0,380.6 306.2,333.7" fill="url(#gTeal)"/><polygon points="306.2,333.7 400.0,380.6 400.0,390.2 306.2,343.2" fill="#0b6158"/><polygon points="493.8,333.7 400.0,380.6 400.0,390.2 493.8,343.2" fill="#0b6158"/></g>
-<line x1="612" y1="333.7" x2="742" y2="333.7" stroke="#0f7f74" stroke-opacity="0.22" stroke-width="1"/>
+<g class="lift v1" filter="url(#drop)"><polygon points="400.0,286.8 493.8,333.7 400.0,380.6 306.2,333.7" fill="url(#gTeal)"/><polygon points="306.2,333.7 400.0,380.6 400.0,390.2 306.2,343.2" fill="#944a12"/><polygon points="493.8,333.7 400.0,380.6 400.0,390.2 493.8,343.2" fill="#944a12"/></g>
+<line x1="612" y1="333.7" x2="742" y2="333.7" stroke="#b0500f" stroke-opacity="0.22" stroke-width="1"/>
 <text x="756.0" y="337.7" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#101828" font-weight="700" text-anchor="start" letter-spacing="0.14em">LOCAL CPU LAYER</text>
 <text x="756.0" y="356.7" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.03em">rag   context_pack   guard   diff_oracle   lessons</text>
-<g class="lift v2" filter="url(#drop)"><polygon points="400.0,334.6 493.8,381.5 400.0,428.4 306.2,381.5" fill="url(#gViolet)"/><polygon points="306.2,381.5 400.0,428.4 400.0,438.0 306.2,391.1" fill="#5b61c9"/><polygon points="493.8,381.5 400.0,428.4 400.0,438.0 493.8,391.1" fill="#4b4fb0"/></g>
-<line x1="612" y1="381.5" x2="742" y2="381.5" stroke="#0f7f74" stroke-opacity="0.22" stroke-width="1"/>
+<g class="lift v2" filter="url(#drop)"><polygon points="400.0,334.6 493.8,381.5 400.0,428.4 306.2,381.5" fill="url(#gViolet)"/><polygon points="306.2,381.5 400.0,428.4 400.0,438.0 306.2,391.1" fill="#b85f1c"/><polygon points="493.8,381.5 400.0,428.4 400.0,438.0 493.8,391.1" fill="#4b4fb0"/></g>
+<line x1="612" y1="381.5" x2="742" y2="381.5" stroke="#b0500f" stroke-opacity="0.22" stroke-width="1"/>
 <text x="756.0" y="385.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#101828" font-weight="700" text-anchor="start" letter-spacing="0.14em">CONTROL LAYER</text>
 <text x="756.0" y="404.5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.03em">devgraft.py   verify_edit.py</text>
-<g class="lift v3" filter="url(#drop)"><polygon points="400.0,382.4 493.8,429.4 400.0,476.3 306.2,429.4" fill="url(#gMint)"/><polygon points="306.2,429.4 400.0,476.3 400.0,485.8 306.2,438.9" fill="#067647"/><polygon points="493.8,429.4 400.0,476.3 400.0,485.8 493.8,438.9" fill="#067647"/></g>
-<line x1="612" y1="429.4" x2="742" y2="429.4" stroke="#0f7f74" stroke-opacity="0.22" stroke-width="1"/>
+<g class="lift v3" filter="url(#drop)"><polygon points="400.0,382.4 493.8,429.4 400.0,476.3 306.2,429.4" fill="url(#gMint)"/><polygon points="306.2,429.4 400.0,476.3 400.0,485.8 306.2,438.9" fill="#b0500f"/><polygon points="493.8,429.4 400.0,476.3 400.0,485.8 493.8,438.9" fill="#b0500f"/></g>
+<line x1="612" y1="429.4" x2="742" y2="429.4" stroke="#b0500f" stroke-opacity="0.22" stroke-width="1"/>
 <text x="756.0" y="433.4" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#101828" font-weight="700" text-anchor="start" letter-spacing="0.14em">SURFACE LAYER</text>
 <text x="756.0" y="452.4" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.03em">MCP server   CLI   web studio</text>
 <text x="90.0" y="68.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="24" fill="#101828" font-weight="700" letter-spacing="-0.01em">How the parts stack</text>
 <text x="90.0" y="92.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.14em">EVERY LAYER IS PYTHON STANDARD LIBRARY, ZERO DEPENDENCIES</text>
-<text x="1110.0" y="68.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#2a9d94" font-weight="500" text-anchor="end" letter-spacing="0.14em">v6.0 ARCHITECTURE</text>
+<text x="1110.0" y="68.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e58a3c" font-weight="500" text-anchor="end" letter-spacing="0.14em">v6.0 ARCHITECTURE</text>
 <text x="90.0" y="492.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#667085" font-weight="500" text-anchor="start" letter-spacing="0.14em">A REQUEST FALLS THROUGH EVERY LAYER BEFORE IT IS CALLED DONE</text>
 </svg>

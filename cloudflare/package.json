@@ -1,0 +1,7 @@
+{
+  "name": "devgraft-worker-build",
+  "version": "6.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Build root for the Cloudflare Worker, isolated so the build detects node only."
+}
