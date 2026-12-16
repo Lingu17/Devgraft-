@@ -3,40 +3,40 @@
 <desc>Three source cards on the left feed through conduits into a single lit isometric bundle on the right.</desc>
 <defs>
 <linearGradient id="gTop" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/>
+  <stop offset="0" stop-color="#2a9d94"/><stop offset="1" stop-color="#0f7f74"/>
 </linearGradient>
 <linearGradient id="gLeft" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0" stop-color="#1b2436"/><stop offset="1" stop-color="#0b111c"/>
+  <stop offset="0" stop-color="#e4e7ec"/><stop offset="1" stop-color="#ffffff"/>
 </linearGradient>
 <linearGradient id="gRight" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0" stop-color="#243049"/><stop offset="1" stop-color="#121a28"/>
+  <stop offset="0" stop-color="#d8dee6"/><stop offset="1" stop-color="#f0f2f5"/>
 </linearGradient>
 <linearGradient id="gMint" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#34d399"/>
+  <stop offset="0" stop-color="#2f9e68"/><stop offset="1" stop-color="#067647"/>
 </linearGradient>
 <linearGradient id="gViolet" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#818cf8"/>
+  <stop offset="0" stop-color="#5b61c9"/><stop offset="1" stop-color="#5b61c9"/>
 </linearGradient>
 <linearGradient id="gTeal" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#99f6e4"/><stop offset="1" stop-color="#4fd1c5"/>
+  <stop offset="0" stop-color="#2a9d94"/><stop offset="1" stop-color="#0f7f74"/>
 </linearGradient>
 <linearGradient id="gSlab" x1="0" y1="0" x2="0.5" y2="1">
-  <stop offset="0" stop-color="#223049"/><stop offset="1" stop-color="#0f1623"/>
+  <stop offset="0" stop-color="#dfe3ea"/><stop offset="1" stop-color="#f7f8fa"/>
 </linearGradient>
 <linearGradient id="gFade" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="#38bdf8" stop-opacity="0"/>
-  <stop offset="0.5" stop-color="#38bdf8" stop-opacity="0.9"/>
-  <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
+  <stop offset="0" stop-color="#0f7f74" stop-opacity="0"/>
+  <stop offset="0.5" stop-color="#0f7f74" stop-opacity="0.9"/>
+  <stop offset="1" stop-color="#067647" stop-opacity="0"/>
 </linearGradient>
 <radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
-  <stop offset="0" stop-color="#38bdf8" stop-opacity="0.26"/>
-  <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+  <stop offset="0" stop-color="#0f7f74" stop-opacity="0.26"/>
+  <stop offset="1" stop-color="#0f7f74" stop-opacity="0"/>
 </radialGradient>
 <filter id="drop" x="-30%" y="-30%" width="160%" height="160%">
-  <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.55"/>
+  <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#d0d5dd" flood-opacity="0.55"/>
 </filter>
 <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
-  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#38bdf8" flood-opacity="0.35"/>
+  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f7f74" flood-opacity="0.35"/>
 </filter>
 </defs>
 <style>
@@ -50,23 +50,23 @@
   @keyframes flow{to{stroke-dashoffset:-32}}
   @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
 </style>
-<rect width="1200" height="420" fill="#05070c"/>
+<rect width="1200" height="420" fill="#ffffff"/>
 <ellipse cx="860" cy="220" rx="330" ry="190" fill="url(#gGlow)"/>
-<rect x="90" y="96" width="330" height="56" rx="12" fill="#0f1623" stroke="#ffffff" stroke-opacity="0.08"/>
-<text x="112.0" y="120.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e6edf7" font-weight="700" text-anchor="start" letter-spacing="0.14em">TOP RAG CHUNKS</text>
-<text x="112.0" y="138.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="start" letter-spacing="0.03em">the code that matters</text>
+<rect x="90" y="96" width="330" height="56" rx="12" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.08"/>
+<text x="112.0" y="120.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="700" text-anchor="start" letter-spacing="0.14em">TOP RAG CHUNKS</text>
+<text x="112.0" y="138.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.03em">the code that matters</text>
 <path class="feed c0" d="M424 124 C 560 124, 640 220, 724 220" stroke="url(#gFade)" stroke-width="2" fill="none" stroke-dasharray="6 10"/>
-<rect x="90" y="176" width="330" height="56" rx="12" fill="#0f1623" stroke="#ffffff" stroke-opacity="0.08"/>
-<text x="112.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e6edf7" font-weight="700" text-anchor="start" letter-spacing="0.14em">CROSS-FILE CALLERS</text>
-<text x="112.0" y="218.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="start" letter-spacing="0.03em">every [REF] from the call graph</text>
+<rect x="90" y="176" width="330" height="56" rx="12" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.08"/>
+<text x="112.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="700" text-anchor="start" letter-spacing="0.14em">CROSS-FILE CALLERS</text>
+<text x="112.0" y="218.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.03em">every [REF] from the call graph</text>
 <path class="feed c1" d="M424 204 C 560 204, 640 220, 724 220" stroke="url(#gFade)" stroke-width="2" fill="none" stroke-dasharray="6 10"/>
-<rect x="90" y="256" width="330" height="56" rx="12" fill="#0f1623" stroke="#ffffff" stroke-opacity="0.08"/>
-<text x="112.0" y="280.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e6edf7" font-weight="700" text-anchor="start" letter-spacing="0.14em">MATCHING TEST FILE</text>
-<text x="112.0" y="298.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="start" letter-spacing="0.03em">cases listed, fixtures skipped</text>
+<rect x="90" y="256" width="330" height="56" rx="12" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.08"/>
+<text x="112.0" y="280.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="700" text-anchor="start" letter-spacing="0.14em">MATCHING TEST FILE</text>
+<text x="112.0" y="298.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.03em">cases listed, fixtures skipped</text>
 <path class="feed c2" d="M424 284 C 560 284, 640 220, 724 220" stroke="url(#gFade)" stroke-width="2" fill="none" stroke-dasharray="6 10"/>
-<g class="breathe" filter="url(#drop)"><polygon points="860.0,182.8 929.0,217.3 860.0,251.8 791.0,217.3" fill="url(#gTeal)"/><polygon points="791.0,217.3 860.0,251.8 860.0,283.0 791.0,248.5" fill="#0f766e"/><polygon points="929.0,217.3 860.0,251.8 860.0,283.0 929.0,248.5" fill="#115e59"/></g>
-<text x="860.0" y="224.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#04212e" font-weight="700" text-anchor="middle" letter-spacing="0.12em">ONE BUNDLE</text>
-<text x="860.0" y="336.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#7dd3fc" font-weight="500" text-anchor="middle" letter-spacing="0.14em">UNDER 1,200 TOKENS, DEDUPLICATED</text>
-<text x="860.0" y="358.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="middle" letter-spacing="0.14em">FOUR TO SIX FILE READS COLLAPSE INTO ONE TURN</text>
-<text x="90.0" y="64.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="24" fill="#e6edf7" font-weight="700" letter-spacing="-0.01em">Turn-one context, in one shot</text>
+<g class="breathe" filter="url(#drop)"><polygon points="860.0,182.8 929.0,217.3 860.0,251.8 791.0,217.3" fill="url(#gTeal)"/><polygon points="791.0,217.3 860.0,251.8 860.0,283.0 791.0,248.5" fill="#0b6158"/><polygon points="929.0,217.3 860.0,251.8 860.0,283.0 929.0,248.5" fill="#0b6158"/></g>
+<text x="860.0" y="224.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#e6f4f2" font-weight="700" text-anchor="middle" letter-spacing="0.12em">ONE BUNDLE</text>
+<text x="860.0" y="336.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#2a9d94" font-weight="500" text-anchor="middle" letter-spacing="0.14em">UNDER 1,200 TOKENS, DEDUPLICATED</text>
+<text x="860.0" y="358.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="middle" letter-spacing="0.14em">FOUR TO SIX FILE READS COLLAPSE INTO ONE TURN</text>
+<text x="90.0" y="64.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="24" fill="#101828" font-weight="700" letter-spacing="-0.01em">Turn-one context, in one shot</text>
 </svg>

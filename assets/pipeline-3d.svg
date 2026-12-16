@@ -3,40 +3,40 @@
 <desc>Five isometric slabs rising left to right, linked by animated conduits, labelled spec, retrieve, build, prove, handoff.</desc>
 <defs>
 <linearGradient id="gTop" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/>
+  <stop offset="0" stop-color="#2a9d94"/><stop offset="1" stop-color="#0f7f74"/>
 </linearGradient>
 <linearGradient id="gLeft" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0" stop-color="#1b2436"/><stop offset="1" stop-color="#0b111c"/>
+  <stop offset="0" stop-color="#e4e7ec"/><stop offset="1" stop-color="#ffffff"/>
 </linearGradient>
 <linearGradient id="gRight" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0" stop-color="#243049"/><stop offset="1" stop-color="#121a28"/>
+  <stop offset="0" stop-color="#d8dee6"/><stop offset="1" stop-color="#f0f2f5"/>
 </linearGradient>
 <linearGradient id="gMint" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#34d399"/>
+  <stop offset="0" stop-color="#2f9e68"/><stop offset="1" stop-color="#067647"/>
 </linearGradient>
 <linearGradient id="gViolet" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#818cf8"/>
+  <stop offset="0" stop-color="#5b61c9"/><stop offset="1" stop-color="#5b61c9"/>
 </linearGradient>
 <linearGradient id="gTeal" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#99f6e4"/><stop offset="1" stop-color="#4fd1c5"/>
+  <stop offset="0" stop-color="#2a9d94"/><stop offset="1" stop-color="#0f7f74"/>
 </linearGradient>
 <linearGradient id="gSlab" x1="0" y1="0" x2="0.5" y2="1">
-  <stop offset="0" stop-color="#223049"/><stop offset="1" stop-color="#0f1623"/>
+  <stop offset="0" stop-color="#dfe3ea"/><stop offset="1" stop-color="#f7f8fa"/>
 </linearGradient>
 <linearGradient id="gFade" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="#38bdf8" stop-opacity="0"/>
-  <stop offset="0.5" stop-color="#38bdf8" stop-opacity="0.9"/>
-  <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
+  <stop offset="0" stop-color="#0f7f74" stop-opacity="0"/>
+  <stop offset="0.5" stop-color="#0f7f74" stop-opacity="0.9"/>
+  <stop offset="1" stop-color="#067647" stop-opacity="0"/>
 </linearGradient>
 <radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
-  <stop offset="0" stop-color="#38bdf8" stop-opacity="0.26"/>
-  <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+  <stop offset="0" stop-color="#0f7f74" stop-opacity="0.26"/>
+  <stop offset="1" stop-color="#0f7f74" stop-opacity="0"/>
 </radialGradient>
 <filter id="drop" x="-30%" y="-30%" width="160%" height="160%">
-  <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.55"/>
+  <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#d0d5dd" flood-opacity="0.55"/>
 </filter>
 <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
-  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#38bdf8" flood-opacity="0.35"/>
+  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f7f74" flood-opacity="0.35"/>
 </filter>
 </defs>
 <style>
@@ -51,36 +51,36 @@
   @keyframes flow{to{stroke-dashoffset:-32}}
   @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 </style>
-<rect width="1200" height="560" fill="#05070c"/>
+<rect width="1200" height="560" fill="#ffffff"/>
 <ellipse cx="600" cy="300" rx="560" ry="220" fill="url(#gGlow)"/>
-<line x1="600.0" y1="368.0" x2="443.4" y2="446.3" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="617.4" y1="376.7" x2="460.8" y2="455.0" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="634.8" y1="385.4" x2="478.2" y2="463.7" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="652.2" y1="394.1" x2="495.6" y2="472.4" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="669.6" y1="402.8" x2="513.0" y2="481.1" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="687.0" y1="411.5" x2="530.4" y2="489.8" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="704.4" y1="420.2" x2="547.8" y2="498.5" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="721.8" y1="428.9" x2="565.2" y2="507.2" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="739.2" y1="437.6" x2="582.6" y2="515.9" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="756.6" y1="446.3" x2="600.0" y2="524.6" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="600.0" y1="368.0" x2="756.6" y2="446.3" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="582.6" y1="376.7" x2="739.2" y2="455.0" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="565.2" y1="385.4" x2="721.8" y2="463.7" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="547.8" y1="394.1" x2="704.4" y2="472.4" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="530.4" y1="402.8" x2="687.0" y2="481.1" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="513.0" y1="411.5" x2="669.6" y2="489.8" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="495.6" y1="420.2" x2="652.2" y2="498.5" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="478.2" y1="428.9" x2="634.8" y2="507.2" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="460.8" y1="437.6" x2="617.4" y2="515.9" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/><line x1="443.4" y1="446.3" x2="600.0" y2="524.6" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1"/>
-<g class="rise r0" filter="url(#drop)"><polygon points="150.0,255.0 196.5,278.2 150.0,301.5 103.5,278.2" fill="url(#gTop)"/><polygon points="103.5,278.2 150.0,301.5 150.0,314.5 103.5,291.2" fill="#0e7490"/><polygon points="196.5,278.2 150.0,301.5 150.0,314.5 196.5,291.2" fill="#155e75"/></g>
-<text x="150.0" y="382.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf7" font-weight="700" text-anchor="middle" letter-spacing="0.14em">SPEC</text>
-<text x="150.0" y="404.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="middle" letter-spacing="0.04em">Goal / Steps / Edge Cases</text>
-<text x="150.0" y="432.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#38bdf8" font-weight="500" text-anchor="middle" letter-spacing="0.14em">01</text>
-<g class="rise r1" filter="url(#drop)"><polygon points="378.0,249.3 424.5,272.5 378.0,295.8 331.5,272.5" fill="url(#gTeal)"/><polygon points="331.5,272.5 378.0,295.8 378.0,314.5 331.5,291.2" fill="#0f766e"/><polygon points="424.5,272.5 378.0,295.8 378.0,314.5 424.5,291.2" fill="#115e59"/></g>
-<text x="378.0" y="382.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf7" font-weight="700" text-anchor="middle" letter-spacing="0.14em">RETRIEVE</text>
-<text x="378.0" y="404.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="middle" letter-spacing="0.04em">context_pack + rag refs</text>
-<text x="378.0" y="432.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#38bdf8" font-weight="500" text-anchor="middle" letter-spacing="0.14em">02</text>
-<g class="rise r2" filter="url(#drop)"><polygon points="606.0,243.6 652.5,266.8 606.0,290.1 559.5,266.8" fill="url(#gViolet)"/><polygon points="559.5,266.8 606.0,290.1 606.0,314.5 559.5,291.2" fill="#4338ca"/><polygon points="652.5,266.8 606.0,290.1 606.0,314.5 652.5,291.2" fill="#3730a3"/></g>
-<text x="606.0" y="382.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf7" font-weight="700" text-anchor="middle" letter-spacing="0.14em">BUILD</text>
-<text x="606.0" y="404.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="middle" letter-spacing="0.04em">edit under the code diet</text>
-<text x="606.0" y="432.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#38bdf8" font-weight="500" text-anchor="middle" letter-spacing="0.14em">03</text>
-<g class="rise r3" filter="url(#drop)"><polygon points="834.0,237.8 880.5,261.1 834.0,284.3 787.5,261.1" fill="url(#gMint)"/><polygon points="787.5,261.1 834.0,284.3 834.0,314.5 787.5,291.2" fill="#047857"/><polygon points="880.5,261.1 834.0,284.3 834.0,314.5 880.5,291.2" fill="#065f46"/></g>
-<text x="834.0" y="382.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf7" font-weight="700" text-anchor="middle" letter-spacing="0.14em">PROVE</text>
-<text x="834.0" y="404.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="middle" letter-spacing="0.04em">guard + oracle + 2x tests</text>
-<text x="834.0" y="432.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#38bdf8" font-weight="500" text-anchor="middle" letter-spacing="0.14em">04</text>
-<g class="rise r4" filter="url(#drop)"><polygon points="1062.0,232.1 1108.5,255.4 1062.0,278.6 1015.5,255.4" fill="url(#gTop)"/><polygon points="1015.5,255.4 1062.0,278.6 1062.0,314.5 1015.5,291.2" fill="#0e7490"/><polygon points="1108.5,255.4 1062.0,278.6 1062.0,314.5 1108.5,291.2" fill="#155e75"/></g>
-<text x="1062.0" y="382.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6edf7" font-weight="700" text-anchor="middle" letter-spacing="0.14em">HANDOFF</text>
-<text x="1062.0" y="404.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#8fa3bf" font-weight="500" text-anchor="middle" letter-spacing="0.04em">Working / Broken / Next</text>
-<text x="1062.0" y="432.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#38bdf8" font-weight="500" text-anchor="middle" letter-spacing="0.14em">05</text>
+<line x1="600.0" y1="368.0" x2="443.4" y2="446.3" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="617.4" y1="376.7" x2="460.8" y2="455.0" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="634.8" y1="385.4" x2="478.2" y2="463.7" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="652.2" y1="394.1" x2="495.6" y2="472.4" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="669.6" y1="402.8" x2="513.0" y2="481.1" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="687.0" y1="411.5" x2="530.4" y2="489.8" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="704.4" y1="420.2" x2="547.8" y2="498.5" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="721.8" y1="428.9" x2="565.2" y2="507.2" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="739.2" y1="437.6" x2="582.6" y2="515.9" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="756.6" y1="446.3" x2="600.0" y2="524.6" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="600.0" y1="368.0" x2="756.6" y2="446.3" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="582.6" y1="376.7" x2="739.2" y2="455.0" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="565.2" y1="385.4" x2="721.8" y2="463.7" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="547.8" y1="394.1" x2="704.4" y2="472.4" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="530.4" y1="402.8" x2="687.0" y2="481.1" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="513.0" y1="411.5" x2="669.6" y2="489.8" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="495.6" y1="420.2" x2="652.2" y2="498.5" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="478.2" y1="428.9" x2="634.8" y2="507.2" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="460.8" y1="437.6" x2="617.4" y2="515.9" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/><line x1="443.4" y1="446.3" x2="600.0" y2="524.6" stroke="#0f7f74" stroke-opacity="0.06" stroke-width="1"/>
+<g class="rise r0" filter="url(#drop)"><polygon points="150.0,255.0 196.5,278.2 150.0,301.5 103.5,278.2" fill="url(#gTop)"/><polygon points="103.5,278.2 150.0,301.5 150.0,314.5 103.5,291.2" fill="#0b6158"/><polygon points="196.5,278.2 150.0,301.5 150.0,314.5 196.5,291.2" fill="#0b6158"/></g>
+<text x="150.0" y="382.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#101828" font-weight="700" text-anchor="middle" letter-spacing="0.14em">SPEC</text>
+<text x="150.0" y="404.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="middle" letter-spacing="0.04em">Goal / Steps / Edge Cases</text>
+<text x="150.0" y="432.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#0f7f74" font-weight="500" text-anchor="middle" letter-spacing="0.14em">01</text>
+<g class="rise r1" filter="url(#drop)"><polygon points="378.0,249.3 424.5,272.5 378.0,295.8 331.5,272.5" fill="url(#gTeal)"/><polygon points="331.5,272.5 378.0,295.8 378.0,314.5 331.5,291.2" fill="#0b6158"/><polygon points="424.5,272.5 378.0,295.8 378.0,314.5 424.5,291.2" fill="#0b6158"/></g>
+<text x="378.0" y="382.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#101828" font-weight="700" text-anchor="middle" letter-spacing="0.14em">RETRIEVE</text>
+<text x="378.0" y="404.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="middle" letter-spacing="0.04em">context_pack + rag refs</text>
+<text x="378.0" y="432.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#0f7f74" font-weight="500" text-anchor="middle" letter-spacing="0.14em">02</text>
+<g class="rise r2" filter="url(#drop)"><polygon points="606.0,243.6 652.5,266.8 606.0,290.1 559.5,266.8" fill="url(#gViolet)"/><polygon points="559.5,266.8 606.0,290.1 606.0,314.5 559.5,291.2" fill="#5b61c9"/><polygon points="652.5,266.8 606.0,290.1 606.0,314.5 652.5,291.2" fill="#4b4fb0"/></g>
+<text x="606.0" y="382.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#101828" font-weight="700" text-anchor="middle" letter-spacing="0.14em">BUILD</text>
+<text x="606.0" y="404.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="middle" letter-spacing="0.04em">edit under the code diet</text>
+<text x="606.0" y="432.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#0f7f74" font-weight="500" text-anchor="middle" letter-spacing="0.14em">03</text>
+<g class="rise r3" filter="url(#drop)"><polygon points="834.0,237.8 880.5,261.1 834.0,284.3 787.5,261.1" fill="url(#gMint)"/><polygon points="787.5,261.1 834.0,284.3 834.0,314.5 787.5,291.2" fill="#067647"/><polygon points="880.5,261.1 834.0,284.3 834.0,314.5 880.5,291.2" fill="#067647"/></g>
+<text x="834.0" y="382.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#101828" font-weight="700" text-anchor="middle" letter-spacing="0.14em">PROVE</text>
+<text x="834.0" y="404.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="middle" letter-spacing="0.04em">guard + oracle + 2x tests</text>
+<text x="834.0" y="432.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#0f7f74" font-weight="500" text-anchor="middle" letter-spacing="0.14em">04</text>
+<g class="rise r4" filter="url(#drop)"><polygon points="1062.0,232.1 1108.5,255.4 1062.0,278.6 1015.5,255.4" fill="url(#gTop)"/><polygon points="1015.5,255.4 1062.0,278.6 1062.0,314.5 1015.5,291.2" fill="#0b6158"/><polygon points="1108.5,255.4 1062.0,278.6 1062.0,314.5 1108.5,291.2" fill="#0b6158"/></g>
+<text x="1062.0" y="382.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#101828" font-weight="700" text-anchor="middle" letter-spacing="0.14em">HANDOFF</text>
+<text x="1062.0" y="404.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="middle" letter-spacing="0.04em">Working / Broken / Next</text>
+<text x="1062.0" y="432.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#0f7f74" font-weight="500" text-anchor="middle" letter-spacing="0.14em">05</text>
 <path class="link l0" d="M208.0 272.2 L 320.0 266.5" stroke="url(#gFade)" stroke-width="2" stroke-dasharray="6 10" fill="none"/>
 <path class="link l1" d="M436.0 266.5 L 548.0 260.8" stroke="url(#gFade)" stroke-width="2" stroke-dasharray="6 10" fill="none"/>
 <path class="link l2" d="M664.0 260.8 L 776.0 255.1" stroke="url(#gFade)" stroke-width="2" stroke-dasharray="6 10" fill="none"/>
 <path class="link l3" d="M892.0 255.1 L 1004.0 249.4" stroke="url(#gFade)" stroke-width="2" stroke-dasharray="6 10" fill="none"/>
-<text x="90.0" y="78.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="24" fill="#e6edf7" font-weight="700" letter-spacing="-0.01em">The five-stage pipeline</text>
-<text x="90.0" y="104.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#8fa3bf" font-weight="500" text-anchor="start" letter-spacing="0.14em">ONE STEP AT A TIME, EACH VERIFIED BEFORE THE NEXT BEGINS</text>
+<text x="90.0" y="78.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="24" fill="#101828" font-weight="700" letter-spacing="-0.01em">The five-stage pipeline</text>
+<text x="90.0" y="104.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.14em">ONE STEP AT A TIME, EACH VERIFIED BEFORE THE NEXT BEGINS</text>
 <rect x="90" y="120" width="120" height="2" rx="1" fill="url(#gFade)"/>
-<text x="1110.0" y="78.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#7dd3fc" font-weight="500" text-anchor="end" letter-spacing="0.14em">PILLAR 10 AND 36</text>
-<text x="90.0" y="500.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#5f748b" font-weight="500" text-anchor="start" letter-spacing="0.14em">A FAILED STAGE STOPS THE RUN. IT DOES NOT CONTINUE AND HOPE.</text>
+<text x="1110.0" y="78.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#2a9d94" font-weight="500" text-anchor="end" letter-spacing="0.14em">PILLAR 10 AND 36</text>
+<text x="90.0" y="500.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#667085" font-weight="500" text-anchor="start" letter-spacing="0.14em">A FAILED STAGE STOPS THE RUN. IT DOES NOT CONTINUE AND HOPE.</text>
 </svg>

@@ -3,40 +3,40 @@
 <desc>A central isometric slab labelled AGENTS.md connected by dotted conduits to twelve agent cards.</desc>
 <defs>
 <linearGradient id="gTop" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/>
+  <stop offset="0" stop-color="#2a9d94"/><stop offset="1" stop-color="#0f7f74"/>
 </linearGradient>
 <linearGradient id="gLeft" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0" stop-color="#1b2436"/><stop offset="1" stop-color="#0b111c"/>
+  <stop offset="0" stop-color="#e4e7ec"/><stop offset="1" stop-color="#ffffff"/>
 </linearGradient>
 <linearGradient id="gRight" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0" stop-color="#243049"/><stop offset="1" stop-color="#121a28"/>
+  <stop offset="0" stop-color="#d8dee6"/><stop offset="1" stop-color="#f0f2f5"/>
 </linearGradient>
 <linearGradient id="gMint" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#34d399"/>
+  <stop offset="0" stop-color="#2f9e68"/><stop offset="1" stop-color="#067647"/>
 </linearGradient>
 <linearGradient id="gViolet" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#a5b4fc"/><stop offset="1" stop-color="#818cf8"/>
+  <stop offset="0" stop-color="#5b61c9"/><stop offset="1" stop-color="#5b61c9"/>
 </linearGradient>
 <linearGradient id="gTeal" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#99f6e4"/><stop offset="1" stop-color="#4fd1c5"/>
+  <stop offset="0" stop-color="#2a9d94"/><stop offset="1" stop-color="#0f7f74"/>
 </linearGradient>
 <linearGradient id="gSlab" x1="0" y1="0" x2="0.5" y2="1">
-  <stop offset="0" stop-color="#223049"/><stop offset="1" stop-color="#0f1623"/>
+  <stop offset="0" stop-color="#dfe3ea"/><stop offset="1" stop-color="#f7f8fa"/>
 </linearGradient>
 <linearGradient id="gFade" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="#38bdf8" stop-opacity="0"/>
-  <stop offset="0.5" stop-color="#38bdf8" stop-opacity="0.9"/>
-  <stop offset="1" stop-color="#34d399" stop-opacity="0"/>
+  <stop offset="0" stop-color="#0f7f74" stop-opacity="0"/>
+  <stop offset="0.5" stop-color="#0f7f74" stop-opacity="0.9"/>
+  <stop offset="1" stop-color="#067647" stop-opacity="0"/>
 </linearGradient>
 <radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
-  <stop offset="0" stop-color="#38bdf8" stop-opacity="0.26"/>
-  <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+  <stop offset="0" stop-color="#0f7f74" stop-opacity="0.26"/>
+  <stop offset="1" stop-color="#0f7f74" stop-opacity="0"/>
 </radialGradient>
 <filter id="drop" x="-30%" y="-30%" width="160%" height="160%">
-  <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.55"/>
+  <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#d0d5dd" flood-opacity="0.55"/>
 </filter>
 <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
-  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#38bdf8" flood-opacity="0.35"/>
+  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f7f74" flood-opacity="0.35"/>
 </filter>
 </defs>
 <style>
@@ -53,59 +53,59 @@
   @keyframes flow{to{stroke-dashoffset:-24}}
   @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
 </style>
-<rect width="1200" height="380" fill="#05070c"/>
+<rect width="1200" height="380" fill="#ffffff"/>
 <ellipse cx="600" cy="150" rx="320" ry="150" fill="url(#gGlow)"/>
-<g class="breathe" filter="url(#drop)"><polygon points="600.0,99.4 666.0,132.4 600.0,165.4 534.0,132.4" fill="url(#gTop)"/><polygon points="534.0,132.4 600.0,165.4 600.0,194.0 534.0,161.0" fill="#0e7490"/><polygon points="666.0,132.4 600.0,165.4 600.0,194.0 666.0,161.0" fill="#155e75"/></g>
-<text x="600.0" y="138.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#04212e" font-weight="700" text-anchor="middle" letter-spacing="0.1em">AGENTS.md</text>
-<text x="600.0" y="212.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#7dd3fc" font-weight="500" text-anchor="middle" letter-spacing="0.14em">COMMANDS.md</text>
-<rect x="120" y="272" width="146" height="40" rx="10" fill="#0f1623" stroke="#ffffff" stroke-opacity="0.09"/>
-<circle class="dot d0" cx="136" cy="292" r="3.5" fill="#34d399"/>
-<text x="150.0" y="296.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e6edf7" font-weight="500" text-anchor="start" letter-spacing="0.02em">Codex</text>
-<path class="link l0" d="M600 224 C 193 232, 193 240, 193 272" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
-<rect x="280" y="272" width="146" height="40" rx="10" fill="#0f1623" stroke="#ffffff" stroke-opacity="0.09"/>
-<circle class="dot d1" cx="296" cy="292" r="3.5" fill="#34d399"/>
-<text x="310.0" y="296.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e6edf7" font-weight="500" text-anchor="start" letter-spacing="0.02em">Claude Code</text>
-<path class="link l1" d="M600 224 C 353 232, 353 240, 353 272" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
-<rect x="440" y="272" width="146" height="40" rx="10" fill="#0f1623" stroke="#ffffff" stroke-opacity="0.09"/>
-<circle class="dot d2" cx="456" cy="292" r="3.5" fill="#34d399"/>
-<text x="470.0" y="296.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e6edf7" font-weight="500" text-anchor="start" letter-spacing="0.02em">Gemini CLI</text>
-<path class="link l2" d="M600 224 C 513 232, 513 240, 513 272" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
-<rect x="600" y="272" width="146" height="40" rx="10" fill="#0f1623" stroke="#ffffff" stroke-opacity="0.09"/>
-<circle class="dot d3" cx="616" cy="292" r="3.5" fill="#34d399"/>
-<text x="630.0" y="296.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e6edf7" font-weight="500" text-anchor="start" letter-spacing="0.02em">Cursor</text>
-<path class="link l3" d="M600 224 C 673 232, 673 240, 673 272" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
-<rect x="760" y="272" width="146" height="40" rx="10" fill="#0f1623" stroke="#ffffff" stroke-opacity="0.09"/>
-<circle class="dot d0" cx="776" cy="292" r="3.5" fill="#34d399"/>
-<text x="790.0" y="296.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e6edf7" font-weight="500" text-anchor="start" letter-spacing="0.02em">Copilot</text>
-<path class="link l0" d="M600 224 C 833 232, 833 240, 833 272" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
-<rect x="920" y="272" width="146" height="40" rx="10" fill="#0f1623" stroke="#ffffff" stroke-opacity="0.09"/>
-<circle class="dot d1" cx="936" cy="292" r="3.5" fill="#34d399"/>
-<text x="950.0" y="296.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e6edf7" font-weight="500" text-anchor="start" letter-spacing="0.02em">Windsurf</text>
-<path class="link l1" d="M600 224 C 993 232, 993 240, 993 272" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
-<rect x="120" y="328" width="146" height="40" rx="10" fill="#0f1623" stroke="#ffffff" stroke-opacity="0.09"/>
-<circle class="dot d2" cx="136" cy="348" r="3.5" fill="#34d399"/>
-<text x="150.0" y="352.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e6edf7" font-weight="500" text-anchor="start" letter-spacing="0.02em">Cline</text>
-<path class="link l2" d="M600 224 C 193 232, 193 240, 193 328" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
-<rect x="280" y="328" width="146" height="40" rx="10" fill="#0f1623" stroke="#ffffff" stroke-opacity="0.09"/>
-<circle class="dot d3" cx="296" cy="348" r="3.5" fill="#34d399"/>
-<text x="310.0" y="352.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e6edf7" font-weight="500" text-anchor="start" letter-spacing="0.02em">Roo</text>
-<path class="link l3" d="M600 224 C 353 232, 353 240, 353 328" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
-<rect x="440" y="328" width="146" height="40" rx="10" fill="#0f1623" stroke="#ffffff" stroke-opacity="0.09"/>
-<circle class="dot d0" cx="456" cy="348" r="3.5" fill="#34d399"/>
-<text x="470.0" y="352.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e6edf7" font-weight="500" text-anchor="start" letter-spacing="0.02em">Aider</text>
-<path class="link l0" d="M600 224 C 513 232, 513 240, 513 328" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
-<rect x="600" y="328" width="146" height="40" rx="10" fill="#0f1623" stroke="#ffffff" stroke-opacity="0.09"/>
-<circle class="dot d1" cx="616" cy="348" r="3.5" fill="#34d399"/>
-<text x="630.0" y="352.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e6edf7" font-weight="500" text-anchor="start" letter-spacing="0.02em">OpenCode</text>
-<path class="link l1" d="M600 224 C 673 232, 673 240, 673 328" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
-<rect x="760" y="328" width="146" height="40" rx="10" fill="#0f1623" stroke="#ffffff" stroke-opacity="0.09"/>
-<circle class="dot d2" cx="776" cy="348" r="3.5" fill="#34d399"/>
-<text x="790.0" y="352.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e6edf7" font-weight="500" text-anchor="start" letter-spacing="0.02em">Trae</text>
-<path class="link l2" d="M600 224 C 833 232, 833 240, 833 328" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
-<rect x="920" y="328" width="146" height="40" rx="10" fill="#0f1623" stroke="#ffffff" stroke-opacity="0.09"/>
-<circle class="dot d3" cx="936" cy="348" r="3.5" fill="#34d399"/>
-<text x="950.0" y="352.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e6edf7" font-weight="500" text-anchor="start" letter-spacing="0.02em">Zed</text>
-<path class="link l3" d="M600 224 C 993 232, 993 240, 993 328" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
-<text x="90.0" y="64.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="24" fill="#e6edf7" font-weight="700" letter-spacing="-0.01em">One rule set, every agent</text>
-<text x="90.0" y="88.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#8fa3bf" font-weight="500" text-anchor="start" letter-spacing="0.14em">THE INSTALLER WRITES THE FILE EACH TOOL ALREADY READS</text>
+<g class="breathe" filter="url(#drop)"><polygon points="600.0,99.4 666.0,132.4 600.0,165.4 534.0,132.4" fill="url(#gTop)"/><polygon points="534.0,132.4 600.0,165.4 600.0,194.0 534.0,161.0" fill="#0b6158"/><polygon points="666.0,132.4 600.0,165.4 600.0,194.0 666.0,161.0" fill="#0b6158"/></g>
+<text x="600.0" y="138.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#e6f4f2" font-weight="700" text-anchor="middle" letter-spacing="0.1em">AGENTS.md</text>
+<text x="600.0" y="212.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#2a9d94" font-weight="500" text-anchor="middle" letter-spacing="0.14em">COMMANDS.md</text>
+<rect x="120" y="272" width="146" height="40" rx="10" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.09"/>
+<circle class="dot d0" cx="136" cy="292" r="3.5" fill="#067647"/>
+<text x="150.0" y="296.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="500" text-anchor="start" letter-spacing="0.02em">Codex</text>
+<path class="link l0" d="M600 224 C 193 232, 193 240, 193 272" stroke="#0f7f74" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
+<rect x="280" y="272" width="146" height="40" rx="10" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.09"/>
+<circle class="dot d1" cx="296" cy="292" r="3.5" fill="#067647"/>
+<text x="310.0" y="296.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="500" text-anchor="start" letter-spacing="0.02em">Claude Code</text>
+<path class="link l1" d="M600 224 C 353 232, 353 240, 353 272" stroke="#0f7f74" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
+<rect x="440" y="272" width="146" height="40" rx="10" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.09"/>
+<circle class="dot d2" cx="456" cy="292" r="3.5" fill="#067647"/>
+<text x="470.0" y="296.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="500" text-anchor="start" letter-spacing="0.02em">Gemini CLI</text>
+<path class="link l2" d="M600 224 C 513 232, 513 240, 513 272" stroke="#0f7f74" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
+<rect x="600" y="272" width="146" height="40" rx="10" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.09"/>
+<circle class="dot d3" cx="616" cy="292" r="3.5" fill="#067647"/>
+<text x="630.0" y="296.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="500" text-anchor="start" letter-spacing="0.02em">Cursor</text>
+<path class="link l3" d="M600 224 C 673 232, 673 240, 673 272" stroke="#0f7f74" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
+<rect x="760" y="272" width="146" height="40" rx="10" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.09"/>
+<circle class="dot d0" cx="776" cy="292" r="3.5" fill="#067647"/>
+<text x="790.0" y="296.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="500" text-anchor="start" letter-spacing="0.02em">Copilot</text>
+<path class="link l0" d="M600 224 C 833 232, 833 240, 833 272" stroke="#0f7f74" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
+<rect x="920" y="272" width="146" height="40" rx="10" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.09"/>
+<circle class="dot d1" cx="936" cy="292" r="3.5" fill="#067647"/>
+<text x="950.0" y="296.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="500" text-anchor="start" letter-spacing="0.02em">Windsurf</text>
+<path class="link l1" d="M600 224 C 993 232, 993 240, 993 272" stroke="#0f7f74" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
+<rect x="120" y="328" width="146" height="40" rx="10" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.09"/>
+<circle class="dot d2" cx="136" cy="348" r="3.5" fill="#067647"/>
+<text x="150.0" y="352.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="500" text-anchor="start" letter-spacing="0.02em">Cline</text>
+<path class="link l2" d="M600 224 C 193 232, 193 240, 193 328" stroke="#0f7f74" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
+<rect x="280" y="328" width="146" height="40" rx="10" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.09"/>
+<circle class="dot d3" cx="296" cy="348" r="3.5" fill="#067647"/>
+<text x="310.0" y="352.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="500" text-anchor="start" letter-spacing="0.02em">Roo</text>
+<path class="link l3" d="M600 224 C 353 232, 353 240, 353 328" stroke="#0f7f74" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
+<rect x="440" y="328" width="146" height="40" rx="10" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.09"/>
+<circle class="dot d0" cx="456" cy="348" r="3.5" fill="#067647"/>
+<text x="470.0" y="352.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="500" text-anchor="start" letter-spacing="0.02em">Aider</text>
+<path class="link l0" d="M600 224 C 513 232, 513 240, 513 328" stroke="#0f7f74" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
+<rect x="600" y="328" width="146" height="40" rx="10" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.09"/>
+<circle class="dot d1" cx="616" cy="348" r="3.5" fill="#067647"/>
+<text x="630.0" y="352.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="500" text-anchor="start" letter-spacing="0.02em">OpenCode</text>
+<path class="link l1" d="M600 224 C 673 232, 673 240, 673 328" stroke="#0f7f74" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
+<rect x="760" y="328" width="146" height="40" rx="10" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.09"/>
+<circle class="dot d2" cx="776" cy="348" r="3.5" fill="#067647"/>
+<text x="790.0" y="352.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="500" text-anchor="start" letter-spacing="0.02em">Trae</text>
+<path class="link l2" d="M600 224 C 833 232, 833 240, 833 328" stroke="#0f7f74" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
+<rect x="920" y="328" width="146" height="40" rx="10" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.09"/>
+<circle class="dot d3" cx="936" cy="348" r="3.5" fill="#067647"/>
+<text x="950.0" y="352.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="500" text-anchor="start" letter-spacing="0.02em">Zed</text>
+<path class="link l3" d="M600 224 C 993 232, 993 240, 993 328" stroke="#0f7f74" stroke-opacity="0.22" stroke-width="1.2" fill="none" stroke-dasharray="4 8"/>
+<text x="90.0" y="64.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="24" fill="#101828" font-weight="700" letter-spacing="-0.01em">One rule set, every agent</text>
+<text x="90.0" y="88.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.14em">THE INSTALLER WRITES THE FILE EACH TOOL ALREADY READS</text>
 </svg>
