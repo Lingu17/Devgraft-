@@ -1,0 +1,45 @@
+{
+  "manifest_version": "0.2",
+  "name": "devgraft",
+  "display_name": "devgraft",
+  "version": "6.0.0",
+  "description": "Senior engineering rules for every AI coding session: 38 always-on pillars, 19 slash commands, and edge tools for drafting, guarding and research.",
+  "long_description": "devgraft connects your AI app to a stateless edge server that returns 38 engineering pillars as session instructions, exposes 19 slash commands as prompts, and offers four tools: a human prose pass, an AI-fingerprint guard, a spec writer, and a two-source research loop. Nothing is stored. Every request is answered and forgotten.",
+  "author": {
+    "name": "Lingraj Malipatil",
+    "url": "https://github.com/Lingu17"
+  },
+  "homepage": "https://lingu17.github.io/Devgraft-/",
+  "documentation": "https://github.com/Lingu17/Devgraft-/blob/main/README.md",
+  "support": "https://github.com/Lingu17/Devgraft-/issues",
+  "license": "MIT",
+  "privacy_policies": [
+    "https://github.com/Lingu17/Devgraft-/blob/main/PRIVACY.md"
+  ],
+  "keywords": [
+    "engineering",
+    "code-review",
+    "research",
+    "prompts",
+    "rules"
+  ],
+  "server": {
+    "type": "remote",
+    "mcp_config": {
+      "type": "streamable-http",
+      "url": "https://devgraft-mcp.workers.dev/mcp"
+    }
+  },
+  "tools": [
+    { "name": "devgraft_human", "description": "Rewrite a draft to a senior human register." },
+    { "name": "devgraft_guard", "description": "Scan a snippet for AI fingerprints." },
+    { "name": "devgraft_spec", "description": "Turn a rough ask into Goal, Steps and Edge Cases." },
+    { "name": "devgraft_research", "description": "Gather two independent sources for a topic." }
+  ],
+  "prompts_generated": true,
+  "tools_generated": false,
+  "compatibility": {
+    "runtimes": {},
+    "platforms": ["darwin", "win32", "linux"]
+  }
+}
