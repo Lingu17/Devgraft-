@@ -1563,11 +1563,21 @@ def dryrun_audit(r, work):
 
 def ci_audit(r):
     text = read(os.path.join(ROOT, CI))
-    for key in ["name: CI", "on:", "push:", "pull_request:", "ubuntu-latest", "macos-latest",
-                "windows-latest", "actions/checkout@v7", "actions/setup-python@v7",
-                "actions/upload-artifact@v7", "GITHUB_STEP_SUMMARY",
+    for key in ["name: CI", "on:", "push:", "pull_request:", "actions/checkout@v7",
+                "actions/setup-python@v7", "actions/upload-artifact@v7", "GITHUB_STEP_SUMMARY",
                 "python3 tests/verify.py", "scripts/guard.py", "shell: bash"]:
         r.check(key in text, "ci.yml: missing %s" % key)
+    matrix = re.search(r"^\s*os: \[(.+?)\]", text, re.M)
+    if r.check(matrix is not None, "ci.yml: no runner matrix"):
+        runners = [o.strip() for o in matrix.group(1).split(",")]
+        r.check(len(runners) == 3, "ci.yml: %d runners, three systems are claimed" % len(runners))
+        for family in ("ubuntu", "macos", "windows"):
+            r.check(any(o.startswith(family) for o in runners),
+                    "ci.yml: no %s runner in the matrix" % family)
+        r.check("macos-latest" not in runners,
+                "ci.yml: macos-latest is the arm64 pool that failed to acquire a runner")
+    r.check("fail-fast: false" in text,
+            "ci.yml: one runner outage would cancel the other systems")
     r.check(text.count("python3 tests/verify.py") >= 2, "ci.yml: suite not run twice")
     owners = read(os.path.join(ROOT, ".github", "CODEOWNERS"))
     r.check("* @Lingu17" in owners, "CODEOWNERS: no owner rule")
