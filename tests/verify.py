@@ -757,6 +757,9 @@ def windows_native(r):
     """Windows has no python3 and MSYS prefers /c/Users, so both are pinned here."""
     sh = read(os.path.join(ROOT, "install.sh"))
     un = read(os.path.join(ROOT, "uninstall.sh"))
+    r.check("cygpath -w" in sh, "install.sh: no native path conversion for windows python")
+    r.check("MINGW*|MSYS*|CYGWIN*)" in sh, "install.sh: windows shell not detected")
+    r.check('DEVGRAFT_HOME="$dg_native"' in sh, "install.sh: wire call does not pin the home")
     for rel, text in (("install.sh", sh), ("uninstall.sh", un)):
         r.check("norm()" in text, "%s: no path normalizer" % rel)
         r.check("[A-Za-z]:/*)" in text, "%s: drive letters not normalized" % rel)
@@ -2419,7 +2422,7 @@ def home_install(r, work):
     os.makedirs(cwd, exist_ok=True)
     os.makedirs(home, exist_ok=True)
     sh = posix(os.path.join(ROOT, "install.sh"))
-    env = {"HOME": posix(home), "SHELL": "/bin/bash"}
+    env = {"HOME": posix(home), "USERPROFILE": home, "SHELL": "/bin/bash"}
     dry = run([bash_exe(), sh, "--dry-run"], cwd=cwd, env=env)
     r.check(dry.returncode == 0, "home dry run: exit %d %s" % (dry.returncode, dry.stderr[:120]))
     r.check("no file will be written" in dry.stdout, "home dry run: no banner")
@@ -2438,6 +2441,8 @@ def home_install(r, work):
         body = read(wrapper)
         r.check("-m devgraft" in body, "home install: wrapper does not run the package")
         r.check("for py in python3 python py" in body, "home install: wrapper pins no interpreter")
+        r.check("cygpath" in body, "home install: wrapper hands msys paths to native python")
+        r.check('DG_SEP=";"' in body, "home install: wrapper uses the posix path separator on windows")
         if os.name == "posix":
             r.check(os.access(wrapper, os.X_OK), "home install: wrapper not executable")
     rc = os.path.join(home, ".bashrc")

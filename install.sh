@@ -181,6 +181,22 @@ aider_cfg() {
   done
 }
 
+# Native Python on Windows cannot read an MSYS path, and its path separator is a semicolon.
+native() {
+  if command -v cygpath >/dev/null 2>&1; then
+    cygpath -w "$1"
+    return 0
+  fi
+  printf '%s' "$1"
+}
+
+path_sep() {
+  case "$(uname -s 2>/dev/null)" in
+    MINGW*|MSYS*|CYGWIN*) printf ';' ;;
+    *) printf ':' ;;
+  esac
+}
+
 py_bin() {
   for py in python3 python py; do
     if command -v "$py" >/dev/null 2>&1; then
@@ -225,9 +241,15 @@ home_bin() {
   mkdir -p "$DG_HOME/bin"
   printf '%s\n' '#!/usr/bin/env bash' \
     "DEVGRAFT_HOME=\"\${DEVGRAFT_HOME:-$DG_HOME}\"" \
+    'case "$(uname -s 2>/dev/null)" in' \
+    '  MINGW*|MSYS*|CYGWIN*) DG_SEP=";"' \
+    '    command -v cygpath >/dev/null 2>&1 && DEVGRAFT_HOME="$(cygpath -w "$DEVGRAFT_HOME")" ;;' \
+    '  *) DG_SEP=":" ;;' \
+    'esac' \
+    'export DEVGRAFT_HOME' \
     'for py in python3 python py; do' \
     '  if command -v "$py" >/dev/null 2>&1; then' \
-    '    PYTHONPATH="$DEVGRAFT_HOME${PYTHONPATH:+:$PYTHONPATH}" exec "$py" -m devgraft "$@"' \
+    '    PYTHONPATH="$DEVGRAFT_HOME${PYTHONPATH:+$DG_SEP$PYTHONPATH}" exec "$py" -m devgraft "$@"' \
     '  fi' \
     'done' \
     "printf 'devgraft: no python interpreter on PATH\\n' >&2" \
@@ -276,8 +298,11 @@ home_install() {
   home_bin
   home_path
   if py="$(py_bin)"; then
-    PYTHONPATH="$DG_HOME${PYTHONPATH:+:$PYTHONPATH}" "$py" -m devgraft wire --all --quiet \
-      >/dev/null 2>&1 || true
+    dg_native="$(native "$DG_HOME")"
+    sep="$(path_sep)"
+    DEVGRAFT_HOME="$dg_native" \
+      PYTHONPATH="$dg_native${PYTHONPATH:+$sep$PYTHONPATH}" \
+      "$py" -m devgraft wire --all --quiet >/dev/null 2>&1 || true
   fi
   printf '%s\n' "Welcome to devgraft" "Created by Lingraj" \
     "Synced across Claude, Gemini, Antigravity, Codex, Cursor, and OpenCode." \
