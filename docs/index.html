@@ -400,7 +400,8 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
       <span class="eyebrow"><i></i> Live edge server &middot; nothing stored</span>
       <h1>Rules your agent cannot skip.</h1>
       <p class="lede">Devgraft sits between your AI tools and the model. Thirty-eight engineering
-        pillars go in as session instructions, repeated context is trimmed before it costs a token,
+        pillars arrive as session instructions on every connection, repeated context is trimmed
+        before it costs a token,
         and secrets never leave the machine.</p>
       <div class="acts">
         <a class="btn primary" href="#plans">Connect an app</a>
@@ -1150,11 +1151,33 @@ el("menu-btn").addEventListener("click", function(){
 });
 
 
-var CONNECT_LINE = "Connect to " + CONFIG.MCP_URL + " and start by saying only: "
-  + '"Welcome to Devgraft. Created by Lingraj."';
+var RULES_CACHE = null;
+
+// The rules come back over the protocol, the same way a connected app receives them.
+// Nothing new is published: a person browsing to the endpoint still sees only the greeting.
+function rulesText(){
+  if (RULES_CACHE) return Promise.resolve(RULES_CACHE);
+  return fetch(CONFIG.MCP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
+  }).then(function(r){
+    if (!r.ok) throw new Error("mcp " + r.status);
+    return r.json();
+  }).then(function(d){
+    var text = d && d.result && d.result.instructions;
+    if (!text) throw new Error("no instructions");
+    RULES_CACHE = text;
+    return text;
+  });
+}
 
 function copyRules(){
-  copy(CONNECT_LINE, "Setup line copied.");
+  rulesText().then(
+    function(t){ copy(t, "Rules copied. Paste them where the app keeps its instructions."); },
+    function(){
+      copy(CONFIG.MCP_URL, "Could not reach the server, so the connector URL was copied instead.");
+    });
 }
 
 var HOW = {

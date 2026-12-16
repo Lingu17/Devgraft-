@@ -35,9 +35,12 @@
 
 ## What Devgraft is
 
-Devgraft sits between your AI tools and the model. Thirty-eight engineering pillars go in as
-session instructions, repeated context is trimmed before it costs a token, and secrets never leave
-the machine.
+Devgraft sits between your AI tools and the model. Thirty-eight engineering pillars arrive as
+session instructions on every connection, repeated context is trimmed before it costs a token, and
+secrets never leave the machine.
+
+The rules reach the model over the connection, not over a public page. Opening the edge server in
+a browser returns one line and nothing else.
 
 The same thirty-eight pillars and nineteen slash commands apply whether you work in a browser chat,
 a desktop app, or an editor. Nothing here is a prompt you have to remember to paste.
