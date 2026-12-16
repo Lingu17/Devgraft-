@@ -634,6 +634,21 @@ def web_author(r, text):
     for link in ("README.md", "CHANGELOG.md", "VERIFICATION_REPORT.md", "/issues"):
         r.check(link in text, "web: footer does not link %s" % link)
     r.check("&copy; 2026 Lingraj Malipatil" in text, "web: no copyright line")
+    banner = read(os.path.join(ROOT, "assets", "hero-banner.svg"))
+    r.check(">Devgraft</text>" in banner, "assets/hero-banner.svg: no wordmark")
+    r.check("Created by Lingraj Malipatil" in banner, "assets/hero-banner.svg: no byline")
+    r.check("<desc>" in banner and 'role="img"' in banner,
+            "assets/hero-banner.svg: not described for a reader")
+    r.check(banner.count("linearGradient") >= 8,
+            "assets/hero-banner.svg: the faces lost their shading")
+    for stale in ("#0c6b61", "#0f7f74", "#2a9d94"):
+        r.check(stale not in banner, "assets/hero-banner.svg: stale colour %s" % stale)
+    readme = read(os.path.join(ROOT, "README.md"))
+    r.check(readme.index("hero-banner.svg") < readme.index("dashboard.png"),
+            "README.md: the banner no longer opens the file")
+    dash = read(os.path.join(ROOT, "dashboard", "index.html"))
+    for stale in ("#0c6b61", "#e3f5f2", "#2a9d94"):
+        r.check(stale not in dash, "dashboard/index.html: stale colour %s" % stale)
 
 
 def web_numbers(r, text):
@@ -770,7 +785,7 @@ def hero_audit(r):
         one_svg(r, rel)
         art = read(os.path.join(ROOT, rel))
         for stale in ("#0b111c", "#0f1623", "#161f30", "#05070c", "#38bdf8",
-                      "#0f7f74", "#2a9d94", "#0b6158"):
+                      "#0f7f74", "#2a9d94", "#0b6158", "#0c6b61", "#e3f5f2"):
             r.check(stale not in art, "%s: stale palette colour %s remains" % (rel, stale))
         for dark in ("#0b111c",):
             r.check(dark not in art, "%s: dark palette colour %s remains" % (rel, dark))

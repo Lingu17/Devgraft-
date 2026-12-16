@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/dashboard.png" alt="The Devgraft dashboard: live telemetry, one-click tool connectors, provider table, and guardrail switches" width="100%">
+  <img src="assets/hero-banner.svg" alt="Devgraft: scattered agent output resolving through a rule core into one aligned result" width="100%">
 </p>
 
 <p align="center">
@@ -228,6 +228,10 @@ Run it twice and nothing changes: pointer lines are matched whole-line before an
 The gateway runs on `localhost:20129` and speaks both the OpenAI and the Anthropic wire format, so
 any client that talks to either can point at it. The two sections below cover the tools that have a
 config file worth writing, and the manual settings for everything else.
+
+<p align="center">
+  <img src="assets/dashboard.png" alt="The Devgraft dashboard on localhost: request path, live counters, one-click tool connectors, and the provider table" width="100%">
+</p>
 
 ## Supported CLIs and IDEs
 
