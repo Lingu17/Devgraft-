@@ -10,6 +10,7 @@ param(
     [switch]$Local,
     [switch]$DryRun,
     [switch]$Project,
+    [switch]$Start,
     [string]$Src = "",
     [string]$Dest = ""
 )
@@ -125,8 +126,9 @@ function Install-Home() {
     }
     Write-Output "Welcome to devgraft"
     Write-Output "Created by Lingraj"
-    Write-Output "Synced across Claude, Gemini, Antigravity, Codex, Cursor, and OpenCode."
-    Write-Output "Run devgraft help to start. Nothing was written to this folder."
+    Write-Output "Gateway, dashboard, and MCP server ready on http://localhost:20129"
+    Write-Output "Run devgraft to open the dashboard. Nothing was written to this folder."
+    if ($Start) { & (Join-Path $DgHome "bin\devgraft.cmd") serve }
     exit 0
 }
 

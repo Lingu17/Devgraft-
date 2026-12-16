@@ -5,11 +5,14 @@ import json
 import re
 import xml.etree.ElementTree as ET
 import shutil
+import socket
 import sqlite3
 import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
+import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PTR = "Read and strictly follow @AGENTS.md and @COMMANDS.md in project root."
@@ -250,7 +253,7 @@ def read(path):
         return fh.read()
 
 
-def run(cmd, cwd=None, env=None):
+def run(cmd, cwd=None, env=None, stdin=None):
     merged = None
     if env:
         merged = dict(os.environ)
@@ -258,7 +261,8 @@ def run(cmd, cwd=None, env=None):
     if not cmd or not cmd[0]:
         return subprocess.CompletedProcess(cmd, 127, "", "no interpreter found for %r" % (cmd,))
     try:
-        return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=merged)
+        return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
+                              env=merged, input=stdin)
     except OSError as err:
         return subprocess.CompletedProcess(cmd, 127, "", "%s: %s" % (cmd[0], err))
 
@@ -2315,7 +2319,8 @@ WIRE_TARGETS = [".gemini/AGENTS.md", ".gemini/GEMINI.md", ".gemini/config/mcp_co
                 ".cursor/mcp.json", ".config/opencode/opencode.json"]
 WIRE_FLAGS = ["--all", "--claude", "--gemini", "--antigravity", "--codex", "--cursor",
               "--opencode", "--quiet"]
-BANNER = ["Welcome to devgraft", "Created by Lingraj", "Synced across", "Nothing was written"]
+BANNER = ["Welcome to devgraft", "Created by Lingraj", "localhost:20129",
+          "Nothing was written"]
 
 
 def pkg_static(r):
@@ -2506,6 +2511,339 @@ def v7_audit(r, work):
     r.mark("v7.0 packaged cli, wire, and zero-clutter install", t, f)
 
 
+BOOT = '''
+import os, sys, json, threading
+sys.path.insert(0, %(root)r)
+os.environ["DEVGRAFT_HOME"] = %(home)r
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+log = open(%(log)r, "w", encoding="utf-8", buffering=1)
+log.write("imported\\n")
+from devgraft import store, gateway
+log.write("devgraft imported\\n")
+class Stub(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_POST(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        seen = json.loads(self.rfile.read(n) or b"{}")
+        with open(%(seen)r, "w", encoding="utf-8") as fh:
+            json.dump(seen, fh)
+        out = json.dumps({"id": "stub", "model": "stub-1", "choices": [{"index": 0,
+              "message": {"role": "assistant", "content": "ready"}, "finish_reason": "stop"}],
+              "usage": {"prompt_tokens": 9, "completion_tokens": 1}}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(out)))
+        self.end_headers()
+        self.wfile.write(out)
+stub = ThreadingHTTPServer(("127.0.0.1", 0), Stub)
+threading.Thread(target=stub.serve_forever, daemon=True).start()
+store.UPSTREAMS["groq"]["base"] = "http://127.0.0.1:%%d/v1" %% stub.server_address[1]
+cfg = store.config()
+cfg["providers"] = {"groq": {"key": "stub"}}
+cfg["provider"] = "groq"
+store.save(cfg)
+log.write("stub up\\n")
+srv = gateway.serve(port=0, headless=True, forever=False)
+log.write("served\\n")
+if srv is None:
+    raise SystemExit("gateway refused to bind")
+try:
+    with open(%(ports)r, "w", encoding="utf-8") as fh:
+        json.dump({"gateway": srv.server_address[1], "stub": stub.server_address[1]}, fh)
+        fh.flush()
+        os.fsync(fh.fileno())
+    log.write("ports written %%d\\n" %% srv.server_address[1])
+except Exception:
+    import traceback
+    log.write("ports failed: %%s\\n" %% traceback.format_exc().replace("\\n", " | "))
+    raise
+threading.Event().wait(120)
+'''
+GW_KEYS = ["version", "port", "base", "mcp", "uptime", "local_key", "guardrails", "telemetry",
+           "providers", "tools"]
+GW_TOOLS = ["claude", "codex", "cursor", "cline", "copilot", "opencode", "gemini", "antigravity",
+            "aider", "zed", "windsurf"]
+DASH = ["dashboard/index.html", "dashboard/app.js"]
+
+
+DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def parse(head, raw):
+    """A route may answer html or an empty 202; only json is decoded."""
+    text = raw.decode("utf-8", "replace")
+    if "json" not in (head.get("Content-Type") or "") or not text.strip():
+        return {"raw": text}
+    try:
+        return json.loads(text)
+    except ValueError:
+        return {"raw": text[:200]}
+
+
+def http(port, path, body=None, headers=None, method=""):
+    """Returns status, headers, and parsed body. Never raises on a 4xx or 5xx."""
+    url = "http://127.0.0.1:%d%s" % (port, path)
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method or ("POST" if data else "GET"))
+    req.add_header("Content-Type", "application/json")
+    for key, val in (headers or {}).items():
+        req.add_header(key, val)
+    try:
+        with DIRECT.open(req, timeout=20) as res:
+            return res.status, dict(res.headers), parse(res.headers, res.read())
+    except urllib.error.HTTPError as err:
+        return err.code, dict(err.headers), parse(err.headers, err.read())
+    except (urllib.error.URLError, OSError) as err:
+        return 0, {}, {"error": str(err)}
+
+
+def boot(work):
+    """Starts the gateway and a stub upstream on ports the OS picks, so nothing can race."""
+    home = os.path.join(work, "gw_home")
+    cwd = os.path.join(work, "gw_cwd")
+    for path in (home, cwd):
+        os.makedirs(path, exist_ok=True)
+    seen = os.path.join(work, "seen.json")
+    ports = os.path.join(work, "ports.json")
+    stages = os.path.join(work, "stages.log")
+    script = BOOT % {"root": ROOT, "home": os.path.join(home, ".devgraft"), "seen": seen,
+                     "ports": ports, "log": stages}
+    env = dict(os.environ)
+    env.update({"HOME": home, "USERPROFILE": home, "DEVGRAFT_NO_BROWSER": "1",
+                "DEVGRAFT_NO_SYNC": "1", "DEVGRAFT_PORT_FILE": os.path.join(work, "port.txt"),
+                "DEVGRAFT_HOME": os.path.join(home, ".devgraft")})
+    proc = subprocess.Popen([sys.executable, "-u", "-c", script], cwd=cwd, env=env,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    note = "neither port file appeared"
+    stamp = os.path.join(work, "port.txt")
+    for _ in range(160):
+        found = port_from(stamp) or port_from(ports)
+        if found:
+            port = found
+            code, _, body = http(port, "/healthz")
+            if code == 200:
+                return proc, port, cwd, home, seen, ""
+            note = "port %d answered %d: %s" % (port, code, json.dumps(body)[:120])
+        if proc.poll() is not None:
+            break
+        time.sleep(0.25)
+    return proc, 0, cwd, home, seen, "%s | %s" % (note, why(proc, stages))
+
+
+def port_from(path):
+    """The gateway writes a plain port file; the child writes json. Either will do."""
+    if not os.path.isfile(path):
+        return 0
+    body = read(path).strip()
+    if not body:
+        return 0
+    try:
+        return int(body) if body.isdigit() else int(json.loads(body)["gateway"])
+    except (ValueError, KeyError, TypeError):
+        return 0
+
+
+def why(proc, stages):
+    """Stage markers go to disk: a pipe is block-buffered and terminate() throws it away."""
+    reached = read(stages).strip().replace("\n", " > ") if os.path.isfile(stages) else "nothing"
+    try:
+        proc.terminate()
+        out, err = proc.communicate(timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        proc.kill()
+        out, err = "", ""
+    tail = (err or out or "").strip().splitlines()
+    return "reached [%s], last line: %s" % (reached, tail[-1][:160] if tail else "none")
+
+
+def gw_routes(r, port):
+    code, head, body = http(port, "/healthz")
+    r.check(code == 200 and body.get("ok"), "gateway /healthz: %d" % code)
+    code, head, body = http(port, "/")
+    r.check(code == 200, "gateway /: %d" % code)
+    r.check("text/html" in head.get("Content-Type", ""), "gateway /: not html")
+    code, head, _ = http(port, "/app.js")
+    r.check(code == 200 and "javascript" in head.get("Content-Type", ""),
+            "gateway /app.js: %d" % code)
+    code, _, body = http(port, "/api/state")
+    r.check(code == 200, "gateway /api/state: %d" % code)
+    for key in GW_KEYS:
+        r.check(key in body, "/api/state: no %s" % key)
+    r.check([t["name"] for t in body.get("tools", [])] == GW_TOOLS, "/api/state: tool set drift")
+    code, _, body = http(port, "/v1/models")
+    r.check(code == 200 and body.get("object") == "list", "gateway /v1/models: %d" % code)
+    r.check(http(port, "/nope")[0] == 404, "gateway: unknown route is not a 404")
+
+
+def gw_mcp(r, port):
+    code, _, body = http(port, "/mcp", {"jsonrpc": "2.0", "id": 1, "method": "initialize"})
+    r.check(code == 200, "mcp initialize: %d" % code)
+    r.check((body.get("result") or {}).get("protocolVersion") == "2024-11-05",
+            "mcp initialize: no protocol version")
+    code, _, body = http(port, "/mcp", {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+    tools = (body.get("result") or {}).get("tools") or []
+    r.check(code == 200 and len(tools) == 10, "mcp tools/list: %d tools" % len(tools))
+    r.check(all(t.get("inputSchema") for t in tools), "mcp: a tool has no input schema")
+    code, _, body = http(port, "/mcp", {"jsonrpc": "2.0", "method": "notifications/initialized"})
+    r.check(code == 202, "mcp notification: %d, expected 202" % code)
+    code, _, body = http(port, "/mcp", {"jsonrpc": "2.0", "id": 3, "method": "nope"})
+    r.check((body.get("error") or {}).get("code") == -32601, "mcp: unknown method not rejected")
+    r.check(http(port, "/mcp", method="GET")[0] == 405, "mcp: GET should say post instead")
+
+
+def gw_proxy(r, port, seen):
+    secret = "AKIA" + "1234567890ABCDEF"
+    dump = "\n".join("log line %d" % i for i in range(400))
+    msgs = [{"role": "user", "content": "fix the test\n" + dump},
+            {"role": "user", "content": "fix the test\n" + dump},
+            {"role": "user", "content": "my key is " + secret}]
+    code, head, body = http(port, "/v1/chat/completions", {"model": "m", "messages": msgs})
+    r.check(code == 200, "proxy chat: %d %s" % (code, json.dumps(body)[:120]))
+    r.check(head.get("X-Devgraft-Provider") == "groq", "proxy: provider header missing")
+    text = ((body.get("choices") or [{}])[0].get("message") or {}).get("content")
+    r.check(text == "ready", "proxy: upstream answer not returned")
+    sent = json.loads(read(seen))
+    out = json.dumps(sent)
+    r.check(sent["messages"][0]["role"] == "system", "proxy: no system message injected")
+    r.check("devgraft senior engineering rules" in sent["messages"][0]["content"],
+            "proxy: injected message is not the rule set")
+    r.check(secret not in out, "proxy: a secret reached the upstream")
+    r.check("[redacted aws access key]" in out, "proxy: secret not replaced in place")
+    r.check("[devgraft trimmed" in out, "proxy: long dump not compressed")
+    r.check(len(sent["messages"]) == 3, "proxy: duplicate message not collapsed")
+
+
+def gw_anthropic(r, port):
+    code, _, body = http(port, "/v1/messages",
+                         {"model": "m", "max_tokens": 32,
+                          "messages": [{"role": "user", "content": "hello"}]})
+    r.check(code == 200, "proxy messages: %d" % code)
+    r.check(body.get("type") == "message" and body.get("role") == "assistant",
+            "proxy: anthropic shape not returned to an anthropic client")
+    blocks = body.get("content") or []
+    r.check(blocks and blocks[0].get("text") == "ready", "proxy: anthropic content block")
+    code, _, body = http(port, "/v1/chat/completions", {"model": "m"})
+    r.check(code == 400, "proxy: a body with no messages should be a 400, got %d" % code)
+
+
+def gw_guard(r, port, home, cwd):
+    code, _, body = http(port, "/api/configure/claude", {})
+    r.check(code == 200 and body.get("ok"), "configure claude: %d" % code)
+    target = os.path.join(home, ".claude", "settings.json")
+    if r.check(os.path.isfile(target), "configure: settings.json not written"):
+        env = json.loads(read(target)).get("env") or {}
+        r.check(str(port) in env.get("ANTHROPIC_BASE_URL", "") or "20129"
+                in env.get("ANTHROPIC_BASE_URL", ""), "configure: no base url written")
+        r.check(env.get("ANTHROPIC_AUTH_TOKEN", "").startswith("devgraft-local-"),
+                "configure: no local token written")
+    code, _, _ = http(port, "/api/configure/nope", {})
+    r.check(code == 200, "configure: unknown tool should answer, not crash")
+    r.check(http(port, "/api/configure/claude")[0] == 404,
+            "configure: a GET must not mutate config")
+    r.check('api("/api/configure/" + tool.name, {})'
+            in read(os.path.join(ROOT, "dashboard", "app.js")),
+            "dashboard: configure button does not send a post body")
+    code, _, body = http(port, "/api/guardrails", {"redact": False})
+    r.check(code == 200 and body["guardrails"]["redact"] is False, "guardrails: toggle ignored")
+    http(port, "/api/guardrails", {"redact": True})
+    code, _, _ = http(port, "/api/state", headers={"Origin": "http://evil.example"})
+    r.check(code == 403, "gateway: a cross-origin request was not refused (%d)" % code)
+    r.check(not os.listdir(cwd), "gateway leaked files into the working directory: %s"
+            % os.listdir(cwd))
+
+
+def dash_static(r):
+    for rel in DASH:
+        path = os.path.join(ROOT, *rel.split("/"))
+        r.check(os.path.isfile(path), "%s: missing" % rel)
+    html = read(os.path.join(ROOT, "dashboard", "index.html"))
+    js = read(os.path.join(ROOT, "dashboard", "app.js"))
+    r.check('src="app.js"' in html, "dashboard: app.js not loaded")
+    remote = [u for u in re.findall(r"https?://[^\s\"'<>)]+", html)
+              if "localhost" not in u and "github.com/Lingu17" not in u]
+    r.check(not remote, "dashboard: offline tool pulls a remote asset %s" % remote[:1])
+    for ident in ("m-req", "m-saved", "m-secrets", "m-findings", "tools", "providers", "rails",
+                  "local-key", "base-url", "mcp-url"):
+        r.check('id="%s"' % ident in html, "dashboard: no #%s" % ident)
+    for key in ("/api/state", "/api/configure/", "/api/guardrails", "/api/provider",
+                "/api/key/rotate"):
+        r.check(key in js, "dashboard: %s never called" % key)
+    r.check("aria-pressed" in js and "aria-label" in js, "dashboard: switches are not labelled")
+    r.check("execCommand" in js, "dashboard: no clipboard fallback for an insecure origin")
+
+
+def gw_cli(r, work):
+    home = os.path.join(work, "cli_home")
+    os.makedirs(home, exist_ok=True)
+    env = {"PYTHONPATH": ROOT, "HOME": home, "USERPROFILE": home,
+           "DEVGRAFT_HOME": os.path.join(home, ".devgraft"), "DEVGRAFT_NO_BROWSER": "1"}
+    out = run([sys.executable, "-m", "devgraft", "configure", "all"], cwd=work, env=env)
+    r.check(out.returncode == 0, "cli configure all: exit %d" % out.returncode)
+    r.check(out.stdout.count("create") >= 6, "cli configure all: too few files written")
+    out = run([sys.executable, "-m", "devgraft", "run", "nope"], cwd=work, env=env)
+    r.check(out.returncode == 2, "cli run: unknown tool should exit 2, got %d" % out.returncode)
+    out = run([sys.executable, "-m", "devgraft", "doctor"], cwd=work, env=env)
+    r.check(out.returncode == 1, "cli doctor: a dead gateway should fail")
+    r.check("gateway" in out.stdout and "providers" in out.stdout, "cli doctor: rows missing")
+    probe = '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n'
+    out = run([sys.executable, "-m", "devgraft", "--mcp"], cwd=work, env=env, stdin=probe)
+    r.check(out.returncode == 0, "cli --mcp: exit %d" % out.returncode)
+    r.check('"tools"' in out.stdout, "cli --mcp: no tool list on stdio")
+
+
+def packaging(r):
+    docker = read(os.path.join(ROOT, "Dockerfile"))
+    for key in ["FROM python:3.12-slim", "pip install", "EXPOSE 20129", "USER devgraft",
+                "HEALTHCHECK", 'CMD ["devgraft", "serve"']:
+        r.check(key in docker, "Dockerfile: missing %s" % key)
+    r.check("DEVGRAFT_HOST=0.0.0.0" in docker, "Dockerfile: container host not set")
+    r.check("DEVGRAFT_ROOT=/opt/devgraft" in docker, "Dockerfile: shipped tree not named")
+    gwsrc = read(os.path.join(ROOT, "devgraft", "gateway.py"))
+    r.check('os.environ.get("DEVGRAFT_ROOT")' in gwsrc, "gateway: no root override for an image")
+    r.check('DEVGRAFT_PORT_FILE' in gwsrc and "def announce" in gwsrc,
+            "gateway: no port file for a supervisor to read")
+    r.check("socketserver.TCPServer.server_bind" in gwsrc,
+            "gateway: bind still resolves the host fqdn")
+    r.check("127.0.0.1:20129:20129" in docker, "Dockerfile: no loopback publish note")
+    gw = read(os.path.join(ROOT, "devgraft", "gateway.py"))
+    r.check('os.environ.get("DEVGRAFT_HOST", "127.0.0.1")' in gw,
+            "gateway: default bind is not loopback")
+    readme = read(os.path.join(ROOT, "README.md"))
+    for key in ["npm install -g devgraft", "uv tool install devgraft", "localhost:20129/v1",
+                "devgraft configure claude", "devgraft run claude", "Supported CLIs and IDEs",
+                "assets/dashboard.png", "devgraft --mcp"]:
+        r.check(key in readme, "README.md: missing %s" % key)
+    r.check(os.path.isfile(os.path.join(ROOT, "assets", "dashboard.png")),
+            "assets/dashboard.png: preview missing")
+
+
+def v8_audit(r, work):
+    t, f = r.total, len(r.fails)
+    proc, port, cwd, home, seen, err = boot(work)
+    if not r.check(port != 0, "gateway did not come up: %s" % err):
+        r.mark("v8.0 gateway, proxy, dashboard, and packaging", t, f)
+        return
+    try:
+        r.link("http routes", "dashboard, state, models, and a real 404",
+               lambda: gw_routes(r, port))
+        r.link("mcp over http", "initialize, ten tools, notifications, bad method",
+               lambda: gw_mcp(r, port))
+        r.link("openai proxy", "inject, compress, redact, and answer",
+               lambda: gw_proxy(r, port, seen))
+        r.link("anthropic proxy", "native shape back to an anthropic client",
+               lambda: gw_anthropic(r, port))
+        r.link("api and isolation", "configure writes, toggles hold, no workspace leak",
+               lambda: gw_guard(r, port, home, cwd))
+    finally:
+        proc.terminate()
+        proc.wait(timeout=10)
+    r.link("dashboard assets", "offline, labelled, and wired to every endpoint",
+           lambda: dash_static(r))
+    r.link("gateway cli", "configure, run, doctor, and stdio mcp", lambda: gw_cli(r, work))
+    r.link("packaging", "docker, npm, uv, and the quick start", lambda: packaging(r))
+    r.mark("v8.0 gateway, proxy, dashboard, and packaging", t, f)
+
+
 def write_report(r, secs):
     lines = ["# devgraft Verification Report", "",
              "Created by Lingraj. Generated by `python3 tests/verify.py`.", "",
@@ -2563,6 +2901,7 @@ def main():
         v51_audit(r, work)
         v6_audit(r, work)
         v7_audit(r, work)
+        v8_audit(r, work)
         sandbox_sim(r, work)
         rag_audit(r, work)
         idempotency(r, work)

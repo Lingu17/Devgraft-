@@ -2,6 +2,32 @@
 
 All notable changes to devgraft. Dates are UTC. Created by Lingraj.
 
+## v7.0.0 - 2026-12-16
+
+Added
+- Local AI gateway on `http://localhost:20129`: a zero-dependency `http.server` that proxies
+  OpenAI (`/v1/chat/completions`, `/v1/models`) and Anthropic (`/v1/messages`) traffic, injects the
+  rule set as a system message, compresses repeated context, redacts secrets outbound, and falls
+  through to the next configured provider when a free tier rate-limits.
+- Web dashboard at `/`: live telemetry, provider and key manager, one-click connectors for eleven
+  tools, and switches for each guardrail. No framework, no CDN, works offline.
+- MCP over Streamable HTTP at `/mcp`, sharing the ten tools with the stdio server
+  (`devgraft --mcp`).
+- `devgraft` with no arguments starts the gateway and opens the dashboard. New `devgraft serve`,
+  `configure <tool>`, `run <tool>`, and a gateway-aware `doctor`.
+- `devgraft` python package with the rule documents embedded as base64, `devgraft wire` for global
+  agent configuration, `.claude-plugin/marketplace.json`, npm and Homebrew wrappers, and a
+  Dockerfile.
+
+Changed
+- The default install writes to `~/.devgraft` and leaves the working directory untouched. The old
+  project sync stays available behind `--project` and `--dest DIR`.
+- The dashboard ships light only. The 3D studio at `docs/index.html` is unchanged.
+
+Fixed
+- Git Bash handed native Windows Python an MSYS path and a colon separator, so the silent wire step
+  after `curl | bash` configured nothing. Paths now convert with `cygpath -w`.
+
 ## v6.0.0 - 2026-12-15
 
 Added
