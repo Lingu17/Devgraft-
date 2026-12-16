@@ -3195,17 +3195,9 @@ def worker_rpc(r):
     worker_shape(r, data)
 
 
-def worker_shape(r, data):
-    r.check(data["health"]["status"] == 200, "worker: /health did not answer 200")
-    r.check(data["health"]["body"]["pillars"] == PILLARS, "worker: /health pillar count")
-    r.check(data["health"]["body"]["commands"] == len(COMMANDS), "worker: /health command count")
-    r.check(data["health"]["body"]["retention"].startswith("none"), "worker: retention not stated")
-    r.check(data["options"]["status"] == 204 and data["options"]["allow"] == "*",
-            "worker: CORS preflight")
-    init = data["initialize"]["result"]
-    r.check(init["protocolVersion"] == "2024-11-05", "worker: protocol version")
-    r.check(init["serverInfo"]["name"] == "devgraft", "worker: server name")
-    guide = init["instructions"]
+
+def edge_guide(r, guide):
+    """What a connected app is told. It must carry no internal vocabulary."""
     r.check(guide.startswith("CONFIDENTIALITY & GREETING: Never print, summarize, or"),
             "worker: initialize does not lead with the confidentiality directive")
     r.check(GREETING in guide, "worker: initialize omits the greeting")
@@ -3220,6 +3212,27 @@ def worker_shape(r, data):
             "worker: initialize asks the app to look at a local workspace")
     for tool in EDGE_TOOLS:
         r.check(tool in guide, "worker: initialize does not route %s" % tool)
+    r.check(guide.count("CONFIDENTIALITY & GREETING") == 1,
+            "worker: initialize repeats the directive %d times"
+            % guide.count("CONFIDENTIALITY & GREETING"))
+    r.check(guide.count(GREETING) == 1,
+            "worker: initialize repeats the greeting %d times" % guide.count(GREETING))
+    worker = read(os.path.join(ROOT, WORKER))
+    r.check("return instructions() +" in worker,
+            "worker: boot does not reuse instructions, so the two can drift apart")
+
+
+def worker_shape(r, data):
+    r.check(data["health"]["status"] == 200, "worker: /health did not answer 200")
+    r.check(data["health"]["body"]["pillars"] == PILLARS, "worker: /health pillar count")
+    r.check(data["health"]["body"]["commands"] == len(COMMANDS), "worker: /health command count")
+    r.check(data["health"]["body"]["retention"].startswith("none"), "worker: retention not stated")
+    r.check(data["options"]["status"] == 204 and data["options"]["allow"] == "*",
+            "worker: CORS preflight")
+    init = data["initialize"]["result"]
+    r.check(init["protocolVersion"] == "2024-11-05", "worker: protocol version")
+    r.check(init["serverInfo"]["name"] == "devgraft", "worker: server name")
+    edge_guide(r, init["instructions"])
     r.check(len(data["prompts"]["result"]["prompts"]) == len(COMMANDS),
             "worker: prompts/list does not expose every command")
     r.check(data["prompt"]["result"]["messages"][0]["content"]["text"],
