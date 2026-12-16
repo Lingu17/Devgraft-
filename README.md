@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/license-MIT-97a3b6?style=flat-square" alt="MIT license">
 </p>
 
-<h1 align="center">devgraft</h1>
+<h1 align="center">Devgraft</h1>
 
 <p align="center">
   <b>Senior engineering instincts, grafted onto every AI agent you already use.</b><br>

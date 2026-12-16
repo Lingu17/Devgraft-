@@ -146,9 +146,11 @@ WEB_INSTALL = [("npm", "npm install -g devgraft"),
                ("pipx", "pipx install devgraft"),
                ("Homebrew", "brew install Lingu17/tap/devgraft"),
                ("Docker", "docker run -p 127.0.0.1:20129:20129 devgraft")]
-FULLBLEED = ["max-width:1120px", "padding:0 clamp(20px,4vw,40px)",
-             "grid-template-columns:minmax(0,1.05fr)", ".wrap", ".hero", ".facts"]
-NO_CLAMP = ["hero-stage", "stageShift", "rig.position.x", "max-width:1240px"]
+FULLBLEED = ["max-width:min(1560px,100%)", "padding:0 clamp(20px,4vw,64px)",
+             "grid-template-columns:minmax(0,1.05fr)", ".wrap", ".hero", ".facts",
+             "min-height:clamp(520px,72vh,760px)"]
+NO_CLAMP = ["hero-stage", "stageShift", "rig.position.x", "max-width:1240px",
+            "max-width:1120px"]
 CHAT_APPS = [("Claude", "https://claude.ai", "Project Instructions"),
              ("ChatGPT", "https://chatgpt.com", "Settings -> Personalization -> Custom Instructions"),
              ("Gemini", "https://gemini.google.com", "Gems -> New Gem -> Instructions"),
@@ -555,6 +557,29 @@ def web_rules(r, text):
         r.check(spot in text, "web: paste location %s missing" % spot)
 
 
+def web_brand(r, text):
+    """Devgraft is the product name. devgraft is the command. The page must not mix them up."""
+    r.check("<title>Devgraft" in text, "web: title does not use the product name")
+    r.check(text.count("> Devgraft</span>") >= 2, "web: brand not capitalised in the wordmark")
+    for shell in ("npm install -g devgraft", "uv tool install devgraft", "pipx install devgraft",
+                  "brew install Lingu17/tap/devgraft", "devgraft configure ", "devgraft run ",
+                  "devgraft doctor", "devgraft --mcp", "~/.devgraft"):
+        r.check(shell in text, "web: %s was capitalised and would not run" % shell)
+    for broken in ("-g Devgraft", "install Devgraft", "~/.Devgraft", "Devgraft configure",
+                   "Devgraft doctor", "Devgraft --mcp"):
+        r.check(broken not in text, "web: %s is not a runnable command" % broken)
+
+
+def web_author(r, text):
+    """A product page says who made it and where everything lives."""
+    for key in ("Lingraj Malipatil", "Creator and maintainer", "github.com/Lingu17",
+                "MIT licensed", "Built by", "foot-grid", "foot-bar"):
+        r.check(key in text, "web: footer missing %s" % key)
+    for link in ("README.md", "CHANGELOG.md", "VERIFICATION_REPORT.md", "/issues"):
+        r.check(link in text, "web: footer does not link %s" % link)
+    r.check("&copy; 2026 Lingraj Malipatil" in text, "web: no copyright line")
+
+
 def web_numbers(r, text):
     """Every figure on the page has to be one the repository can back."""
     pillars = re.findall(r"^Pillar (\d+) \(([^)]+)\)", read(os.path.join(ROOT, "AGENTS.md")), re.M)
@@ -613,6 +638,10 @@ def web_audit(r):
            lambda: web_tools(r, text))
     r.link("pasted rules", "the shipped file, with every app and paste spot",
            lambda: web_rules(r, text))
+    r.link("brand and commands", "Devgraft reads as the product, devgraft stays runnable",
+           lambda: web_brand(r, text))
+    r.link("author footer", "who built it, and where the project lives",
+           lambda: web_author(r, text))
     r.link("stated figures", "every number traced to a file in the repository",
            lambda: web_numbers(r, text))
     r.link("zero fetch prompts", "no remote read for any app to refuse",
