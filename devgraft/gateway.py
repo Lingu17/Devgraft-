@@ -193,6 +193,7 @@ class Handler(BaseHTTPRequestHandler):
         return True
 
     def body(self):
+        self.body_read = True
         size = int(self.headers.get("Content-Length") or 0)
         if size <= 0 or size > MAX_BODY:
             return {}
@@ -200,6 +201,17 @@ class Handler(BaseHTTPRequestHandler):
             return json.loads(self.rfile.read(size).decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
             return {}
+
+    def drain(self):
+        """An unread body stays in the socket and corrupts the next keep-alive request."""
+        if getattr(self, "body_read", False):
+            return
+        size = int(self.headers.get("Content-Length") or 0)
+        while size > 0:
+            chunk = self.rfile.read(min(size, 65536))
+            if not chunk:
+                break
+            size -= len(chunk)
 
     def send_raw(self, code, data, ctype):
         self.send_response(code)
@@ -298,8 +310,15 @@ class Handler(BaseHTTPRequestHandler):
         return False
 
     def do_POST(self):
+        self.body_read = False
         if not self.local_only():
             return
+        try:
+            self.route_post()
+        finally:
+            self.drain()
+
+    def route_post(self):
         route = urlparse(self.path).path.rstrip("/") or "/"
         if route == "/v1/chat/completions":
             self.chat("openai")
