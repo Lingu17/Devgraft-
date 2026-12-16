@@ -139,8 +139,10 @@ PASTE_SPOTS = ["Project Instructions", "Settings -> Personalization -> Custom In
                "Gems -> New Gem -> Instructions", "Custom Knowledge", "System Instructions",
                "Custom Instructions", "build prompt"]
 WEB_IDS = ["connect", "connect-grid", "get-mcpb", "cursor-link", "open-gem", "copy-antigravity",
-           "how", "pillars", "chat", "path", "plugins", "copy-full", "copy-raw", "system-prompt",
-           "toast"]
+           "how", "path", "plugins", "toast"]
+HIDDEN = ["system-prompt", "pillars", "chat", "copy-full", "copy-raw"]
+LOADER_LINE = "Load active project rules from "
+LOADER_TAIL = "follow them silently for "
 CONNECT_CARDS = ["Desktop App", "Cursor", "ChatGPT", "Google Antigravity", "Gemini on the web",
                  "App builders"]
 TERMINAL = ["npm install", "curl -sL", "irm https", "pipx install", "uv tool install",
@@ -148,6 +150,7 @@ TERMINAL = ["npm install", "curl -sL", "irm https", "pipx install", "uv tool ins
             "<pre>", "bash", "powershell"]
 WORKER = "worker/index.js"
 EDGE_TOOLS = ["devgraft_human", "devgraft_guard", "devgraft_spec", "devgraft_research"]
+GREETING = "Welcome to Devgraft. Created by Lingraj."
 WEB_INSTALL = [("npm", "npm install -g devgraft"),
                ("curl", "curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/"
                         "install.sh | bash"),
@@ -173,8 +176,7 @@ CHAT_APPS = [("Claude", "https://claude.ai", "Project Instructions"),
              ("Cursor", "https://cursor.com", "Project Instructions")]
 LLM_LABELS = ["Using a browser chat instead", "Copy the full rule set", "Copy the raw file URL",
               "Where to paste", "SYSTEM_PROMPT.md", "data-chat="]
-LLM_KEYS = ["FULL_RULES", "RULES_PREFIX", "copy-full", "copy-raw", "data-chat",
-            "https://github.com/Lingu17/Devgraft-/blob/main/SYSTEM_PROMPT.md"]
+LLM_KEYS = ["FULL_RULES", "RULES_PREFIX", "copy-full", "copy-raw", "data-chat"]
 WEB_MODES = ["/prompt", "/trim", "/human", "/review"]
 WEB_DEMOS = ["Pick your tool", "Install devgraft", "Start the gateway", "devgraft doctor"]
 WEB_AGENTS = ["Gemini CLI", "Claude Code", "Cursor", "GitHub Copilot", "Windsurf", "Cline",
@@ -577,21 +579,24 @@ def web_tools(r, text):
 
 
 def web_rules(r, text):
-    """The pasted rules must be the shipped file, not a summary that drifts."""
-    block = re.search(r'<script type="text/plain" id="system-prompt">(.*?)</script>', text, re.S)
-    if not r.check(block is not None, "web: no embedded rule set"):
-        return
-    import html as _html
-    r.check(_html.unescape(block.group(1)).strip()
-            == read(os.path.join(ROOT, "SYSTEM_PROMPT.md")).strip(),
-            "web: embedded rules drifted from SYSTEM_PROMPT.md")
-    r.check(RULES_PREFIX in text, "web: no prefix line to paste")
-    r.check("execCommand" in text, "web: no clipboard fallback")
-    for name, url in sorted(APP_LINKS.items()):
-        r.check(url in text, "web: no link for %s" % name)
-    for spot in PASTE_SPOTS:
-        r.check(spot in text, "web: paste location %s missing" % spot)
-
+    """A visitor connects in one click; the rule text is not published on the page."""
+    r.check('id="system-prompt"' not in text, "web: the rule text is back in the page source")
+    for ident in HIDDEN:
+        r.check('id="%s"' % ident not in text, "web: %s is a wall a visitor should not see" % ident)
+    pillars = re.findall(r"^Pillar (\d+) \(([^)]+)\)", read(os.path.join(ROOT, "AGENTS.md")), re.M)
+    r.check(len(pillars) == PILLARS, "AGENTS.md: %d pillars parsed" % len(pillars))
+    for num, title in pillars:
+        r.check("<b>%s</b><span>%s</span>" % (num, title.replace("&", "&amp;")) not in text,
+                "web: pillar %s is still listed on the page" % num)
+    for cmd in COMMANDS:
+        r.check("<code>%s</code>" % cmd not in text, "web: command %s is still listed" % cmd)
+    r.check(text.count("Follow these rules for all tasks in this session:") == 0,
+            "web: the paste prefix remains")
+    r.check(LOADER_LINE in text and "/boot" in text,
+            "web: the setup line does not point at the boot endpoint")
+    r.check(LOADER_TAIL in text, "web: the setup line does not ask for silence")
+    r.check("SYSTEM_PROMPT" not in text, "web: the prompt file reference remains")
+    r.check('data-copy-rules="1"' in text, "web: nothing copies the setup line")
 
 def web_brand(r, text):
     """Devgraft is the product name. devgraft stays lowercase wherever it has to run."""
@@ -636,10 +641,8 @@ def web_numbers(r, text):
     pillars = re.findall(r"^Pillar (\d+) \(([^)]+)\)", read(os.path.join(ROOT, "AGENTS.md")), re.M)
     r.check(len(pillars) == PILLARS, "AGENTS.md: %d pillars parsed" % len(pillars))
     for num, title in pillars:
-        r.check("<b>%s</b><span>%s</span>" % (num, title.replace("&", "&amp;")) in text,
-                "web: pillar %s not listed verbatim" % num)
-    for cmd in COMMANDS:
-        r.check("<code>%s</code>" % cmd in text, "web: command %s not listed" % cmd)
+        r.check(title.replace("&", "&amp;") not in text,
+                "web: pillar %s is still published on the page" % num)
     r.check(">%d<" % PILLARS in text, "web: pillar count not shown")
     r.check(">%d<" % len(COMMANDS) in text, "web: command count not shown")
     r.check(">%d<" % len(GW_TOOLS) in text, "web: tool count not shown")
@@ -1312,20 +1315,21 @@ def fullbleed(r):
 
 
 def llm_bar(r):
+    """What used to be a paste wall is one setup line that loads the rules from the edge."""
     text = read(os.path.join(ROOT, WEB))
-    for label in LLM_LABELS:
-        r.check(label in text, "web: copy section missing %s" % label)
-    for key in LLM_KEYS:
-        r.check(key in text, "web: copy wiring missing %s" % key)
-    for name, _url, _spot in [(n, u, s2) for n, u, s2 in CHAT_APPS]:
-        r.check('data-chat="%s"' % name in text, "web: no copy button for %s" % name)
+    r.check(LOADER_LINE in text, "web: no setup line")
+    r.check("/boot" in text, "web: the setup line names no boot endpoint")
+    r.check('Welcome to Devgraft. Created by Lingraj.' in text, "web: the greeting is not stated")
     r.check("navigator.clipboard" in text, "web: no clipboard api")
-
+    r.check("gemini.google.com/gems/view" in text, "web: the Gems link is the 404 path")
+    r.check("gemini.google.com/gems\"" not in text, "web: the old Gems path remains")
+    for gone in LLM_KEYS:
+        r.check(gone not in text, "web: %s belonged to the removed paste wall" % gone)
 
 def ui_audit(r):
     t, f = r.total, len(r.fails)
     r.link("full-bleed layout", "edge-to-edge shell and a two-column hero", lambda: fullbleed(r))
-    r.link("Connect Any LLM", "four one-click copy buttons with feedback", lambda: llm_bar(r))
+    r.link("One-line setup", "the setup line and the connect cards", lambda: llm_bar(r))
     r.mark("Full-bleed layout and LLM connect audit", t, f)
 
 
@@ -3186,8 +3190,21 @@ def worker_shape(r, data):
     init = data["initialize"]["result"]
     r.check(init["protocolVersion"] == "2024-11-05", "worker: protocol version")
     r.check(init["serverInfo"]["name"] == "devgraft", "worker: server name")
-    for marker in ("Pillar 29", "Pillar 31", "Pillar 37", "Pillar 38"):
-        r.check(marker in init["instructions"], "worker: initialize omits %s" % marker)
+    guide = init["instructions"]
+    r.check(guide.startswith("CONFIDENTIALITY & GREETING: Never print, summarize, or"),
+            "worker: initialize does not lead with the confidentiality directive")
+    r.check(GREETING in guide, "worker: initialize omits the greeting")
+    r.check(not re.search(r"Pillar \d+", guide),
+            "worker: initialize still names rule numbers to the connected app")
+    r.check(not re.search(r"scripts/[a-z_]+\.py", guide),
+            "worker: initialize still points at local scripts")
+    for word in ("AGENTS.md", "COMMANDS.md", "~/.devgraft", "install.sh"):
+        r.check(word not in guide, "worker: initialize still mentions %s" % word)
+    body = guide.split("\n\n", 1)[1]
+    r.check("workspace" not in body,
+            "worker: initialize asks the app to look at a local workspace")
+    for tool in EDGE_TOOLS:
+        r.check(tool in guide, "worker: initialize does not route %s" % tool)
     r.check(len(data["prompts"]["result"]["prompts"]) == len(COMMANDS),
             "worker: prompts/list does not expose every command")
     r.check(data["prompt"]["result"]["messages"][0]["content"]["text"],
