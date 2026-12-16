@@ -1,0 +1,13 @@
+{
+  "name": "devgraft",
+  "owner": {
+    "name": "Lingraj"
+  },
+  "plugins": [
+    {
+      "name": "devgraft",
+      "source": "./",
+      "version": "6.0.0"
+    }
+  ]
+}

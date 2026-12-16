@@ -8,11 +8,11 @@
   ],
   "mcpServers": {
     "devgraft": {
-      "command": "python3",
+      "command": "devgraft",
       "args": [
-        "mcp/server.py"
+        "mcp",
+        "serve"
       ],
-      "cwd": "${extensionPath}",
       "timeout": 30000
     }
   }
