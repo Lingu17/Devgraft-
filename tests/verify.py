@@ -642,7 +642,7 @@ def one_svg(r, rel):
         r.check(bool(root.get("aria-label")), "%s: no aria-label" % rel)
         r.check(root.find("{http://www.w3.org/2000/svg}title") is not None, "%s: no title" % rel)
         r.check(root.find("{http://www.w3.org/2000/svg}desc") is not None, "%s: no desc" % rel)
-    for key in ["<style>", "@keyframes", "prefers-reduced-motion", "#05070c",
+    for key in ["<style>", "@keyframes", "prefers-reduced-motion", "#ffffff",
                 "linearGradient", "feDropShadow"]:
         r.check(key in text, "%s: missing %s" % (rel, key))
     body = text.replace('xmlns="http://www.w3.org/2000/svg"', "")
@@ -653,10 +653,15 @@ def one_svg(r, rel):
 def hero_audit(r):
     for rel in sorted(SVG_SPECS):
         one_svg(r, rel)
+        art = read(os.path.join(ROOT, rel))
+        for dark in ("#0b111c", "#0f1623", "#161f30", "#05070c", "#38bdf8"):
+            r.check(dark not in art, "%s: dark palette colour %s remains" % (rel, dark))
     text = read(os.path.join(ROOT, HERO))
-    for key in ["#38bdf8", "#34d399", "devgraft", "Created by Lingraj",
+    for key in ["#0f7f74", "#067647", "devgraft", "Created by Lingraj",
                 "Senior Engineering Instincts"]:
         r.check(key in text, "hero: missing %s" % key)
+    for dark in ("#38bdf8", "#0b111c", "#161f30", "#05070c"):
+        r.check(dark not in text, "hero: dark palette colour %s remains" % dark)
     for anim in ["jit1", "flow", "spin", "breathe", "pulse"]:
         r.check("@keyframes " + anim in text, "hero: missing animation %s" % anim)
     readme = read(os.path.join(ROOT, "README.md"))
