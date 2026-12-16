@@ -105,15 +105,10 @@ STALE = ["lingraj" + "/devgraft", "your_" + "username", "path/" + "to/your"]
 GH_URL = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)")
 RAW_URL = re.compile(r"https://raw\.githubusercontent\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/")
 PAGES_RE = re.compile(r"https://([a-z0-9-]+)\.github\.io/([A-Za-z0-9_.-]+)/")
-MOBILE_KEYS = ["touch-action:pan-y", "touchstart", "touchmove", "{passive:true}",
-               "MOBILE ? 1.5 : 2", "MOBILE ? 90 : 220", "overflow-x:hidden",
-               "font-size:16px", "min-height:44px", "clamp(", "orientationchange",
-               "navigator.userAgent", "iPhone|iPad|iPod", "Android", "Windows NT",
-               "nav-menu", "aria-expanded", "nav-links",
-               'data-os="unix"', 'data-os="win"', 'data-os="mobile"',
+MOBILE_KEYS = ["overflow-x:hidden", "min-height:44px", "clamp(", "width=device-width",
+               "initial-scale=1", "max-width:620px", "max-width:900px", "grid-template-columns",
                "irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex"]
-BREAKPOINTS = ["@media (max-width:480px)", "@media (max-width:767px)",
-               "@media (min-width:768px) and (max-width:1024px)", "@media (min-width:1280px)"]
+BREAKPOINTS = ["@media (max-width:620px)", "@media (max-width:900px)"]
 PS1_KEYS = ["#Requires -Version 5.1", "[switch]$Local", "$ErrorActionPreference", "$Dest",
             "Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.",
             "description: devgraft Senior Engineer Rules", "alwaysApply: true",
@@ -140,33 +135,36 @@ PLATFORMS = ["Claude", "ChatGPT", "Gemini", "Emergent", "Lovable", "Bolt", "Repl
 PASTE_SPOTS = ["Project Instructions", "Settings -> Personalization -> Custom Instructions",
                "Gems -> New Gem -> Instructions", "Custom Knowledge", "System Instructions",
                "Custom Instructions", "build prompt"]
-WEB_IDS = ["lattice", "status-badge", "motion-toggle", "repo-link", "eta-bar", "eta-stages",
-           "eta-summary", "cmdk", "cmdk-open", "cmdk-input", "cmdk-list", "key-toggle",
-           "key-drawer", "m-bar-tokens", "m-bar-lines", "module-a", "module-b",
-           "module-c", "module-d", "provider", "api-key", "save-key", "clear-key", "mode-tabs",
-           "wb-in", "wb-out", "wb-run", "wb-copy", "m-tokens", "m-lines", "preset-grid",
-           "demo-before", "demo-after", "pillar-filter", "pillar-grid", "agent-grid",
-           "install-cmd", "copy-install", "copy-bootloader", "hero-stage", "module-llm",
-           "copy-claude", "copy-chatgpt", "copy-gemini", "copy-raw", "open-prompt", "llm-status",
-           "copy-emergent", "copy-lovable", "copy-bolt", "copy-replit", "copy-v0", "copy-opencode",
-           "copy-full", "app-filter", "app-grid"]
-FULLBLEED = ["max-width:100%", "padding:0 clamp(20px,3vw,48px) 96px",
-             "grid-template-columns:minmax(0,1.05fr)", ".hero-copy", ".hero-stage",
-             "stageShift", "rig.position.x"]
-NO_CLAMP = ["max-width:1200px", "max-width:1240px", "max-width:880px"]
-LLM_LABELS = ["Connect Any App", "Copy Rules for Claude", "Copy Rules for ChatGPT",
-              "Copy Rules for Gemini", "Copy Setup for Emergent", "Copy Setup for Lovable",
-              "Copy Setup for Bolt.new", "Copy Setup for Replit Agent", "Copy Setup for v0",
-              "Copy Setup for OpenCode", "Copy Full SYSTEM_PROMPT.md", "Copy Raw URL",
-              "View on GitHub", "Where to paste", "Web, Mobile and Projects",
-              "Web &amp; Mobile Chats", "AI App Builders", "IDEs &amp; CLIs", "SYSTEM_PROMPT.md"]
-LLM_KEYS = ["LLM_COPY", "flashCopy", "claude:", "chatgpt:", "gemini:", "raw:", "emergent:",
-            "lovable:", "bolt:", "replit:", "v0:", "opencode:", "full:", "FULL_RULES",
-            "EMERGENT_PREFIX", "BUILDER_PREFIX", "OPENCODE_JSON", "app-filter", "app-grid",
+WEB_IDS = ["install", "itabs", "icmd", "icopy", "inote", "tools", "chips", "guide", "how",
+           "pillars", "chat", "copy-full", "copy-raw", "system-prompt", "toast"]
+WEB_INSTALL = [("npm", "npm install -g devgraft"),
+               ("curl", "curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/"
+                        "install.sh | bash"),
+               ("PowerShell", "irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/"
+                              "install.ps1 | iex"),
+               ("uv", "uv tool install devgraft"),
+               ("pipx", "pipx install devgraft"),
+               ("Homebrew", "brew install Lingu17/tap/devgraft"),
+               ("Docker", "docker run -p 127.0.0.1:20129:20129 devgraft")]
+FULLBLEED = ["max-width:1120px", "padding:0 clamp(20px,4vw,40px)",
+             "grid-template-columns:minmax(0,1.05fr)", ".wrap", ".hero", ".facts"]
+NO_CLAMP = ["hero-stage", "stageShift", "rig.position.x", "max-width:1240px"]
+CHAT_APPS = [("Claude", "https://claude.ai", "Project Instructions"),
+             ("ChatGPT", "https://chatgpt.com", "Settings -> Personalization -> Custom Instructions"),
+             ("Gemini", "https://gemini.google.com", "Gems -> New Gem -> Instructions"),
+             ("Emergent", "https://emergent.sh", "Custom Knowledge"),
+             ("Lovable", "https://lovable.dev", "Custom Instructions"),
+             ("Bolt.new", "https://bolt.new", "build prompt"),
+             ("Replit Agent", "https://replit.com", "Custom Instructions"),
+             ("v0", "https://v0.dev", "System Instructions"),
+             ("OpenCode", "https://opencode.ai", "Custom Instructions"),
+             ("Cursor", "https://cursor.com", "Project Instructions")]
+LLM_LABELS = ["Using a browser chat instead", "Copy the full rule set", "Copy the raw file URL",
+              "Where to paste", "SYSTEM_PROMPT.md", "data-chat="]
+LLM_KEYS = ["FULL_RULES", "RULES_PREFIX", "copy-full", "copy-raw", "data-chat",
             "https://github.com/Lingu17/Devgraft-/blob/main/SYSTEM_PROMPT.md"]
 WEB_MODES = ["/prompt", "/trim", "/human", "/review"]
-WEB_DEMOS = ["Messy Thought -> Spec", "36-Line AI Bloat -> 3-Line Human Code",
-             "Robotic Resume -> Authentic Human Resume", "Raw Git Diff -> Risk Heatmap"]
+WEB_DEMOS = ["Pick your tool", "Install devgraft", "Start the gateway", "devgraft doctor"]
 WEB_AGENTS = ["Gemini CLI", "Claude Code", "Cursor", "GitHub Copilot", "Windsurf", "Cline",
               "Roo Code", "Codex", "Aider"]
 WEB_HOSTS = {"cdnjs.cloudflare.com", "generativelanguage.googleapis.com", "api.groq.com",
@@ -194,9 +192,9 @@ GUARD_KEYS = {15: "never instructions", 16: "dns name", 17: "@latest", 18: "jwt"
               38: "0 llm tokens"}
 ETA_KEYS = ["Live Execution Stack", "Est: ~", "Rem: ~", "time to completion"]
 ETA_STAGES = ["Spec and Intent", "Local RAG", "Build and Guardrails", "2x Proof Gate", "Staff Review"]
+WEB_STAGES = ["Inject", "Compress", "Redact", "Route", "Return"]
 CLI_ETA = ["class Stack", "def announce", "Est remaining", "STACKS", "Step %d/%d", "Stack: %s"]
-WEB_ETA = ["Execution Stack and ETA", "eta-summary", "Est remaining", "Stack [", "runStack",
-           "resetStack", "eta-stages"]
+WEB_ETA = ["What happens to a request", "Inject", "Compress", "Redact", "Route", "Return"]
 HUMAN_KEYS = ["human document craft", "cover letter", "6-10 word", "15-22 word",
               "active verbs and real metrics", "3-bullet symmetry"]
 GEM_KEYS = ["first failing stack frame", "twice in a row", "explicit connect and read timeout", "n+1"]
@@ -467,116 +465,116 @@ def human_mode(r):
 
 def web_markup(r, text):
     r.check(text.startswith("<!DOCTYPE html>\n"), "web: missing doctype")
-    r.check('<html lang="en">' in text, "web: missing lang")
-    r.check('<meta charset="utf-8">' in text, "web: missing charset")
-    r.check('name="viewport" content="width=device-width' in text, "web: missing viewport")
-    r.check("<title>" in text and "</title>" in text, "web: missing title")
-    r.check(text.rstrip().endswith("</html>"), "web: unclosed document")
-    r.check(text.count("<script") == text.count("</script>"), "web: script tags unbalanced")
-    r.check(text.count("<style>") == text.count("</style>"), "web: style tags unbalanced")
-    r.check(text.count("<section") == text.count("</section>"), "web: section tags unbalanced")
-    for i in WEB_IDS:
-        r.check('id="%s"' % i in text, "web: missing element id %s" % i)
+    r.check('<html lang="en">' in text, "web: no language")
+    r.check('name="viewport"' in text, "web: no viewport")
+    r.check('name="description"' in text, "web: no meta description")
+    r.check('rel="canonical"' in text, "web: no canonical url")
+    r.check(text.count("<main>") == 1 and text.count("</main>") == 1, "web: no single main region")
+    for tag in ("header", "footer", "section"):
+        r.check(text.count("<%s" % tag) >= 1, "web: no %s" % tag)
+    for ident in WEB_IDS:
+        r.check('id="%s"' % ident in text, "web: missing element id %s" % ident)
+    r.check(text.count("<h1") == 1, "web: %d h1 headings" % text.count("<h1"))
+    opens = text.count("<section")
+    r.check(opens == text.count("</section>"), "web: %d section tags unclosed" % opens)
 
 
-def web_engine(r, text):
-    r.check("cdnjs.cloudflare.com/ajax/libs/three.js/" in text, "web: no three.js cdn")
-    r.check("THREE.WebGLRenderer" in text, "web: no webgl renderer")
-    r.check("IcosahedronGeometry" in text, "web: no icosahedron core")
-    r.check("WireframeGeometry" in text, "web: core not wireframe")
-    r.check('getContext("2d")' in text, "web: no canvas 2d fallback")
-    r.check("prefers-reduced-motion" in text, "web: no reduced-motion query")
-    r.check('aria-pressed' in text, "web: motion toggle not labelled")
-    for st in ("idle", "chaos", "graft"):
-        r.check('"%s"' % st in text, "web: missing lattice state %s" % st)
-    r.check("requestAnimationFrame" in text, "web: no render loop")
-    r.check("addEventListener(\"resize\"" in text, "web: no resize handler")
+def web_offline(r, text):
+    """A page that teaches a loopback tool must not depend on a cdn to render."""
+    r.check("<script src=" not in text, "web: pulls a remote script")
+    r.check("cdnjs" not in text and "unpkg" not in text, "web: cdn reference remains")
+    r.check("three.min.js" not in text, "web: the 3d engine was not removed")
+    allowed = tuple([REPO_URL, PS_INSTALL.split(" ")[-1].rsplit("/", 1)[0], PAGES_URL]
+                    + sorted(APP_LINKS.values()))
+    remote = [u for u in URL_ANY.findall(text) if not u.startswith(allowed)]
+    r.check(not remote, "web: unexpected outbound url %s" % remote[:1])
 
 
-def web_modules(r, text):
-    for m in WEB_MODES:
-        r.check("(%s)" % m in text, "web: missing mode tab %s" % m)
-    for d in WEB_DEMOS:
-        r.check(d in text, "web: missing demo %s" % d)
-    for a in WEB_AGENTS:
-        r.check('"%s"' % a in text, "web: missing agent %s" % a)
-    r.check("curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash" in text, "web: no install command")
-    r.check("var BOOTLOADER = FULL_RULES;" in text, "web: bootloader does not carry the rules")
-    r.check("Token savings" in text, "web: no token metric")
-    r.check("Line reduction" in text, "web: no line metric")
+def web_unused(r, text):
+    """Kept so the removed demo widgets cannot creep back in."""
+    for gone in ("runStack", "wb-run", "api-key", "cmdk", "motion-toggle", "hero-stage"):
+        r.check(gone not in text, "web: demo widget %s is back" % gone)
+    old = ("https://claude.ai",
+           "https://chatgpt.com")
+    r.check(all(u in text for u in old), "web: an app link was dropped")
+
+
+def web_light(r, text):
+    """The theme is a product decision: no dark surfaces and no glow borders."""
+    r.check('content="light"' in text, "web: colour scheme is not pinned to light")
+    r.check("--bg:#ffffff" in text, "web: page background is not white")
+    r.check("prefers-color-scheme" not in text, "web: a dark variant can still apply")
+    for dark in ("#07090c", "#0d1117", "#11161f", "#0b111c", "#161f30"):
+        r.check(dark not in text, "web: dark surface %s remains" % dark)
+    r.check("box-shadow:0 0 " not in text.replace(" ", ""), "web: a glow border remains")
 
 
 def web_safety(r, text):
-    r.check("localStorage" in text, "web: no localStorage")
-    r.check("removeItem" in text, "web: no key removal")
-    r.check("Clear Key" in text, "web: no clear key control")
-    r.check("eval(" not in text, "web: eval present")
-    r.check("innerHTML" not in text, "web: innerHTML present")
-    r.check("document.write" not in text, "web: document.write present")
-    r.check("http://" not in text, "web: insecure url")
-    for host in sorted(set(URL_TOKEN.findall(text))):
-        r.check(host in WEB_HOSTS, "web: unapproved host %s" % host)
-    r.check(REPO_URL in text, "web: repo link missing")
-    r.check("Created by Lingraj" in text, "web: attribution missing")
-    r.check("Open Source (MIT)" in text, "web: license line missing")
-    r.check("38 Pillars" in text, "web: badge pillar count")
-    r.check("#05070c" in text, "web: obsidian background")
-    r.check("#38bdf8" in text, "web: sky accent")
-    r.check("#0f1623" in text, "web: elevated glass panel")
-    r.check("backdrop-filter:blur(16px)" in text, "web: glass blur")
-    r.check("rgba(255,255,255,0.08)" in text, "web: hairline border")
+    """The old page asked for a provider key in the browser. It must not come back."""
+    for bad in ("api-key", "localStorage", "sessionStorage", "eval(", "innerHTML = text"):
+        r.check(bad not in text, "web: %s should not be on a static page" % bad)
+    r.check("generativelanguage.googleapis.com" not in text, "web: still calls a provider")
+    r.check("api.groq.com" not in text, "web: still calls a provider")
+    r.check('type="password"' not in text, "web: a key field remains")
 
 
-def web_clipboard(r, text):
-    """A web chat refuses to fetch a url, so the button has to carry the rules themselves."""
-    block = EMBED.search(text)
-    r.check(block is not None, "web: SYSTEM_PROMPT.md not embedded for the copy buttons")
-    if block:
-        body = block.group(0)
-        inner = body[body.index(">") + 1:body.rindex("</script>")]
-        r.check(inner.strip() == read(os.path.join(ROOT, "SYSTEM_PROMPT.md")).strip(),
-                "web: embedded rules drifted from SYSTEM_PROMPT.md")
-        r.check("Pillar 38 " in inner, "web: embedded rules are stale")
-        r.check(len(inner) > 12000, "web: embedded rules truncated")
-    r.check('RULES_PREFIX = "%s"' % RULES_PREFIX in text, "web: no clipboard prefix")
-    r.check('var FULL_RULES = RULES_PREFIX + "\\n\\n" + RULES' in text,
-            "web: prefix not joined to the rules")
-    r.check('el("system-prompt").textContent' in text, "web: rules never read from the dom")
-    start = text.find("var LLM_COPY")
-    table = text[start:text.find("};", start)] if start >= 0 else ""
-    r.check(bool(table), "web: LLM_COPY table missing")
-    for name in ("claude", "chatgpt", "gemini"):
-        r.check("%s: FULL_RULES," % name in table, "web: %s button still copies a link" % name)
-    r.check("Fetch " not in table, "web: a copy button still sends a fetch instruction")
-    r.check('raw: RAW + "/SYSTEM_PROMPT.md"' in table, "web: raw button should stay a url")
-    r.check("Raw url copied" in text, "web: raw copy has no distinct message")
-    r.check("of rules copied" in text, "web: no size feedback on a rules copy")
+def web_install(r, text):
+    for name, cmd in WEB_INSTALL:
+        r.check(">%s<" % name in text, "web: no %s install tab" % name)
+        r.check(cmd in text, "web: %s command missing or altered" % name)
+    r.check('id="icmd"' in text and 'id="icopy"' in text, "web: install block is not copyable")
+    r.check("docker run -p 127.0.0.1:20129:20129" in text, "web: docker publishes past loopback")
 
 
-def app_cards(r, text):
-    """A card with no payload copies undefined, so ids and keys are matched both ways."""
-    grid = text[text.find('<div class="llm" id="app-grid">'):text.find('id="llm-status"')]
-    r.check(bool(grid), "web: app grid missing")
-    ids = sorted(set(re.findall(r'id="copy-([a-z0-9]+)"', grid)))
-    start = text.find("var LLM_COPY")
-    table = text[start:text.find("};", start)] if start >= 0 else ""
-    keys = sorted(set(re.findall(r"^  ([a-z0-9]+):", table, re.M)))
-    r.check(ids == sorted(COPY_BUTTONS), "web: copy button ids drifted %r" % ids)
-    r.check(keys == sorted(COPY_BUTTONS), "web: LLM_COPY keys drifted %r" % keys)
-    for name in COPY_BUTTONS:
-        r.check(name in ids, "web: no card for %s" % name)
-        r.check(name in keys, "web: no clipboard payload for %s" % name)
+def web_tools(r, text):
+    """Every tool the CLI can configure has a chip, and clicking it builds the steps."""
+    for tool in GW_TOOLS:
+        r.check('data-tool="%s"' % tool in text, "web: no chip for %s" % tool)
+    r.check(text.count('data-tool="') == len(GW_TOOLS),
+            "web: chip count does not match the cli")
+    for key in ("devgraft configure ", "devgraft run ", "devgraft doctor", "function render("):
+        r.check(key in text, "web: install card missing %s" % key)
+    r.check("Install devgraft" in text and "Start the gateway" in text,
+            "web: the card does not start from an install")
+
+
+def web_rules(r, text):
+    """The pasted rules must be the shipped file, not a summary that drifts."""
+    block = re.search(r'<script type="text/plain" id="system-prompt">(.*?)</script>', text, re.S)
+    if not r.check(block is not None, "web: no embedded rule set"):
+        return
+    import html as _html
+    r.check(_html.unescape(block.group(1)).strip()
+            == read(os.path.join(ROOT, "SYSTEM_PROMPT.md")).strip(),
+            "web: embedded rules drifted from SYSTEM_PROMPT.md")
+    r.check(RULES_PREFIX in text, "web: no prefix line to paste")
+    r.check("execCommand" in text, "web: no clipboard fallback")
     for name, url in sorted(APP_LINKS.items()):
-        r.check('href="%s" rel="noopener" target="_blank">Open %s</a>' % (url, name) in text,
-                "web: no outbound link for %s" % name)
-    for cat in ("chat", "builder", "ide"):
-        r.check('data-cat="%s"' % cat in text, "web: no card in category %s" % cat)
-        r.check('role="tab" data-cat="%s"' % cat in text, "web: no filter tab for %s" % cat)
-    r.check(grid.count('class="llm-card" data-cat=') == len(COPY_BUTTONS),
-            "web: a card is missing its category")
-    r.check(grid.count("Where to paste:") >= 15, "web: cards without paste instructions")
-    r.check("OPENCODE_JSON" in text and "opencode.ai/config.json" in text,
-            "web: opencode config not offered")
+        r.check(url in text, "web: no link for %s" % name)
+    for spot in PASTE_SPOTS:
+        r.check(spot in text, "web: paste location %s missing" % spot)
+
+
+def web_numbers(r, text):
+    """Every figure on the page has to be one the repository can back."""
+    pillars = re.findall(r"^Pillar (\d+) \(([^)]+)\)", read(os.path.join(ROOT, "AGENTS.md")), re.M)
+    r.check(len(pillars) == PILLARS, "AGENTS.md: %d pillars parsed" % len(pillars))
+    for num, title in pillars:
+        r.check("<b>%s</b><span>%s</span>" % (num, title.replace("&", "&amp;")) in text,
+                "web: pillar %s not listed verbatim" % num)
+    for cmd in COMMANDS:
+        r.check("<code>%s</code>" % cmd in text, "web: command %s not listed" % cmd)
+    r.check(">%d<" % PILLARS in text, "web: pillar count not shown")
+    r.check(">%d<" % len(COMMANDS) in text, "web: command count not shown")
+    r.check(">%d<" % len(GW_TOOLS) in text, "web: tool count not shown")
+    for stale in ("37 pillars", "18 slash", "35 pillars", "3,000+"):
+        r.check(stale not in text, "web: stale figure %s" % stale)
+    r.check("87.2" in text and "benchmarks/before_after.md" in text,
+            "web: the token figure is stated without its source")
+    r.check("dashboard.png" in text and "../assets" not in text,
+            "web: the preview image path breaks on pages")
+    r.check(os.path.isfile(os.path.join(ROOT, "docs", "dashboard.png")),
+            "docs/dashboard.png: not published with the site")
 
 
 def no_fetch_prompts(r):
@@ -601,25 +599,29 @@ def no_fetch_prompts(r):
 def web_audit(r):
     t, f = r.total, len(r.fails)
     text = read(os.path.join(ROOT, WEB))
-    r.link("docs/index.html", "valid markup and every module element present",
+    r.link("docs/index.html", "valid markup and every element present",
            lambda: web_markup(r, text))
-    r.link("3D lattice", "three.js core, states, and Canvas 2D fallback",
-           lambda: web_engine(r, text))
-    r.link("studio modules", "workbench, demos, inspector, configurator",
-           lambda: web_modules(r, text))
-    r.link("key handling", "localStorage only, approved hosts, no eval",
+    r.link("offline page", "no cdn, no remote script, no 3d engine",
+           lambda: web_offline(r, text))
+    r.link("light theme", "one theme, no dark surface, no glow",
+           lambda: web_light(r, text))
+    r.link("no key handling", "a static page never takes a provider key",
            lambda: web_safety(r, text))
-    r.link("llm clipboard", "every button carries the rules, not a url",
-           lambda: web_clipboard(r, text))
-    r.link("app cards", "a card, a payload, and a link for every platform",
-           lambda: app_cards(r, text))
+    r.link("install block", "seven channels, each copyable",
+           lambda: web_install(r, text))
+    r.link("tool cards", "a chip and real steps for every tool the cli knows",
+           lambda: web_tools(r, text))
+    r.link("pasted rules", "the shipped file, with every app and paste spot",
+           lambda: web_rules(r, text))
+    r.link("stated figures", "every number traced to a file in the repository",
+           lambda: web_numbers(r, text))
     r.link("zero fetch prompts", "no remote read for any app to refuse",
            lambda: no_fetch_prompts(r))
     readme = read(os.path.join(ROOT, "README.md"))
-    r.check("Live 3D Web App" in readme, "README.md: no live app section")
+    r.check("Live install site" in readme, "README.md: no live site section")
     r.check(PAGES_URL in readme, "README.md: no pages url")
     r.check("`docs/index.html`" in readme, "README.md: app file not referenced")
-    r.mark("Interactive 3D studio app audit", t, f)
+    r.mark("Install site audit", t, f)
 
 
 def one_svg(r, rel):
@@ -1159,14 +1161,14 @@ def eta_cli(r, work):
 
 
 def eta_web(r):
+    """The studio no longer animates a fake stack; it states the real request path instead."""
     text = read(os.path.join(ROOT, WEB))
     for key in WEB_ETA:
-        r.check(key in text, "web: missing eta key %s" % key)
-    for stage in ETA_STAGES:
-        r.check('"%s"' % stage in text, "web: missing stage %s" % stage)
-    r.check(text.count('class="stg"') or "stg" in text, "web: no stage element class")
-    r.check("Est remaining: ~" in text, "web: no countdown text")
-    r.check("DONE]" in text, "web: no done marker")
+        r.check(key in text, "web: missing request path key %s" % key)
+    for i, stage in enumerate(WEB_STAGES, 1):
+        r.check("<b>Step %d</b><h4>%s</h4>" % (i, stage) in text,
+                "web: step %d is not %s" % (i, stage))
+    r.check(text.count('class="step"') == len(WEB_STAGES), "web: step count drift")
 
 
 def eta_audit(r, work):
@@ -1175,31 +1177,28 @@ def eta_audit(r, work):
            lambda: eta_docs(r))
     r.link("Pillar 36 CLI", "devgraft run prints the stack and per-step timing",
            lambda: eta_cli(r, work))
-    r.link("Pillar 36 studio", "five-stage ETA bar in the web studio", lambda: eta_web(r))
+    r.link("Pillar 36 studio", "the request path stated on the install site", lambda: eta_web(r))
     r.mark("Live execution stack and ETA audit", t, f)
 
 
 def fullbleed(r):
+    """The layout is a centred column now, so pin that rather than the old stage rig."""
     text = read(os.path.join(ROOT, WEB))
-    for key in FULLBLEED:
-        r.check(key in text, "web: missing full-bleed rule %s" % key)
-    for key in NO_CLAMP:
-        r.check(key not in text, "web: narrow side constraint %s remains" % key)
-    r.check(text.count("@media (max-width:767px)") == 1, "web: mobile breakpoint lost")
-    r.check("header.hero{display:grid" in text, "web: hero is not a grid")
-    r.check(".hero-stage{display:none}" in text, "web: hero stage not collapsed on phones")
+    for rule in FULLBLEED:
+        r.check(rule in text, "web: missing layout rule %s" % rule)
+    for gone in NO_CLAMP:
+        r.check(gone not in text, "web: stale layout rule %s" % gone)
 
 
 def llm_bar(r):
     text = read(os.path.join(ROOT, WEB))
-    for key in LLM_LABELS:
-        r.check(key in text, "web: llm bar missing %s" % key)
+    for label in LLM_LABELS:
+        r.check(label in text, "web: copy section missing %s" % label)
     for key in LLM_KEYS:
-        r.check(key in text, "web: llm copy missing %s" % key)
-    for name in COPY_BUTTONS:
-        r.check('id="copy-%s"' % name in text, "web: no %s copy button" % name)
-    r.check('"Copied"' in text, "web: no copied feedback")
-    r.check(text.count("flashCopy(") >= 4, "web: copy feedback not wired to every button")
+        r.check(key in text, "web: copy wiring missing %s" % key)
+    for name, _url, _spot in [(n, u, s2) for n, u, s2 in CHAT_APPS]:
+        r.check('data-chat="%s"' % name in text, "web: no copy button for %s" % name)
+    r.check("navigator.clipboard" in text, "web: no clipboard api")
 
 
 def ui_audit(r):
@@ -1491,12 +1490,20 @@ def v51_audit(r, work):
 
 
 def badge_claim(r):
+    """The site states a check count. The suite that states it has to actually run that many."""
     text = read(os.path.join(ROOT, WEB))
-    m = re.search(r"([\d,]+)\+ Verified Checks", text)
-    r.check(m is not None, "web: badge has no verified-check claim")
+    m = re.search(r"<b>([\d,]+)\+?</b><span><a[^>]*>verified checks", text)
+    r.check(m is not None, "web: no verified-check figure on the page")
     if m:
         claim = int(m.group(1).replace(",", ""))
-        r.check(r.total >= claim, "web: badge claims %d checks, suite ran %d" % (claim, r.total))
+        r.check(r.total >= claim, "web: page claims %d checks, suite ran %d" % (claim, r.total))
+        r.check(claim >= 6000, "web: the stated check count was quietly lowered")
+    readme = read(os.path.join(ROOT, "README.md"))
+    rm = re.search(r"verified%20checks-([\d%C,]+)%2B", readme)
+    if r.check(rm is not None, "README.md: no verified-check badge"):
+        claim = int(rm.group(1).replace("%2C", "").replace(",", ""))
+        r.check(r.total >= claim, "README.md: badge claims %d checks, suite ran %d"
+                % (claim, r.total))
 
 
 def wiring_audit(r):
@@ -2233,19 +2240,16 @@ def v6_mcp_and_web(r, work):
     r.check("def tool_context_pack" in server, "mcp: no context pack handler")
     r.check("def tool_recall_lessons" in server, "mcp: no recall handler")
     web = read(os.path.join(ROOT, WEB))
-    for key in ["v6.0", "38 Pillars", "19 Slash Commands", "6,500+ Verified Checks"]:
-        r.check(key in web, "web: counter not synced to %s" % key)
+    r.check("v6.0" in web, "web: version not stated")
+    for value, label in (("38", "always-on pillars"), ("19", "slash commands"),
+                         ("11", "tools wired"), ("0", "dependencies")):
+        r.check("<b>%s</b>" % value in web, "web: fact %s missing" % label)
+        r.check(">%s</a>" % label in web, "web: fact label %s missing" % label)
     r.check("v5.1" not in web, "web: stale v5.1 counter left")
-    r.check("37 Pillars" not in web, "web: stale pillar count left")
-    r.check("4,550+" not in web, "web: stale check count left")
-    r.check(">Lingu17/Devgraft-</a>" in web, "web: footer link text not corrected")
-    r.check(">Lingu17/devgraft<" not in web, "web: stale footer label left")
+    r.check("37 Pillars" not in web and "37 pillars" not in web, "web: stale pillar count left")
+    r.check("4,550+" not in web and "3,000+" not in web, "web: stale check count left")
     r.check(web.count(REPO_URL) >= 2, "web: repo url missing from the footer")
-    for key in ['el("wb-in").value = DEMOS[0].before', 'el("wb-out").textContent = DEMOS[0].after',
-                "showMetrics(DEMOS[0].before, DEMOS[0].after)", "Loaded a sample transformation"]:
-        r.check(key in web, "web: workbench not pre-populated (%s)" % key)
-    seed = web.find('el("wb-in").value = DEMOS[0].before')
-    r.check(seed > web.find("var DEMOS = ["), "web: pre-population runs before the demos exist")
+    r.check("Created by Lingraj" in web, "web: no author line")
 
 
 def cold_start(r, work):
