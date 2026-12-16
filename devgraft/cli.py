@@ -38,7 +38,11 @@ def tree(quiet=False):
         print("devgraft: fetching the shipped tree into %s" % HOME, file=sys.stderr)
     HOME.parent.mkdir(parents=True, exist_ok=True)
     cmd = ["git", "clone", "--depth", "1", REPO, str(HOME)]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    except subprocess.TimeoutExpired:
+        print("devgraft: clone timed out", file=sys.stderr)
+        return None
     if res.returncode != 0 or not (HOME / "devgraft.py").is_file():
         print("devgraft: cannot reach %s. Run the installer:\n  curl -sL %s/raw/main/install.sh "
               "| bash" % (REPO, REPO), file=sys.stderr)
