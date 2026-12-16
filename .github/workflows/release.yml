@@ -1,0 +1,152 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to release, for example v6.0.0
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: Version guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Every manifest must agree with the tag
+        id: check
+        shell: bash
+        run: |
+          raw="${{ github.event.inputs.tag || github.ref_name }}"
+          version="${raw#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          fail=0
+          check() {
+            if [ "$2" != "$version" ]; then
+              echo "::error file=$1::$1 is $2, tag is $version"
+              fail=1
+            fi
+          }
+          check pyproject.toml "$(python3 -c "import re;print(re.search(r'^version = \"([^\"]+)\"', open('pyproject.toml').read(), re.M).group(1))")"
+          check package.json "$(node -p "require('./package.json').version")"
+          check npm/package.json "$(node -p "require('./npm/package.json').version")"
+          check devgraft/__init__.py "$(python3 -c "import re;print(re.search(r'__version__ = \"([^\"]+)\"', open('devgraft/__init__.py').read()).group(1))")"
+          check .claude-plugin/plugin.json "$(node -p "require('./.claude-plugin/plugin.json').version")"
+          check .claude-plugin/marketplace.json "$(node -p "require('./.claude-plugin/marketplace.json').plugins[0].version")"
+          check gemini-extension.json "$(node -p "require('./gemini-extension.json').version")"
+          if [ "$fail" = "1" ]; then
+            echo "Refusing to publish: bump every manifest to $version first." >&2
+            exit 1
+          fi
+          echo "All manifests agree on $version"
+
+      - name: The suite has to be green before anything is published
+        run: python3 tests/verify.py
+
+  pypi:
+    name: Publish to PyPI
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Build the sdist and the wheel
+        run: |
+          python -m pip install --upgrade build
+          python -m build
+
+      - name: Check what was built
+        run: |
+          python -m pip install --upgrade twine
+          python -m twine check dist/*
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          skip-existing: true
+
+  npm:
+    name: Publish to npm
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Pack and inspect before publishing
+        run: npm pack --dry-run
+
+      - name: Publish
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  formula:
+    name: Update the Homebrew formula
+    needs: [guard, pypi, npm]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Point the formula at this release and pin its checksum
+        shell: bash
+        run: |
+          version="${{ needs.guard.outputs.version }}"
+          url="https://github.com/${{ github.repository }}/archive/refs/tags/v${version}.tar.gz"
+          curl -fsSL "$url" -o release.tar.gz
+          sha="$(sha256sum release.tar.gz | cut -d' ' -f1)"
+          rm -f release.tar.gz
+          python3 - "$url" "$sha" "$version" <<'PY'
+          import pathlib, re, sys
+          url, sha, version = sys.argv[1], sys.argv[2], sys.argv[3]
+          p = pathlib.Path("Formula/devgraft.rb")
+          body = p.read_text(encoding="utf-8")
+          body = re.sub(r'^  url ".*"$', '  url "%s"' % url, body, count=1, flags=re.M)
+          body = re.sub(r'^  sha256 ".*"$', '  sha256 "%s"' % sha, body, count=1, flags=re.M)
+          body = re.sub(r'^  version ".*"$', '  version "%s"' % version, body, count=1, flags=re.M)
+          p.write_text(body, encoding="utf-8", newline="\n")
+          print("formula now points at", url)
+          print("sha256", sha)
+          PY
+
+      - name: Commit it
+        shell: bash
+        run: |
+          if git diff --quiet Formula/devgraft.rb; then
+            echo "Formula already current, nothing to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/devgraft.rb
+          git commit -m "chore: point the formula at v${{ needs.guard.outputs.version }}"
+          git push origin HEAD:main

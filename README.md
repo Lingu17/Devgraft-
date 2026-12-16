@@ -43,8 +43,15 @@ rate-limits you. Nothing is pasted into a prompt box. Nothing is written into yo
 ## Get started (30 seconds)
 
 ```bash
-npm install -g devgraft     # or: curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash
+curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash
 devgraft                    # starts the gateway, opens the dashboard
+```
+
+On Windows, same two steps:
+
+```powershell
+irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex
+devgraft
 ```
 
 Then click your IDE in the dashboard. That writes the base URL into the config file that tool
@@ -105,15 +112,20 @@ Each of those is a switch in the dashboard. Turn any of them off and the gateway
 
 ## Install
 
-| Channel | Command |
-| --- | --- |
-| npm | `npm install -g devgraft` |
-| curl | `curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh \| bash` |
-| PowerShell | `irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 \| iex` |
-| uv | `uv tool install devgraft` |
-| pipx | `pipx install devgraft` |
-| Homebrew | `brew install Lingu17/tap/devgraft` |
-| Docker | `docker run -p 127.0.0.1:20129:20129 devgraft` |
+| Channel | Works today, straight from GitHub | After the registry release |
+| --- | --- | --- |
+| curl (macOS, Linux) | `curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh \| bash` | same |
+| PowerShell (Windows) | `irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 \| iex` | same |
+| npm | `npm install -g github:Lingu17/Devgraft-` | `npm install -g devgraft` |
+| uv | `uv tool install git+https://github.com/Lingu17/Devgraft-` | `uv tool install devgraft` |
+| pipx | `pipx install git+https://github.com/Lingu17/Devgraft-` | `pipx install devgraft` |
+| Homebrew | clone and `brew install --build-from-source Formula/devgraft.rb` | `brew install Lingu17/tap/devgraft` |
+| Docker | `docker build -t devgraft .` | `docker run -p 127.0.0.1:20129:20129 devgraft` |
+
+The curl and PowerShell lines read straight from `raw.githubusercontent.com`, so they depend on
+nothing but this repository and work before anything is published. The npm and PyPI columns on the
+right go live when a `v*` tag runs `.github/workflows/release.yml`, which publishes both registries
+and pins the Homebrew checksum.
 
 Every channel installs to `~/.devgraft` and puts one `devgraft` binary on your `PATH`. Your working
 directory is never touched. Add `--project` or `--dest DIR` only if you want the rule files written

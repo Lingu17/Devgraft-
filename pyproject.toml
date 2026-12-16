@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "devgraft"
-version = "3.0.0"
+version = "6.0.0"
 description = "Senior engineering instincts for any AI agent. One rule set, every coding agent."
 readme = "README.md"
 requires-python = ">=3.8"
