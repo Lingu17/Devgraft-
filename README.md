@@ -942,6 +942,30 @@ python3 finetune/generate_dataset.py --out devgraft_sft.jsonl
 It emits one JSONL row per pillar, per slash command, and per benchmark before-and-after pair, each as a
 system, user, assistant triple ready for a local LoRA run.
 
+## Deploying the edge server
+
+The Worker is one zero-dependency JavaScript file, `worker/index.js`. It is configured from
+`cloudflare/wrangler.toml` rather than the repository root, because Cloudflare installs dependencies
+for every ecosystem it detects in the configured root directory. With `pyproject.toml` at the root
+it also ran `pip install .`, which the Worker does not need.
+
+| Cloudflare build setting | Value |
+| --- | --- |
+| Root directory | `cloudflare` |
+| Build command | `npm ci` |
+| Deploy command | `npx wrangler deploy` |
+
+To deploy by hand:
+
+```bash
+cd cloudflare
+npx wrangler deploy
+```
+
+`main` points back at `../worker/index.js`, so the Worker has one source file and one config.
+`scripts/sync_worker.py --check` proves the pillars and commands embedded in it still match
+`AGENTS.md` and `COMMANDS.md`.
+
 ## Live install site
 
 

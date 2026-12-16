@@ -3122,7 +3122,8 @@ out.sse = { status: r.status, ctype: r.headers.get("Content-Type"),
             head: (await r.text()).slice(0, 14) };
 process.stdout.write(JSON.stringify(out));
 """
-POLICIES = ["PRIVACY.md", "TERMS.md", "server.json", "mcpb/manifest.json", "wrangler.toml"]
+POLICIES = ["PRIVACY.md", "TERMS.md", "server.json", "mcpb/manifest.json",
+            "cloudflare/wrangler.toml"]
 PROSE_FILES = ["README.md", "PRIVACY.md", "TERMS.md", WEB]
 
 
@@ -3238,10 +3239,21 @@ def policies(r):
     privacy = read(os.path.join(ROOT, "PRIVACY.md"))
     r.check("Nothing." in privacy, "PRIVACY.md: does not state zero retention")
     r.check("devgraft_research" in privacy, "PRIVACY.md: does not disclose the outbound call")
-    wrangler = read(os.path.join(ROOT, "wrangler.toml"))
-    for key in ('name = "devgraft"', 'main = "worker/index.js"',
+    wrangler = read(os.path.join(ROOT, "cloudflare", "wrangler.toml"))
+    for key in ('name = "devgraft"', 'main = "../worker/index.js"',
                 'compatibility_date = "2026-01-01"'):
-        r.check(key in wrangler, "wrangler.toml: missing %s" % key)
+        r.check(key in wrangler, "cloudflare/wrangler.toml: missing %s" % key)
+    r.check(not os.path.isfile(os.path.join(ROOT, "wrangler.toml")),
+            "wrangler.toml: a root config would put the build back beside pyproject.toml")
+    entry = os.path.join(ROOT, "cloudflare", "wrangler.toml")
+    target = os.path.normpath(os.path.join(os.path.dirname(entry), "../worker/index.js"))
+    r.check(os.path.isfile(target), "cloudflare/wrangler.toml: main does not resolve to the worker")
+    build_root = read(os.path.join(ROOT, "cloudflare", "package.json"))
+    r.check('"type": "module"' in build_root,
+            "cloudflare/package.json: the worker is an es module")
+    for stray in ("pyproject.toml", "requirements.txt", "Pipfile", "setup.py"):
+        r.check(not os.path.isfile(os.path.join(ROOT, "cloudflare", stray)),
+                "cloudflare/%s: a python marker here brings the pip step back" % stray)
 
 
 def banned_words():
