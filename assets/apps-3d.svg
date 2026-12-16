@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" role="img" aria-label="fourteen supported apps grouped into chats, builders, and IDEs">
-<title>devgraft</title>
+<title>Devgraft</title>
 <desc>Three labelled rows of application cards covering web chats, AI app builders, and IDE or CLI agents.</desc>
 <defs>
 <linearGradient id="gTop" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#2a9d94"/><stop offset="1" stop-color="#0f7f74"/>
+  <stop offset="0" stop-color="#e58a3c"/><stop offset="1" stop-color="#b0500f"/>
 </linearGradient>
 <linearGradient id="gLeft" x1="0" y1="0" x2="0" y2="1">
   <stop offset="0" stop-color="#e4e7ec"/><stop offset="1" stop-color="#ffffff"/>
@@ -12,31 +12,31 @@
   <stop offset="0" stop-color="#d8dee6"/><stop offset="1" stop-color="#f0f2f5"/>
 </linearGradient>
 <linearGradient id="gMint" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#2f9e68"/><stop offset="1" stop-color="#067647"/>
+  <stop offset="0" stop-color="#d07a2c"/><stop offset="1" stop-color="#b0500f"/>
 </linearGradient>
 <linearGradient id="gViolet" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#5b61c9"/><stop offset="1" stop-color="#5b61c9"/>
+  <stop offset="0" stop-color="#b85f1c"/><stop offset="1" stop-color="#b85f1c"/>
 </linearGradient>
 <linearGradient id="gTeal" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#2a9d94"/><stop offset="1" stop-color="#0f7f74"/>
+  <stop offset="0" stop-color="#e58a3c"/><stop offset="1" stop-color="#b0500f"/>
 </linearGradient>
 <linearGradient id="gSlab" x1="0" y1="0" x2="0.5" y2="1">
   <stop offset="0" stop-color="#dfe3ea"/><stop offset="1" stop-color="#f7f8fa"/>
 </linearGradient>
 <linearGradient id="gFade" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="#0f7f74" stop-opacity="0"/>
-  <stop offset="0.5" stop-color="#0f7f74" stop-opacity="0.9"/>
-  <stop offset="1" stop-color="#067647" stop-opacity="0"/>
+  <stop offset="0" stop-color="#b0500f" stop-opacity="0"/>
+  <stop offset="0.5" stop-color="#b0500f" stop-opacity="0.9"/>
+  <stop offset="1" stop-color="#b0500f" stop-opacity="0"/>
 </linearGradient>
 <radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
-  <stop offset="0" stop-color="#0f7f74" stop-opacity="0.26"/>
-  <stop offset="1" stop-color="#0f7f74" stop-opacity="0"/>
+  <stop offset="0" stop-color="#b0500f" stop-opacity="0.26"/>
+  <stop offset="1" stop-color="#b0500f" stop-opacity="0"/>
 </radialGradient>
 <filter id="drop" x="-30%" y="-30%" width="160%" height="160%">
   <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#d0d5dd" flood-opacity="0.55"/>
 </filter>
 <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
-  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f7f74" flood-opacity="0.35"/>
+  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#b0500f" flood-opacity="0.35"/>
 </filter>
 </defs>
 <style>
@@ -50,7 +50,7 @@
 </style>
 <rect width="1200" height="460" fill="#ffffff"/>
 <ellipse cx="600" cy="230" rx="560" ry="210" fill="url(#gGlow)"/>
-<text x="90.0" y="150.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#2a9d94" font-weight="700" text-anchor="start" letter-spacing="0.14em">WEB AND MOBILE CHATS</text>
+<text x="90.0" y="150.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e58a3c" font-weight="700" text-anchor="start" letter-spacing="0.14em">WEB AND MOBILE CHATS</text>
 <rect x="90" y="160" width="54" height="2" rx="1" fill="url(#gFade)"/>
 <g class="card k0"><rect x="330" y="120" width="128" height="52" rx="12" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.08"/><rect x="344" y="135" width="4" height="22" rx="2" fill="url(#gTop)"/><text x="358.0" y="150.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="500" text-anchor="start" letter-spacing="0.02em">Claude</text></g>
 <g class="card k1"><rect x="472" y="120" width="128" height="52" rx="12" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.08"/><rect x="486" y="135" width="4" height="22" rx="2" fill="url(#gTop)"/><text x="500.0" y="150.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="500" text-anchor="start" letter-spacing="0.02em">ChatGPT</text></g>
@@ -72,6 +72,6 @@
 <g class="card k2"><rect x="1040" y="328" width="128" height="52" rx="12" fill="#f7f8fa" stroke="#101828" stroke-opacity="0.08"/><rect x="1054" y="343" width="4" height="22" rx="2" fill="url(#gMint)"/><text x="1068.0" y="358.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#101828" font-weight="500" text-anchor="start" letter-spacing="0.02em">Codex</text></g>
 <text x="90.0" y="68.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="24" fill="#101828" font-weight="700" letter-spacing="-0.01em">Connect any app in one click</text>
 <text x="90.0" y="92.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.14em">THE BUTTON COPIES THE RULES THEMSELVES, NEVER A URL TO FETCH</text>
-<text x="1110.0" y="68.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#067647" font-weight="500" text-anchor="end" letter-spacing="0.14em">ZERO REFUSALS</text>
+<text x="1110.0" y="68.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#b0500f" font-weight="500" text-anchor="end" letter-spacing="0.14em">ZERO REFUSALS</text>
 <text x="90.0" y="430.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#667085" font-weight="500" text-anchor="start" letter-spacing="0.14em">CHATS AND BUILDERS PASTE THE TEXT. IDEs AND CLIs READ IT FROM DISK.</text>
 </svg>

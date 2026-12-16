@@ -738,10 +738,13 @@ def hero_audit(r):
     for rel in sorted(SVG_SPECS):
         one_svg(r, rel)
         art = read(os.path.join(ROOT, rel))
-        for dark in ("#0b111c", "#0f1623", "#161f30", "#05070c", "#38bdf8"):
+        for stale in ("#0b111c", "#0f1623", "#161f30", "#05070c", "#38bdf8",
+                      "#0f7f74", "#2a9d94", "#0b6158"):
+            r.check(stale not in art, "%s: stale palette colour %s remains" % (rel, stale))
+        for dark in ("#0b111c",):
             r.check(dark not in art, "%s: dark palette colour %s remains" % (rel, dark))
     text = read(os.path.join(ROOT, HERO))
-    for key in ["#0f7f74", "#067647", "devgraft", "Created by Lingraj",
+    for key in ["#b0500f", "#e58a3c", ">Devgraft<", "Created by Lingraj Malipatil",
                 "Senior Engineering Instincts"]:
         r.check(key in text, "hero: missing %s" % key)
     for dark in ("#38bdf8", "#0b111c", "#161f30", "#05070c"):
@@ -800,7 +803,7 @@ def mobile_audit(r):
     readme = read(os.path.join(ROOT, "README.md"))
     for key in XPLAT_KEYS:
         r.check(key in readme, "README.md: missing cross-platform key %s" % key)
-    r.check("6%2C890%2B" in readme, "README.md: badge check count")
+    r.check("6%2C920%2B" in readme, "README.md: badge check count")
     r.check("How devgraft works" in readme, "README.md: no architecture flow")
     r.check("Verified proof and benchmarks" in readme, "README.md: no proof table")
     r.check("Created and maintained by Lingraj (Lingu17)" in readme, "README.md: attribution")
@@ -2259,7 +2262,7 @@ def v6_offload_docs(r):
                 "devgraft_context_pack", "devgraft_recall_lessons", "38 always-on pillars",
                 "57 rules in total", "capped at 78 lines"]:
         r.check(key in readme, "README.md: missing v6 key %s" % key)
-    for key in ["badge/version-v6.0", "badge/pillars-38", "6%2C890%2B"]:
+    for key in ["badge/version-v6.0", "badge/pillars-38", "6%2C920%2B"]:
         r.check(key in readme, "README.md: stale badge %s" % key)
     changelog = read(os.path.join(ROOT, "CHANGELOG.md"))
     r.check("## v6.0.0" in changelog, "CHANGELOG.md: no v6.0.0 entry")
