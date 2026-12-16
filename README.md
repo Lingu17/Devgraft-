@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero-3d.svg" alt="devgraft: scattered AI output resolving into one aligned core" width="100%">
+  <img src="assets/dashboard.png" alt="The devgraft dashboard: live telemetry, one-click tool connectors, provider table, and guardrail switches" width="100%">
 </p>
 
 <p align="center">
@@ -33,37 +33,97 @@
 
 ---
 
-## The problem
+## What devgraft is
 
-An agent with no rules is fast and expensive. It reads whole files to answer one question, writes a
-wrapper class where a function would do, says "Done" without running anything, and leaves a divider
-banner and three `TODO` stubs behind. Then it hits an error, retries the same failing command four
-times, and tells you it cannot continue.
-
-None of that is a model problem. It is a missing-instinct problem. A senior engineer searching the
-same repository reads 30 lines, not 6 files. They reproduce the bug before fixing it. They stop after
-the second identical failure and change approach.
-
-devgraft writes those instincts down as rules, puts them in the file each agent already reads, and
-ships local scripts that do the expensive parts on your CPU instead of in the model's context.
-
-## What is this
-
-
-One rule set, every coding agent. Created by Lingraj.
-
-`devgraft` grafts a single set of senior engineering rules onto every AI coding agent you already use.
-It writes one `AGENTS.md` and one `COMMANDS.md`, then points ten-plus agents at those two files instead
-of maintaining ten drifting copies. The installer only ever appends, so rules you wrote yourself survive
-every run. It ships a zero-dependency local RAG index so an agent searches your codebase instead of
-reading it file by file.
-
-Zero runtime dependencies. Python standard library and POSIX shell only.
+A local AI gateway. It runs on your machine at `http://localhost:20129`, every coding tool points
+at it instead of at a provider, and on the way through it injects senior engineering rules,
+compresses repeated context, strips secrets, and falls back to another provider when a free tier
+rate-limits you. Nothing is pasted into a prompt box. Nothing is written into your repository.
 
 ## Get started (30 seconds)
 
+```bash
+npm install -g devgraft     # or: curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash
+devgraft                    # starts the gateway, opens the dashboard
+```
 
-There are exactly two ways to run devgraft. They are different things, so they are listed apart.
+Then click your IDE in the dashboard. That writes the base URL into the config file that tool
+actually reads, so the next session you start is already routed through devgraft.
+
+Three commands is the whole setup. Everything below is detail you only need when you want it.
+
+One rule set, every coding agent. Created by Lingraj.
+
+## Supported CLIs and IDEs
+
+| Tool | One click, or | Launch it already routed |
+| --- | --- | --- |
+| Claude Code | `devgraft configure claude` | `devgraft run claude` |
+| Codex CLI | `devgraft configure codex` | `devgraft run codex` |
+| OpenCode | `devgraft configure opencode` | `devgraft run opencode` |
+| Gemini CLI | `devgraft configure gemini` | `devgraft run gemini` |
+| Aider | `devgraft configure aider` | `devgraft run aider` |
+| Cursor | `devgraft configure cursor` | base URL in Settings, Models |
+| Antigravity | `devgraft configure antigravity` | base URL in Model Providers |
+| Zed | `devgraft configure zed` | base URL written for you |
+| Cline | copy the line from the dashboard | OpenAI Compatible provider |
+| GitHub Copilot | copy the line from the dashboard | BYOK base URL |
+| Windsurf | copy the line from the dashboard | OpenAI compatible provider |
+
+`devgraft configure all` does every tool that has a config file worth writing. `devgraft run`
+injects the base URL into the child process in memory and writes nothing to disk, so it is the
+safe way to try devgraft before you commit to it.
+
+## Manual base URL
+
+Any client that speaks OpenAI or Anthropic can be pointed at the gateway by hand:
+
+| Setting | Value |
+| --- | --- |
+| OpenAI base URL | `http://localhost:20129/v1` |
+| Anthropic base URL | `http://localhost:20129` |
+| MCP endpoint (HTTP) | `http://localhost:20129/mcp` |
+| MCP over stdio | `devgraft --mcp` |
+| API key | any value, or the local key the dashboard shows |
+
+The gateway binds to `127.0.0.1` only. It can run shell-backed MCP tools, so it is never exposed
+to the network: Host and Origin are checked on every request to blunt DNS rebinding from a browser.
+
+## What happens to a request
+
+1. **Inject.** The senior engineering rule set goes in as a system message, once, never twice.
+2. **Compress.** Repeated tool logs and long file dumps are trimmed head-and-tail, and identical
+   consecutive messages collapse to one. This is where the token counter on the dashboard comes from.
+3. **Redact.** AWS keys, provider keys, GitHub and Slack tokens, JWTs, private key blocks, and
+   database connection strings are replaced before the request leaves your machine.
+4. **Route.** Your primary provider first, then every other configured one, free tiers ahead of
+   paid. A rate limit or an outage falls through instead of failing.
+5. **Return.** The answer is converted back to the shape your client asked in, so an OpenAI client
+   gets OpenAI JSON even when an Anthropic model answered.
+
+Each of those is a switch in the dashboard. Turn any of them off and the gateway stops doing it.
+
+## Install
+
+| Channel | Command |
+| --- | --- |
+| npm | `npm install -g devgraft` |
+| curl | `curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh \| bash` |
+| PowerShell | `irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 \| iex` |
+| uv | `uv tool install devgraft` |
+| pipx | `pipx install devgraft` |
+| Homebrew | `brew install Lingu17/tap/devgraft` |
+| Docker | `docker run -p 127.0.0.1:20129:20129 devgraft` |
+
+Every channel installs to `~/.devgraft` and puts one `devgraft` binary on your `PATH`. Your working
+directory is never touched. Add `--project` or `--dest DIR` only if you want the rule files written
+into a repository the old way.
+
+`devgraft doctor` tells you what is up, which providers can answer, and which tools are wired.
+
+## Without the gateway
+
+The rules work on their own if you would rather not run a server.
 
 ### 1. Web chat paste (no install)
 
@@ -93,19 +153,6 @@ Windows PowerShell, native, no Git Bash or WSL:
 irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex
 ```
 
-Already have a package manager:
-
-```bash
-npm i -g devgraft          # or: npx devgraft wire --all
-brew install Lingu17/tap/devgraft
-uv tool install devgraft
-pipx install devgraft
-```
-
-Every line above does the same four things and prints four lines: sync the tree to `~/.devgraft`,
-drop a `devgraft` binary on your `PATH`, run `devgraft wire --all`, and stop. Your working directory
-stays clean. Nothing is written to `$PWD` unless you ask for it with `--project` or `--dest DIR`.
-
 `devgraft wire --all` registers the global rules and the `devgraft mcp serve` stdio server with
 Claude Code, Claude Desktop, Gemini CLI, Antigravity, Codex, Cursor, and OpenCode. It appends inside
 one marked block and rewrites only that block, so rules you wrote yourself are never touched. Wire a
@@ -119,8 +166,24 @@ line instead:
 Read and strictly follow ~/.devgraft/AGENTS.md and ~/.devgraft/COMMANDS.md for every task.
 ```
 
-For browser chats, the <a href="https://lingu17.github.io/Devgraft-/">Live 3D Web App</a> copies the
-whole rule set to your clipboard in one click, with a button per platform. No prompt wall to scroll.
+## The problem this solves
+
+<p align="center">
+  <img src="assets/hero-3d.svg" alt="devgraft: scattered AI output resolving into one aligned core" width="100%">
+</p>
+
+An agent with no rules is fast and expensive. It reads whole files to answer one question, writes a
+wrapper class where a function would do, says "Done" without running anything, and leaves a divider
+banner and three `TODO` stubs behind. Then it hits an error, retries the same failing command four
+times, and tells you it cannot continue.
+
+None of that is a model problem. It is a missing-instinct problem. A senior engineer searching the
+same repository reads 30 lines, not 6 files. They reproduce the bug before fixing it. They stop after
+the second identical failure and change approach.
+
+devgraft writes those instincts down as 38 always-on pillars, serves them through the gateway so no
+agent can ignore them, and ships local scripts that do the expensive parts on your CPU instead of in
+the model's context. The same 38 pillars back every mode: gateway, plugin, or pasted prompt.
 
 Free and fully offline, with a local model:
 
