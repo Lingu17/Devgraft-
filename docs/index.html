@@ -698,7 +698,6 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
           <a class="btn ghost sm" id="cursor-link" href="#">Add to Cursor</a>
           <button class="btn ghost sm" type="button" data-copy-url="1">Copy connector URL</button>
           <button class="btn ghost sm" type="button" id="copy-antigravity">Copy MCP config</button>
-          <button class="btn ghost sm" type="button" data-copy-rules="1">Copy setup line</button>
         </div>
       </div>
 
@@ -764,48 +763,20 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
 
 <section id="connect">
   <div class="wrap">
-    <p class="eyebrow">Connect an app</p>
-    <h2 class="lead">Pick the one you<br>already have open.</h2>
-    <p class="sub">Every route below reaches the same edge server. No account is created and nothing is stored.</p>
-    <div class="connect-grid" id="connect-grid">
-      <article class="card">
-        <h3>Desktop App</h3>
-        <p>Download the bundle and open it. The desktop app registers the server itself.</p>
-        <a class="btn primary sm" id="get-mcpb2" href="#">Download devgraft.mcpb</a>
-      </article>
-      <article class="card">
-        <h3>Cursor</h3>
-        <p>One link opens Cursor with the server already filled in.</p>
-        <a class="btn ghost sm" id="cursor-link2" href="#">Add to Cursor</a>
-      </article>
-      <article class="card">
-        <h3>ChatGPT</h3>
-        <p>Settings, then Connectors, then add a custom connector and paste the URL.</p>
-        <button class="btn ghost sm" type="button" data-copy-url="1">Copy connector URL</button>
-      </article>
-      <article class="card">
-        <h3>Google Antigravity</h3>
-        <p>Paste the MCP block into the agent settings file.</p>
-        <button class="btn ghost sm" type="button" id="copy-antigravity2">Copy MCP config</button>
-      </article>
-      <article class="card">
-        <h3>Gemini on the web</h3>
-        <p>Open the Gem manager and start a Gem that carries the rules.</p>
-        <a class="btn ghost sm" id="open-gem" href="https://gemini.google.com/gems/view" target="_blank" rel="noopener">Open in Gemini</a>
-      </article>
-      <article class="card">
-        <h3>App builders</h3>
-        <p>Lovable, Bolt.new, Replit Agent, v0 and Emergent take one setup line.</p>
-        <button class="btn ghost sm" type="button" data-copy-rules="1">Copy setup</button>
-      </article>
-    </div>
-    <p class="endpoint">The hosted edge server, if an app asks you for a URL:<br>
-      <code>https://devgraft.lingrajmalipatil1.workers.dev/mcp</code></p>
-    <p class="note" id="path">Prefer to run it on your own machine? The local gateway and the self-hosted worker are both in the <a href="https://github.com/Lingu17/Devgraft-#readme">README</a>. This is the dashboard it serves.</p>
-    <img class="shot" src="dashboard.png" alt="The Devgraft dashboard on localhost, showing proxied requests, tokens saved and secrets stopped." width="1600" height="1000" loading="lazy">
+    <p class="eyebrow">The endpoint</p>
+    <h2 class="lead">One address,<br>every connection.</h2>
+    <p class="sub">Paste this wherever an app asks for an MCP server. Nothing is stored, no
+      account is created, and opening it in a browser returns a single line.</p>
+    <p class="endpoint"><code>https://devgraft.lingrajmalipatil1.workers.dev/mcp</code></p>
+    <p class="note" id="path">Prefer to run it on your own machine? The local gateway and the
+      self-hosted worker are both in the
+      <a href="https://github.com/Lingu17/Devgraft-#readme">README</a>. This is the dashboard it
+      serves.</p>
+    <img class="shot" src="dashboard.png" alt="The Devgraft dashboard on localhost: request path,
+      live counters, one-click tool connectors, and the provider table" width="1600" height="1000"
+      loading="lazy">
   </div>
 </section>
-
 <section class="alt" id="plugins">
   <div class="wrap">
     <p class="eyebrow">Editor plugins</p>
@@ -827,7 +798,7 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
     <p class="sub">The two differ. A desktop app connects to the server; a browser chat takes the
       rules on the clipboard. Click an app and it shows the one you need.</p>
     <ul class="apps" id="apps-list">
-      <li class="app" data-app="Claude" data-modes='{&quot;desktop&quot;: [&quot;connect&quot;, &quot;Settings, then Connectors, then Add custom connector. Paste the URL.&quot;], &quot;web&quot;: [&quot;paste&quot;, &quot;Open a Project, then Project instructions, and paste the rules there.&quot;]}'>
+      <li class="app" data-app="Claude" data-modes='{&quot;desktop&quot;: [&quot;connect&quot;, &quot;Settings, then Connectors, then Add custom connector. Paste the URL.&quot;], &quot;web&quot;: [&quot;connect&quot;, &quot;Settings, then Connectors, then Add custom connector. Paste the URL.&quot;]}'>
         <button class="app-head" type="button" aria-expanded="false">
           <span class="app-name">Claude</span>
           <span class="app-where">desktop and web</span>
@@ -835,18 +806,10 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
         </button>
         <div class="app-body" hidden></div>
       </li>
-      <li class="app" data-app="ChatGPT" data-modes='{&quot;desktop&quot;: [&quot;connect&quot;, &quot;Settings, then Connectors, then Add custom connector. Paste the URL.&quot;], &quot;web&quot;: [&quot;paste&quot;, &quot;Settings, Personalization, Custom Instructions. Paste the rules there.&quot;]}'>
+      <li class="app" data-app="ChatGPT" data-modes='{&quot;desktop&quot;: [&quot;connect&quot;, &quot;Settings, then Connectors, then Add custom connector. Paste the URL.&quot;], &quot;web&quot;: [&quot;connect&quot;, &quot;Settings, then Connectors, then Add custom connector. Paste the URL.&quot;]}'>
         <button class="app-head" type="button" aria-expanded="false">
           <span class="app-name">ChatGPT</span>
           <span class="app-where">desktop and web</span>
-          <span class="app-chev" aria-hidden="true"></span>
-        </button>
-        <div class="app-body" hidden></div>
-      </li>
-      <li class="app" data-app="Gemini" data-modes='{&quot;web&quot;: [&quot;paste&quot;, &quot;Open the Gem manager, make a Gem, and paste the rules into its instructions.&quot;]}'>
-        <button class="app-head" type="button" aria-expanded="false">
-          <span class="app-name">Gemini</span>
-          <span class="app-where">web</span>
           <span class="app-chev" aria-hidden="true"></span>
         </button>
         <div class="app-body" hidden></div>
@@ -931,7 +894,23 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
         </button>
         <div class="app-body" hidden></div>
       </li>
-      <li class="app" data-app="Lovable" data-modes='{&quot;web&quot;: [&quot;paste&quot;, &quot;Project Settings, Custom Knowledge. Paste the rules there.&quot;]}'>
+      <li class="app" data-app="Aider" data-modes='{&quot;desktop&quot;: [&quot;gateway&quot;, &quot;Point it at the local gateway: the rules are injected server-side.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">Aider</span>
+          <span class="app-where">desktop</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="Gemini on the web" data-modes='{&quot;web&quot;: [&quot;none&quot;, &quot;Gems have no connector. Run the local gateway, or use Gemini CLI.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">Gemini on the web</span>
+          <span class="app-where">web</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="Lovable" data-modes='{&quot;web&quot;: [&quot;none&quot;, &quot;No connector. Run the local gateway and point the project at it.&quot;]}'>
         <button class="app-head" type="button" aria-expanded="false">
           <span class="app-name">Lovable</span>
           <span class="app-where">web</span>
@@ -939,7 +918,7 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
         </button>
         <div class="app-body" hidden></div>
       </li>
-      <li class="app" data-app="Bolt.new" data-modes='{&quot;web&quot;: [&quot;paste&quot;, &quot;Settings, System Instructions. Paste the rules there.&quot;]}'>
+      <li class="app" data-app="Bolt.new" data-modes='{&quot;web&quot;: [&quot;none&quot;, &quot;No connector. Run the local gateway and point the project at it.&quot;]}'>
         <button class="app-head" type="button" aria-expanded="false">
           <span class="app-name">Bolt.new</span>
           <span class="app-where">web</span>
@@ -947,7 +926,7 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
         </button>
         <div class="app-body" hidden></div>
       </li>
-      <li class="app" data-app="Replit Agent" data-modes='{&quot;web&quot;: [&quot;paste&quot;, &quot;Agent, Custom Instructions. Paste the rules there.&quot;]}'>
+      <li class="app" data-app="Replit Agent" data-modes='{&quot;web&quot;: [&quot;none&quot;, &quot;No connector. Run the local gateway and point the project at it.&quot;]}'>
         <button class="app-head" type="button" aria-expanded="false">
           <span class="app-name">Replit Agent</span>
           <span class="app-where">web</span>
@@ -955,7 +934,7 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
         </button>
         <div class="app-body" hidden></div>
       </li>
-      <li class="app" data-app="v0" data-modes='{&quot;web&quot;: [&quot;paste&quot;, &quot;Project, Custom Instructions. Paste the rules there.&quot;]}'>
+      <li class="app" data-app="v0" data-modes='{&quot;web&quot;: [&quot;none&quot;, &quot;No connector. Run the local gateway and point the project at it.&quot;]}'>
         <button class="app-head" type="button" aria-expanded="false">
           <span class="app-name">v0</span>
           <span class="app-where">web</span>
@@ -963,7 +942,7 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
         </button>
         <div class="app-body" hidden></div>
       </li>
-      <li class="app" data-app="Emergent" data-modes='{&quot;web&quot;: [&quot;paste&quot;, &quot;Paste the rules above your build prompt.&quot;]}'>
+      <li class="app" data-app="Emergent" data-modes='{&quot;web&quot;: [&quot;none&quot;, &quot;No connector. Run the local gateway and point the project at it.&quot;]}'>
         <button class="app-head" type="button" aria-expanded="false">
           <span class="app-name">Emergent</span>
           <span class="app-where">web</span>
@@ -975,10 +954,10 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
     <div class="apps-foot">
       <p>However you connect, the first reply you get back is
         <b>Welcome to Devgraft. Created by Lingraj.</b> That is how you know the rules landed.</p>
-      <p>Or take either one straight from here:</p>
+      <p>The rules travel over the connection. They are never shown on this page and never put on
+        your clipboard, so nobody reads them on the way in.</p>
       <div class="row2">
         <button class="btn primary sm" type="button" data-copy-url="1">Copy connector URL</button>
-        <button class="btn ghost sm" type="button" data-copy-rules="1">Copy the rules</button>
       </div>
     </div>
   </div>
@@ -1136,55 +1115,30 @@ function cursorLink(){
   return "cursor://anysphere.cursor-deeplink/mcp/install?name=devgraft&config=" + encoded;
 }
 
-["get-mcpb", "get-mcpb2"].forEach(function(id){
-  el(id).setAttribute("href", CONFIG.MCPB_URL);
+function wire(id, apply){
+  var node = el(id);
+  if (node) apply(node);
+}
+
+wire("get-mcpb", function(n){ n.setAttribute("href", CONFIG.MCPB_URL); });
+wire("cursor-link", function(n){ n.setAttribute("href", cursorLink()); });
+wire("copy-antigravity", function(n){
+  n.addEventListener("click", function(){ copy(SERVER_CONFIG, "MCP server config copied."); });
 });
-["cursor-link", "cursor-link2"].forEach(function(id){
-  el(id).setAttribute("href", cursorLink());
-});
-["copy-antigravity", "copy-antigravity2"].forEach(function(id){
-  el(id).addEventListener("click", function(){ copy(SERVER_CONFIG, "MCP server config copied."); });
-});
-el("menu-btn").addEventListener("click", function(){
+wire("open-gem", function(n){ n.setAttribute("href", CONFIG.GEM_URL); });
+wire("menu-btn", function(n){ n.addEventListener("click", function(){
   var open = document.body.classList.toggle("nav-open");
-  el("menu-btn").setAttribute("aria-expanded", open ? "true" : "false");
-});
+  n.setAttribute("aria-expanded", open ? "true" : "false");
+}); });
 
-
-var RULES_CACHE = null;
-
-// The rules come back over the protocol, the same way a connected app receives them.
-// Nothing new is published: a person browsing to the endpoint still sees only the greeting.
-function rulesText(){
-  if (RULES_CACHE) return Promise.resolve(RULES_CACHE);
-  return fetch(CONFIG.MCP_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
-  }).then(function(r){
-    if (!r.ok) throw new Error("mcp " + r.status);
-    return r.json();
-  }).then(function(d){
-    var text = d && d.result && d.result.instructions;
-    if (!text) throw new Error("no instructions");
-    RULES_CACHE = text;
-    return text;
-  });
-}
-
-function copyRules(){
-  rulesText().then(
-    function(t){ copy(t, "Rules copied. Paste them where the app keeps its instructions."); },
-    function(){
-      copy(CONFIG.MCP_URL, "Could not reach the server, so the connector URL was copied instead.");
-    });
-}
 
 var HOW = {
   connect: { kind: "Connect", action: "Copy connector URL", payload: function(){ return CONFIG.MCP_URL; },
              done: "Connector URL copied." },
   plugin:  { kind: "Plugin", action: "Copy command", done: "Command copied." },
-  paste:   { kind: "Paste", action: "Copy the rules", rules: true },
+  gateway: { kind: "Local", action: "Copy connector URL",
+             payload: function(){ return CONFIG.MCP_URL; }, done: "Connector URL copied." },
+  none:    { kind: "No connector", action: null },
   manual:  { kind: "Manual", action: "Copy base URL", payload: function(){ return CONFIG.MCP_URL; },
              done: "URL copied." }
 };
@@ -1207,17 +1161,22 @@ function renderMode(body, modes, mode){
     step.textContent = "Run this where the tool reads commands:";
     wrap.appendChild(pre);
   }
-  if (spec[0] === "connect" || spec[0] === "manual"){
+  if (spec[0] === "connect" || spec[0] === "manual" || spec[0] === "gateway"){
     var url = document.createElement("code");
     url.textContent = CONFIG.MCP_URL;
     wrap.appendChild(url);
+  }
+  if (!how.action){
+    var old0 = body.querySelector(".mode-how");
+    if (old0) body.removeChild(old0);
+    body.appendChild(wrap);
+    return;
   }
   var btn = document.createElement("button");
   btn.className = "btn primary sm";
   btn.type = "button";
   btn.textContent = how.action;
   btn.addEventListener("click", function(){
-    if (how.rules) { copyRules(); return; }
     copy(spec[0] === "plugin" ? spec[1] : how.payload(), how.done);
   });
   wrap.appendChild(btn);
@@ -1267,7 +1226,7 @@ document.addEventListener("click", function(ev){
   var node = ev.target;
   if (!node || !node.getAttribute) return;
   if (node.getAttribute("data-copy-url")){ copy(CONFIG.MCP_URL, "Connector URL copied."); return; }
-  if (node.getAttribute("data-copy-rules")){ copyRules(); }
+  
 });
 </script>
 <div class="toast" id="toast"></div>

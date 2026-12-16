@@ -138,7 +138,7 @@ PLATFORMS = ["Claude", "ChatGPT", "Gemini", "Emergent", "Lovable", "Bolt", "Repl
 PASTE_SPOTS = ["Project Instructions", "Settings -> Personalization -> Custom Instructions",
                "Gems -> New Gem -> Instructions", "Custom Knowledge", "System Instructions",
                "Custom Instructions", "build prompt"]
-WEB_IDS = ["connect", "connect-grid", "get-mcpb", "cursor-link", "open-gem", "copy-antigravity",
+WEB_IDS = ["connect", "apps-list", "get-mcpb", "cursor-link", "copy-antigravity",
            "how", "path", "plugins", "toast"]
 HIDDEN = ["system-prompt", "pillars", "chat", "copy-full", "copy-raw"]
 LOADER_LINE = "Load active project rules from "
@@ -545,17 +545,16 @@ def web_safety(r, text):
 
 
 def web_connect(r, text):
-    """Onboarding is one click per app. A terminal command in it is a regression."""
-    for card in CONNECT_CARDS:
-        r.check(">%s " % card in text or ">%s<" % card in text,
-                "web: no connection card for %s" % card)
-    for key in ('CONFIG = {', "MCP_URL:", "GEM_URL:", "MCPB_URL:", "cursor://anysphere",
-                'data-copy-url="1"', 'data-copy-rules="1"', "SERVER_CONFIG"):
+    """One list now, not a grid beside it. Every route is a connection, not a paste."""
+    r.check('id="connect-grid"' not in text, "web: the duplicate card grid is back")
+    r.check('id="apps-list"' in text, "web: the app list is missing")
+    r.check(text.count('<section id="connect">') == 1, "web: more than one connect section")
+    for key in ('CONFIG = {', "MCP_URL:", "MCPB_URL:", "cursor://anysphere",
+                'data-copy-url="1"'):
         r.check(key in text, "web: connect wiring missing %s" % key)
     r.check(text.count("CONFIG.MCP_URL") >= 3, "web: the url is not read from one constant")
     r.check("devgraft.mcpb" in text, "web: no desktop bundle download")
     r.check("releases/latest/download/devgraft.mcpb" in text, "web: bundle link is not the release")
-
 
 def web_zero_terminal(r, text):
     """Pillar: a user never has to open a terminal to connect an app."""
@@ -574,7 +573,7 @@ def web_tools(r, text):
     worker = read(os.path.join(ROOT, *WORKER.split("/")))
     for tool in EDGE_TOOLS:
         r.check('name: "%s"' % tool in worker, "worker: tool %s not served" % tool)
-    r.check(text.count('class="card"') >= len(CONNECT_CARDS),
+    r.check(text.count('class="app"') >= 18,
             "web: fewer cards than apps supported")
 
 
@@ -592,9 +591,8 @@ def web_rules(r, text):
         r.check("<code>%s</code>" % cmd not in text, "web: command %s is still listed" % cmd)
     r.check(text.count("Follow these rules for all tasks in this session:") == 0,
             "web: the paste prefix remains")
-    r.check("/boot" in text, "web: the page names no boot endpoint")
     r.check("SYSTEM_PROMPT" not in text, "web: the prompt file reference remains")
-    r.check('data-copy-rules="1"' in text, "web: nothing copies the setup line")
+    r.check('data-copy-url="1"' in text, "web: nothing copies the connector URL")
 
 def web_brand(r, text):
     """Devgraft is the product name. devgraft stays lowercase wherever it has to run."""
@@ -1369,14 +1367,22 @@ def app_picker(r):
         r.check(data, "web: %s offers no way to connect" % name)
         for where, spec in data.items():
             r.check(where in ("desktop", "web"), "web: %s has an odd mode %s" % (name, where))
-            r.check(spec[0] in ("connect", "plugin", "paste", "manual"),
+            r.check(spec[0] in ("connect", "plugin", "gateway", "none"),
                     "web: %s has an unknown method %s" % (name, spec[0]))
+            r.check(spec[0] != "paste",
+                    "web: %s would put the rule text on a clipboard" % name)
             r.check(len(spec[1]) > 20, "web: %s %s has no instruction" % (name, where))
     for both in ("Claude", "ChatGPT"):
         r.check(set(modes.get(both, {})) == {"desktop", "web"},
                 "web: %s should offer desktop and web" % both)
     r.check(modes.get("Claude Code", {}).get("desktop", [""])[0] == "plugin",
             "web: Claude Code should install as a plugin")
+    for paste_only in ("Lovable", "Bolt.new", "v0", "Emergent", "Gemini on the web"):
+        spec = modes.get(paste_only, {}).get("web")
+        r.check(spec and spec[0] == "none",
+                "web: %s has no connector, so it must be marked as such" % paste_only)
+        r.check(spec and "gateway" in spec[1].lower() or "Gemini CLI" in (spec or ["", ""])[1],
+                "web: %s does not point at the route that does work" % paste_only)
     for key in ("mode-tabs", "Desktop app", "In a browser", "renderMode", "openApp"):
         r.check(key in text, "web: the picker is missing %s" % key)
     r.check("fetch(BOOT_URL" in text, "web: the rules are not taken from the endpoint")
@@ -1386,9 +1392,12 @@ def app_picker(r):
 def llm_bar(r):
     """What used to be a paste wall is one setup line that loads the rules from the edge."""
     text = read(os.path.join(ROOT, WEB))
-    r.check("copyRules" in text, "web: nothing copies the rules")
-    r.check("method: \"POST\"" in text and "initialize" in text,
-            "web: the rules are not taken over the protocol")
+    for leak in ("copyRules", "RULES_CACHE", "rulesText", "data-copy-rules"):
+        r.check(leak not in text, "web: %s puts rule text within a visitor's reach" % leak)
+    for block in ("SAFETY.", "PROOF.", "ECONOMY.", "WHEN STUCK.", "CRAFT.", "PROSE."):
+        r.check(block not in text, "web: the %s rules are printed on the page" % block)
+    r.check("never put on" in text or "never shown on this page" in text,
+            "web: the page does not say the rules stay off it")
     r.check('Welcome to Devgraft. Created by Lingraj.' in text, "web: the greeting is not stated")
     r.check("navigator.clipboard" in text, "web: no clipboard api")
     r.check("gemini.google.com/gems/view" in text, "web: the Gems link is the 404 path")
