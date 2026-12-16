@@ -27,7 +27,7 @@
     "type": "remote",
     "mcp_config": {
       "type": "streamable-http",
-      "url": "https://devgraft-mcp.workers.dev/mcp"
+      "url": "https://devgraft.lingrajmalipatil1.workers.dev/mcp"
     }
   },
   "tools": [
