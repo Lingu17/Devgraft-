@@ -19,6 +19,13 @@ function python() {
   return "";
 }
 
+function bundled() {
+  // The published package carries the whole tree, so an install needs no network at all.
+  const root = join(__dirname, "..", "..");
+  return existsSync(join(root, "devgraft.py")) && existsSync(join(root, "mcp", "server.py"))
+    ? root : "";
+}
+
 function sync() {
   if (existsSync(join(home, "devgraft.py"))) return true;
   const git = spawnSync("git", ["clone", "--depth", "1", "--quiet", repo, home], { stdio: "ignore" });
@@ -30,13 +37,17 @@ if (!py) {
   process.stderr.write("devgraft: needs python 3.8 or newer on PATH\n");
   process.exit(1);
 }
-if (!sync()) {
+const root = bundled();
+if (!root && !sync()) {
   process.stderr.write("devgraft: could not fetch " + repo + "\n");
   process.exit(1);
 }
 
+const tree = root || home;
+const sep = process.platform === "win32" ? ";" : ":";
 const env = Object.assign({}, process.env, {
-  PYTHONPATH: home + (process.env.PYTHONPATH ? ":" + process.env.PYTHONPATH : ""),
+  PYTHONPATH: tree + (process.env.PYTHONPATH ? sep + process.env.PYTHONPATH : ""),
+  DEVGRAFT_ROOT: tree,
   DEVGRAFT_HOME: home,
 });
 const args = process.argv.slice(2);

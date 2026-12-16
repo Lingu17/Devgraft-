@@ -972,7 +972,7 @@ def cli_static(r):
         r.check(bad not in text, "devgraft.py: third-party dependency %s" % bad)
     toml = read(os.path.join(ROOT, "pyproject.toml"))
     for key in ['devgraft = "devgraft.cli:main"', "dependencies = []", 'requires-python = ">=3.8"',
-                '[project.scripts]', 'name = "devgraft"', 'version = "3.0.0"']:
+                '[project.scripts]', 'name = "devgraft"', 'version = "6.0.0"']:
         r.check(key in toml, "pyproject.toml: missing %s" % key)
 
 
@@ -2843,6 +2843,98 @@ def gw_cli(r, work):
     r.check('"tools"' in out.stdout, "cli --mcp: no tool list on stdio")
 
 
+RELEASE = ".github/workflows/release.yml"
+MANIFESTS = ["pyproject.toml", "package.json", "npm/package.json", "devgraft/__init__.py",
+             ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
+             "gemini-extension.json", ".cursor-plugin/plugin.json",
+             "vscode-extension/package.json"]
+
+
+def manifest_version(rel):
+    text = read(os.path.join(ROOT, *rel.split("/")))
+    if rel.endswith(".toml"):
+        return re.search(r'^version = "([^"]+)"', text, re.M).group(1)
+    if rel.endswith(".py"):
+        return re.search(r'__version__ = "([^"]+)"', text).group(1)
+    data = json.loads(text)
+    return data.get("version") or (data.get("plugins") or [{}])[0].get("version")
+
+
+def one_version(r):
+    """A release tag publishes every channel at once, so every manifest must already agree."""
+    seen = {}
+    for rel in MANIFESTS:
+        seen[rel] = manifest_version(rel)
+    values = sorted(set(seen.values()))
+    r.check(len(values) == 1, "version drift across manifests: %s" % seen)
+
+
+def npm_root(r):
+    """npm install -g github:owner/repo reads the root manifest, not one in a subfolder."""
+    path = os.path.join(ROOT, "package.json")
+    if not r.check(os.path.isfile(path), "package.json: no manifest at the repository root"):
+        return
+    data = json.loads(read(path))
+    r.check(data.get("name") == "devgraft", "package.json: wrong name %r" % data.get("name"))
+    r.check(data.get("bin", {}).get("devgraft") == "npm/bin/devgraft.js",
+            "package.json: bin does not point at the shim")
+    r.check(os.path.isfile(os.path.join(ROOT, "npm", "bin", "devgraft.js")),
+            "package.json: the bin target does not exist")
+    files = data.get("files") or []
+    for need in ("npm/bin/devgraft.js", "devgraft/", "dashboard/", "mcp/", "scripts/",
+                 "devgraft.py", "AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md"):
+        r.check(need in files, "package.json: %s not bundled, the install would be partial" % need)
+    for junk in ("!**/__pycache__", "!**/*.pyc"):
+        r.check(junk in files, "package.json: %s would ship compiled cache files" % junk)
+    r.check(data.get("dependencies") == {}, "package.json: not dependency free")
+    r.check("wire --all" in (data.get("scripts") or {}).get("postinstall", ""),
+            "package.json: postinstall does not wire")
+    shim = read(os.path.join(ROOT, "npm", "bin", "devgraft.js"))
+    r.check("function bundled(" in shim and "DEVGRAFT_ROOT" in shim,
+            "devgraft.js: an npm install would clone instead of using what it just installed")
+    r.check('process.platform === "win32" ? ";" : ":"' in shim,
+            "devgraft.js: PYTHONPATH separator is wrong on windows")
+
+
+def release_flow(r):
+    path = os.path.join(ROOT, *RELEASE.split("/"))
+    if not r.check(os.path.isfile(path), "%s: missing" % RELEASE):
+        return
+    text = read(path)
+    for key in ["tags: ['v*']", "python -m build", "pypa/gh-action-pypi-publish@release/v1",
+                "secrets.PYPI_API_TOKEN", "npm publish --access public", "secrets.NPM_TOKEN",
+                "sha256sum", "Formula/devgraft.rb", "needs: guard", "timeout-minutes:"]:
+        r.check(key in text, "%s: missing %s" % (RELEASE, key))
+    r.check("python3 tests/verify.py" in text, "%s: publishes without running the suite" % RELEASE)
+    r.check("Refusing to publish" in text, "%s: no version guard before publishing" % RELEASE)
+    formula = read(os.path.join(ROOT, "Formula", "devgraft.rb"))
+    r.check(re.search(r'^  url ".*/archive/refs/tags/v[\d.]+\.tar\.gz"$', formula, re.M)
+            is not None, "devgraft.rb: url is not a release tarball the workflow can pin")
+    r.check(re.search(r'^  sha256 "[0-9a-f]{64}"$', formula, re.M) is not None,
+            "devgraft.rb: no sha256 line to rewrite")
+    r.check(re.search(r'^  version "[\d.]+"$', formula, re.M) is not None,
+            "devgraft.rb: no version line to rewrite")
+    r.check("DEVGRAFT_ROOT" in formula, "devgraft.rb: brew install would clone at runtime")
+
+
+def install_order(r):
+    """curl and PowerShell come first because they need no registry at all."""
+    web = read(os.path.join(ROOT, WEB))
+    order = re.findall(r'data-i="\d+">([^<]+)</button>', web)
+    r.check(order[:2] == ["curl", "PowerShell"],
+            "web: install tabs still lead with a registry channel: %s" % order[:3])
+    r.check("var pick = IS_WIN ? 1 : 0" in web, "web: the default tab does not follow the os")
+    r.check("Windows NT" in web, "web: no windows detection for the default tab")
+    for today in ("npm install -g github:Lingu17/Devgraft-",
+                  "uv tool install git+https://github.com/Lingu17/Devgraft-",
+                  "pipx install git+https://github.com/Lingu17/Devgraft-"):
+        r.check(today in web, "web: %s not offered" % today)
+        r.check(today in read(os.path.join(ROOT, "README.md")), "README.md: %s missing" % today)
+    readme = read(os.path.join(ROOT, "README.md"))
+    r.check("Works today, straight from GitHub" in readme,
+            "README.md: the install table does not say what works before a release")
+
+
 def packaging(r):
     docker = read(os.path.join(ROOT, "Dockerfile"))
     for key in ["FROM python:3.12-slim", "pip install", "EXPOSE 20129", "USER devgraft",
@@ -2893,6 +2985,13 @@ def v8_audit(r, work):
            lambda: dash_static(r))
     r.link("gateway cli", "configure, run, doctor, and stdio mcp", lambda: gw_cli(r, work))
     r.link("packaging", "docker, npm, uv, and the quick start", lambda: packaging(r))
+    r.link("one version", "every manifest agrees, so a tag can publish them together",
+           lambda: one_version(r))
+    r.link("root npm manifest", "github install works before anything is published",
+           lambda: npm_root(r))
+    r.link("release workflow", "pypi, npm, and the formula checksum on a v tag",
+           lambda: release_flow(r))
+    r.link("install order", "the registry-free channels lead", lambda: install_order(r))
     r.mark("v8.0 gateway, proxy, dashboard, and packaging", t, f)
 
 
