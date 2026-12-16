@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://lingu17.github.io/Devgraft-/"><b>Live 3D Web App</b></a> |
+  <a href="https://lingu17.github.io/Devgraft-/"><b>Live install site</b></a> |
   <a href="#get-started-30-seconds">Get started</a> |
   <a href="#how-the-parts-stack">Architecture</a> |
   <a href="#copy-paste-setup-by-app-zero-install-zero-refusals">Setup by app</a> |
@@ -136,7 +136,7 @@ Follow these rules for all tasks in this session:
 
 The rules travel as text, so nothing has to be fetched. That matters: most web chats refuse to pull a
 remote URL, and a prompt that asks them to simply fails. The
-<a href="https://lingu17.github.io/Devgraft-/">Live 3D Web App</a> does the same copy in one click
+<a href="https://lingu17.github.io/Devgraft-/">Live install site</a> does the same copy in one click
 under Connect Any LLM, with a card per platform.
 
 ### 2. Computer terminal (one line, nothing written to your project)
@@ -309,7 +309,7 @@ builders paste the text once. IDEs and CLIs read it from disk after the installe
 
 Every block below pastes the same thing: the line in the code block, then the full contents of
 `SYSTEM_PROMPT.md` under it. No URL, no fetch, nothing for the app to refuse. The
-<a href="https://lingu17.github.io/Devgraft-/">Live 3D Web App</a> has a one-click button for each of
+<a href="https://lingu17.github.io/Devgraft-/">Live install site</a> has a one-click button for each of
 these under Connect Any LLM.
 
 <details>
@@ -488,7 +488,7 @@ it:
 | `devgraft_recall_lessons` | verified fixes recalled across every repository |
 | `devgraft_save_state` | writes `SESSION_STATE.md` as Working, Broken, Next |
 
-## Live 3D Web App
+## Live install site
 
 
 The devgraft studio is a single file, `docs/index.html`, with no build step: a Three.js lattice that
@@ -500,7 +500,7 @@ https://lingu17.github.io/Devgraft-/ once Pages is pointed at `main` and the `/d
 
 
 <p align="center">
-  <img src="assets/benchmarks-3d.svg" alt="benchmarks: 87.2 percent fewer tokens, 92 percent fewer function lines, zero hallucinated packages, 3,000+ automated checks" width="100%">
+  <img src="assets/benchmarks-3d.svg" alt="benchmarks: 87.2 percent fewer tokens, 92 percent fewer function lines, zero hallucinated packages, 6,500+ automated checks" width="100%">
 </p>
 
 Every number below comes from a command in this repository, not an estimate. Hard proof, not a claim.
@@ -867,7 +867,7 @@ Python users can install the CLI itself:
 pip install git+https://github.com/Lingu17/Devgraft-
 ```
 
-iPhone, Android, and tablets: open the <a href="https://lingu17.github.io/Devgraft-/">Live 3D Web App</a>,
+iPhone, Android, and tablets: open the <a href="https://lingu17.github.io/Devgraft-/">Live install site</a>,
 tap Copy Web Chat Rules, and paste the rules into ChatGPT, Gemini, or Claude. The studio
 detects the platform from `navigator.userAgent` and shows the right command on first load.
 
@@ -965,7 +965,7 @@ devgraft/
 |-- assets/pipeline-3d.svg     5-stage pipeline diagram
 |-- assets/benchmarks-3d.svg   measured comparison cards
 |-- assets/ecosystem-3d.svg    agent sync diagram
-|-- docs/index.html            the 3D studio web app
+|-- docs/index.html            the install site, light, no dependencies
 |-- benchmarks/before_after.md measured proofs
 |-- tests/verify.py            the automated suite
 |-- .github/workflows/ci.yml   verify on ubuntu, macos, and windows
