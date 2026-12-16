@@ -2532,16 +2532,18 @@ class Stub(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(out)))
         self.end_headers()
         self.wfile.write(out)
-stub = ThreadingHTTPServer(("127.0.0.1", %(stub_port)d), Stub)
+stub = ThreadingHTTPServer(("127.0.0.1", 0), Stub)
 threading.Thread(target=stub.serve_forever, daemon=True).start()
-store.UPSTREAMS["groq"]["base"] = "http://127.0.0.1:%(stub_port)d/v1"
+store.UPSTREAMS["groq"]["base"] = "http://127.0.0.1:%%d/v1" %% stub.server_address[1]
 cfg = store.config()
 cfg["providers"] = {"groq": {"key": "stub"}}
 cfg["provider"] = "groq"
 store.save(cfg)
-srv = gateway.serve(port=%(port)d, headless=True, forever=False)
-sys.stdout.write("up\\n")
-sys.stdout.flush()
+srv = gateway.serve(port=0, headless=True, forever=False)
+if srv is None:
+    raise SystemExit("gateway refused to bind")
+with open(%(ports)r, "w", encoding="utf-8") as fh:
+    json.dump({"gateway": srv.server_address[1], "stub": stub.server_address[1]}, fh)
 threading.Event().wait(120)
 '''
 GW_KEYS = ["version", "port", "base", "mcp", "uptime", "local_key", "guardrails", "telemetry",
@@ -2549,14 +2551,6 @@ GW_KEYS = ["version", "port", "base", "mcp", "uptime", "local_key", "guardrails"
 GW_TOOLS = ["claude", "codex", "cursor", "cline", "copilot", "opencode", "gemini", "antigravity",
             "aider", "zed", "windsurf"]
 DASH = ["dashboard/index.html", "dashboard/app.js"]
-
-
-def free_port():
-    sock = socket.socket()
-    sock.bind(("127.0.0.1", 0))
-    port = sock.getsockname()[1]
-    sock.close()
-    return port
 
 
 def parse(head, raw):
@@ -2588,26 +2582,40 @@ def http(port, path, body=None, headers=None, method=""):
 
 
 def boot(work):
-    """Starts the gateway plus a stub upstream in a sandbox home. Returns proc, port, cwd."""
+    """Starts the gateway and a stub upstream on ports the OS picks, so nothing can race."""
     home = os.path.join(work, "gw_home")
     cwd = os.path.join(work, "gw_cwd")
     for path in (home, cwd):
         os.makedirs(path, exist_ok=True)
-    port, stub_port = free_port(), free_port()
     seen = os.path.join(work, "seen.json")
-    script = BOOT % {"root": ROOT, "home": os.path.join(home, ".devgraft"), "port": port,
-                     "stub_port": stub_port, "seen": seen}
+    ports = os.path.join(work, "ports.json")
+    script = BOOT % {"root": ROOT, "home": os.path.join(home, ".devgraft"), "seen": seen,
+                     "ports": ports}
     env = dict(os.environ)
     env.update({"HOME": home, "USERPROFILE": home, "DEVGRAFT_NO_BROWSER": "1",
                 "DEVGRAFT_HOME": os.path.join(home, ".devgraft")})
     proc = subprocess.Popen([sys.executable, "-c", script], cwd=cwd, env=env,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    for _ in range(80):
-        if http(port, "/healthz")[0] == 200:
-            return proc, port, cwd, home, seen
+    for _ in range(120):
+        if os.path.isfile(ports):
+            port = json.loads(read(ports))["gateway"]
+            if http(port, "/healthz")[0] == 200:
+                return proc, port, cwd, home, seen, ""
+        if proc.poll() is not None:
+            break
         time.sleep(0.25)
-    proc.terminate()
-    return None, port, cwd, home, seen
+    return proc, 0, cwd, home, seen, why(proc)
+
+
+def why(proc):
+    """A dead child is useless without its stderr, which is what the first run cost us."""
+    try:
+        proc.terminate()
+        out, err = proc.communicate(timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return "child could not be reaped"
+    tail = (err or out or "").strip().splitlines()
+    return tail[-1][:200] if tail else "child wrote nothing"
 
 
 def gw_routes(r, port):
@@ -2769,8 +2777,8 @@ def packaging(r):
 
 def v8_audit(r, work):
     t, f = r.total, len(r.fails)
-    proc, port, cwd, home, seen = boot(work)
-    if not r.check(proc is not None, "gateway did not come up on port %d" % port):
+    proc, port, cwd, home, seen, err = boot(work)
+    if not r.check(port != 0, "gateway did not come up: %s" % err):
         r.mark("v8.0 gateway, proxy, dashboard, and packaging", t, f)
         return
     try:

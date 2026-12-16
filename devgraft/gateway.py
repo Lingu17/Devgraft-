@@ -343,12 +343,13 @@ def tray(url):
 
 
 def serve(port=None, headless=False, use_tray=False, forever=True):
-    port = int(port or store.PORT)
+    port = int(store.PORT if port is None else port)
     try:
         srv = build(port)
     except OSError as err:
         print("devgraft: port %d is busy (%s). Pick another with --port." % (port, err))
         return None
+    port = srv.server_address[1]
     url = "http://localhost:%d" % port
     store.local_key()
     if not (assets() / "index.html").is_file():
