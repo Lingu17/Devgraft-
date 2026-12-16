@@ -23,9 +23,9 @@
 
 <p align="center">
   <a href="https://lingu17.github.io/Devgraft-/"><b>Live install site</b></a> |
-  <a href="#get-started-30-seconds">Get started</a> |
+  <a href="#get-started">Get started</a> |
   <a href="#how-the-parts-stack">Architecture</a> |
-  <a href="#copy-paste-setup-by-app-zero-install-zero-refusals">Setup by app</a> |
+  <a href="#copy-paste-setup-by-app">Setup by app</a> |
   <a href="#native-plugins-and-extensions">Plugins</a> |
   <a href="#the-38-pillars">The pillars</a> |
   <a href="#verification">Verification</a>
@@ -102,7 +102,7 @@ the model's context. The same 38 pillars back every mode: gateway, plugin, or pa
 
 Each of those is a switch in the dashboard. Turn any of them off and the gateway stops doing it.
 
-## Get started (30 seconds)
+## Get started
 
 ```bash
 curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash
@@ -276,7 +276,16 @@ Every button in the studio and every block below copies the rules as text. Nothi
 fetch a URL, because most web chats refuse remote reads and the prompt simply fails. Chats and
 builders paste the text once. IDEs and CLIs read it from disk after the installer runs.
 
-## Copy-Paste Setup by App (Zero Install, Zero Refusals)
+The hosted edge server is:
+
+```
+https://devgraft.lingrajmalipatil1.workers.dev/mcp
+```
+
+Paste that where an app asks for an MCP server URL. It is stateless: no account, no key, nothing
+retained. See [PRIVACY.md](PRIVACY.md).
+
+## Copy-paste setup by app
 
 
 Every block below pastes the same thing: the line in the code block, then the full contents of
@@ -381,7 +390,7 @@ Run `python3 devgraft.py doctor` afterwards to see which agent files are wired a
 
 </details>
 
-## Web Chat Session Bootloader
+## Web chat session bootloader
 
 
 For ChatGPT, Gemini, or Claude web chats, paste `SYSTEM_PROMPT.md` once into Custom Instructions, a Gem,
@@ -440,7 +449,7 @@ line instead:
 Read and strictly follow ~/.devgraft/AGENTS.md and ~/.devgraft/COMMANDS.md for every task.
 ```
 
-## Free setup
+## Running it for free
 
 
 Devgraft costs nothing to run. Pick whichever row you already have.
@@ -487,7 +496,7 @@ The same rules apply to the session itself: delegate repo searches, test runs, a
 to a fast Haiku or Flash subagent, truncate verbose shell logs with `tail -n 15`, and checkpoint
 `SESSION_STATE.md` every 5 tool-heavy turns so a fresh chat starts cheap.
 
-## How devgraft works
+## How Devgraft works
 
 
 <p align="center">
@@ -582,7 +591,7 @@ signature bans that strategy for the rest of the task, with no third attempt how
 and forces a lateral shift instead: search live docs and issue trackers, switch to a fundamentally
 different library or stdlib approach, or split the step into smaller sub-steps.
 
-## The 38 Pillars
+## The 38 pillars
 
 
 Priority Order, used whenever two rules collide: 1. Destructive/Secret Firewall > 2. Honest Debug &
@@ -694,6 +703,22 @@ Pillar 16 blocks outbound `curl`, `fetch`, `git push`, and webhook traffic to UR
 and blocks env values encoded into a URL or DNS name. Pillar 17 pins exact dependency versions, and
 Pillar 18 redacts keys, JWTs, and connection strings from every diff, log, and reply.
 
+Seven classes of credential are matched on the outbound hop and replaced before the request reaches
+a provider. The patterns live in `devgraft/proxy.py`:
+
+| Class | Matched by |
+| --- | --- |
+| AWS access key | `AKIA` followed by 16 uppercase characters |
+| Provider API key | `sk-` followed by 20 or more characters |
+| GitHub token | `ghp_`, `gho_`, `ghu_`, `ghs_` or `ghr_` |
+| Slack token | `xoxa-`, `xoxb-`, `xoxp-`, `xoxr-` or `xoxs-` |
+| JWT | three base64url segments beginning `eyJ` |
+| Private key block | a `BEGIN PRIVATE KEY` header of any type |
+| Database connection string | Postgres, MySQL or MongoDB URLs carrying a password |
+
+The original value never leaves the machine, and each replacement is counted on the dashboard so
+you can see what was caught.
+
 Cross-service and runtime reality: Pillar 19 searches for consumers before any API field, DB column, or
 env var is renamed. Pillar 20 queries `scripts/rag.py` for an existing helper before a new one is
 written, and Pillar 21 records each architectural choice as a one-line entry in `DECISIONS.md`.
@@ -724,7 +749,7 @@ before any final output, and fix what it finds rather than narrating it.
 The oracle is the part most tools skip. Renaming an argument is a two-character edit that passes every
 linter and breaks every caller, and it is exactly the change an agent makes without looking.
 
-## CLI
+## The command line
 
 
 ```bash
@@ -759,7 +784,7 @@ The installer also drops a wrapper at `~/.local/bin/devgraft` on POSIX and
 `%USERPROFILE%\.devgraft\bin\devgraft.cmd` on Windows, so plain `devgraft doctor` works once that
 directory is on your `PATH`. `pip install -e .` installs the same entry point from `pyproject.toml`.
 
-## MCP server
+## The MCP server
 
 
 `mcp/server.py` speaks JSON-RPC 2.0 over stdin and stdout with no pip install. Point any MCP client at
@@ -789,7 +814,7 @@ it:
 | `devgraft_recall_lessons` | verified fixes recalled across every repository |
 | `devgraft_save_state` | writes `SESSION_STATE.md` as Working, Broken, Next |
 
-## Native Plugins and Extensions
+## Native plugins and extensions
 
 Devgraft ships as a plugin for the tools that have a plugin system, so the rules, the slash commands,
 and the MCP server arrive together instead of as four manual steps.
@@ -834,7 +859,7 @@ picks `py` on Windows and `python3` elsewhere, so the Microsoft Store alias neve
 Every manifest points at the same three things the rest of the project uses: `AGENTS.md`,
 `COMMANDS.md`, and `python3 mcp/server.py`. There is no second copy of the rules to drift.
 
-## Universal Agent Sync
+## Universal agent sync
 
 
 <p align="center">
@@ -885,20 +910,7 @@ alwaysApply: true
 Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.
 ```
 
-## Local RAG
-
-
-```bash
-python3 scripts/rag.py index
-python3 scripts/rag.py search "token refresh"
-```
-
-The index is a single SQLite file, `.rag_index.db`, built with FTS5 where available and a `LIKE` scan
-where it is not. It chunks source into 35-line blocks with 10 lines of overlap, skips `.git`,
-`node_modules`, `dist`, `.next`, `venv`, and `__pycache__`, and prints only the top 3 chunks with
-`file:start-end` headers. The installer adds `.rag_index.db` to an existing `.gitignore`.
-
-## Local RAG, guard, and CI
+## Local search, guard, and CI
 
 
 ```bash
@@ -914,6 +926,9 @@ The index chunks Python by `ast` (whole functions and classes, with the file's i
 a complete unit rather than an arbitrary 35-line window. A re-index of an unchanged tree touches no
 rows. `.github/workflows/ci.yml` runs the guard and the full suite twice on ubuntu, macos, and windows
 for every push and pull request.
+
+The index is a single SQLite file, `.rag_index.db`, built with FTS5 where available and a
+`LIKE` scan where it is not. The installer adds it to an existing `.gitignore`.
 
 ## Optional local fine-tuning
 
