@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="devgraft: scattered AI output resolving into one aligned core">
-<title>devgraft</title>
+<title>Devgraft</title>
 <desc>Loose blocks on the left feed through lit conduits into a single bright isometric core on the right.</desc>
 <defs>
 <linearGradient id="gTop" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#2a9d94"/><stop offset="1" stop-color="#0f7f74"/>
+  <stop offset="0" stop-color="#e58a3c"/><stop offset="1" stop-color="#b0500f"/>
 </linearGradient>
 <linearGradient id="gLeft" x1="0" y1="0" x2="0" y2="1">
   <stop offset="0" stop-color="#e4e7ec"/><stop offset="1" stop-color="#ffffff"/>
@@ -12,31 +12,31 @@
   <stop offset="0" stop-color="#d8dee6"/><stop offset="1" stop-color="#f0f2f5"/>
 </linearGradient>
 <linearGradient id="gMint" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#2f9e68"/><stop offset="1" stop-color="#067647"/>
+  <stop offset="0" stop-color="#d07a2c"/><stop offset="1" stop-color="#b0500f"/>
 </linearGradient>
 <linearGradient id="gViolet" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#5b61c9"/><stop offset="1" stop-color="#5b61c9"/>
+  <stop offset="0" stop-color="#b85f1c"/><stop offset="1" stop-color="#b85f1c"/>
 </linearGradient>
 <linearGradient id="gTeal" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#2a9d94"/><stop offset="1" stop-color="#0f7f74"/>
+  <stop offset="0" stop-color="#e58a3c"/><stop offset="1" stop-color="#b0500f"/>
 </linearGradient>
 <linearGradient id="gSlab" x1="0" y1="0" x2="0.5" y2="1">
   <stop offset="0" stop-color="#dfe3ea"/><stop offset="1" stop-color="#f7f8fa"/>
 </linearGradient>
 <linearGradient id="gFade" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="#0f7f74" stop-opacity="0"/>
-  <stop offset="0.5" stop-color="#0f7f74" stop-opacity="0.9"/>
-  <stop offset="1" stop-color="#067647" stop-opacity="0"/>
+  <stop offset="0" stop-color="#b0500f" stop-opacity="0"/>
+  <stop offset="0.5" stop-color="#b0500f" stop-opacity="0.9"/>
+  <stop offset="1" stop-color="#b0500f" stop-opacity="0"/>
 </linearGradient>
 <radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
-  <stop offset="0" stop-color="#0f7f74" stop-opacity="0.26"/>
-  <stop offset="1" stop-color="#0f7f74" stop-opacity="0"/>
+  <stop offset="0" stop-color="#b0500f" stop-opacity="0.26"/>
+  <stop offset="1" stop-color="#b0500f" stop-opacity="0"/>
 </radialGradient>
 <filter id="drop" x="-30%" y="-30%" width="160%" height="160%">
   <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#d0d5dd" flood-opacity="0.55"/>
 </filter>
 <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
-  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f7f74" flood-opacity="0.35"/>
+  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#b0500f" flood-opacity="0.35"/>
 </filter>
 </defs>
 <style>
@@ -64,7 +64,7 @@
 </style>
 <rect width="1200" height="400" fill="#ffffff"/>
 <ellipse cx="880" cy="200" rx="300" ry="190" fill="url(#gGlow)"/>
-<line x1="880.0" y1="250.0" x2="749.8" y2="315.1" stroke="#0f7f74" stroke-opacity="0.07" stroke-width="1"/><line x1="898.6" y1="259.3" x2="768.4" y2="324.4" stroke="#0f7f74" stroke-opacity="0.07" stroke-width="1"/><line x1="917.2" y1="268.6" x2="787.0" y2="333.7" stroke="#0f7f74" stroke-opacity="0.07" stroke-width="1"/><line x1="935.8" y1="277.9" x2="805.6" y2="343.0" stroke="#0f7f74" stroke-opacity="0.07" stroke-width="1"/><line x1="954.4" y1="287.2" x2="824.2" y2="352.3" stroke="#0f7f74" stroke-opacity="0.07" stroke-width="1"/><line x1="973.0" y1="296.5" x2="842.8" y2="361.6" stroke="#0f7f74" stroke-opacity="0.07" stroke-width="1"/><line x1="991.6" y1="305.8" x2="861.4" y2="370.9" stroke="#0f7f74" stroke-opacity="0.07" stroke-width="1"/><line x1="1010.2" y1="315.1" x2="880.0" y2="380.2" stroke="#0f7f74" stroke-opacity="0.07" stroke-width="1"/><line x1="880.0" y1="250.0" x2="1010.2" y2="315.1" stroke="#0f7f74" stroke-opacity="0.07" stroke-width="1"/><line x1="861.4" y1="259.3" x2="991.6" y2="324.4" stroke="#0f7f74" stroke-opacity="0.07" stroke-width="1"/><line x1="842.8" y1="268.6" x2="973.0" y2="333.7" stroke="#0f7f74" stroke-opacity="0.07" stroke-width="1"/><line x1="824.2" y1="277.9" x2="954.4" y2="343.0" stroke="#0f7f74" stroke-opacity="0.07" stroke-width="1"/><line x1="805.6" y1="287.2" x2="935.8" y2="352.3" stroke="#0f7f74" stroke-opacity="0.07" stroke-width="1"/><line x1="787.0" y1="296.5" x2="917.2" y2="361.6" stroke="#0f7f74" stroke-opacity="0.07" stroke-width="1"/><line x1="768.4" y1="305.8" x2="898.6" y2="370.9" stroke="#0f7f74" stroke-opacity="0.07" stroke-width="1"/><line x1="749.8" y1="315.1" x2="880.0" y2="380.2" stroke="#0f7f74" stroke-opacity="0.07" stroke-width="1"/>
+<line x1="880.0" y1="250.0" x2="749.8" y2="315.1" stroke="#b0500f" stroke-opacity="0.07" stroke-width="1"/><line x1="898.6" y1="259.3" x2="768.4" y2="324.4" stroke="#b0500f" stroke-opacity="0.07" stroke-width="1"/><line x1="917.2" y1="268.6" x2="787.0" y2="333.7" stroke="#b0500f" stroke-opacity="0.07" stroke-width="1"/><line x1="935.8" y1="277.9" x2="805.6" y2="343.0" stroke="#b0500f" stroke-opacity="0.07" stroke-width="1"/><line x1="954.4" y1="287.2" x2="824.2" y2="352.3" stroke="#b0500f" stroke-opacity="0.07" stroke-width="1"/><line x1="973.0" y1="296.5" x2="842.8" y2="361.6" stroke="#b0500f" stroke-opacity="0.07" stroke-width="1"/><line x1="991.6" y1="305.8" x2="861.4" y2="370.9" stroke="#b0500f" stroke-opacity="0.07" stroke-width="1"/><line x1="1010.2" y1="315.1" x2="880.0" y2="380.2" stroke="#b0500f" stroke-opacity="0.07" stroke-width="1"/><line x1="880.0" y1="250.0" x2="1010.2" y2="315.1" stroke="#b0500f" stroke-opacity="0.07" stroke-width="1"/><line x1="861.4" y1="259.3" x2="991.6" y2="324.4" stroke="#b0500f" stroke-opacity="0.07" stroke-width="1"/><line x1="842.8" y1="268.6" x2="973.0" y2="333.7" stroke="#b0500f" stroke-opacity="0.07" stroke-width="1"/><line x1="824.2" y1="277.9" x2="954.4" y2="343.0" stroke="#b0500f" stroke-opacity="0.07" stroke-width="1"/><line x1="805.6" y1="287.2" x2="935.8" y2="352.3" stroke="#b0500f" stroke-opacity="0.07" stroke-width="1"/><line x1="787.0" y1="296.5" x2="917.2" y2="361.6" stroke="#b0500f" stroke-opacity="0.07" stroke-width="1"/><line x1="768.4" y1="305.8" x2="898.6" y2="370.9" stroke="#b0500f" stroke-opacity="0.07" stroke-width="1"/><line x1="749.8" y1="315.1" x2="880.0" y2="380.2" stroke="#b0500f" stroke-opacity="0.07" stroke-width="1"/>
 <g class="jit j0" filter="url(#drop)"><polygon points="201.0,73.5 219.7,82.9 201.0,92.2 182.2,82.9" fill="url(#gSlab)"/><polygon points="182.2,82.9 201.0,92.2 201.0,101.3 182.2,92.0" fill="#ffffff"/><polygon points="219.7,82.9 201.0,92.2 201.0,101.3 219.7,92.0" fill="#eef1f5"/></g>
 <g class="jit j1" filter="url(#drop)"><polygon points="259.5,64.4 278.2,73.7 259.5,83.1 240.7,73.7" fill="url(#gSlab)"/><polygon points="240.7,73.7 259.5,83.1 259.5,92.2 240.7,82.9" fill="#ffffff"/><polygon points="278.2,73.7 259.5,83.1 259.5,92.2 278.2,82.9" fill="#eef1f5"/></g>
 <g class="jit j2" filter="url(#drop)"><polygon points="257.1,132.8 275.8,142.1 257.1,151.5 238.4,142.1" fill="url(#gSlab)"/><polygon points="238.4,142.1 257.1,151.5 257.1,160.6 238.4,151.3" fill="#ffffff"/><polygon points="275.8,142.1 257.1,151.5 257.1,160.6 275.8,151.3" fill="#eef1f5"/></g>
@@ -80,14 +80,14 @@
 <path class="flow f2" d="M470 206 C 600 206, 690 200, 760 200" stroke="url(#gFade)" stroke-width="2" fill="none" stroke-dasharray="7 11"/>
 <path class="flow f3" d="M470 234 C 600 234, 690 200, 760 200" stroke="url(#gFade)" stroke-width="2" fill="none" stroke-dasharray="7 11"/>
 <g class="breathe" filter="url(#drop)">
-<polygon points="880.0,157.0 952.0,193.0 880.0,229.0 808.0,193.0" fill="url(#gTop)"/><polygon points="808.0,193.0 880.0,229.0 880.0,268.0 808.0,232.0" fill="#0b6158"/><polygon points="952.0,193.0 880.0,229.0 880.0,268.0 952.0,232.0" fill="#0b6158"/>
+<polygon points="880.0,157.0 952.0,193.0 880.0,229.0 808.0,193.0" fill="url(#gTop)"/><polygon points="808.0,193.0 880.0,229.0 880.0,268.0 808.0,232.0" fill="#944a12"/><polygon points="952.0,193.0 880.0,229.0 880.0,268.0 952.0,232.0" fill="#944a12"/>
 </g>
 <g class="spin" transform="translate(880 150)"><polygon points="0,-26 26,0 0,26 -26,0" fill="url(#gMint)" opacity="0.95"/></g>
-<circle class="pulse" cx="880" cy="150" r="54" fill="none" stroke="#067647" stroke-opacity="0.45" stroke-width="1.5"/>
+<circle class="pulse" cx="880" cy="150" r="54" fill="none" stroke="#b0500f" stroke-opacity="0.45" stroke-width="1.5"/>
 <rect x="80" y="86" width="150" height="3" rx="1.5" fill="url(#gFade)"/>
 <text x="80.0" y="70.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.14em">RAW AI SLOP</text>
-<text x="1120.0" y="70.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#2a9d94" font-weight="500" text-anchor="end" letter-spacing="0.14em">SENIOR HUMAN CRAFT</text>
-<text x="80.0" y="318.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="42" fill="#101828" font-weight="700" letter-spacing="-0.01em">devgraft</text>
+<text x="1120.0" y="70.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#e58a3c" font-weight="500" text-anchor="end" letter-spacing="0.14em">SENIOR HUMAN CRAFT</text>
+<text x="80.0" y="318.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="42" fill="#101828" font-weight="700" letter-spacing="-0.01em">Devgraft</text>
 <text x="80.0" y="346.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.02em">Senior Engineering Instincts for Every AI Agent</text>
-<text x="80.0" y="368.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#667085" font-weight="500" text-anchor="start" letter-spacing="0.18em">Created by Lingraj</text>
+<text x="80.0" y="368.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#667085" font-weight="500" text-anchor="start" letter-spacing="0.18em">Created by Lingraj Malipatil</text>
 </svg>

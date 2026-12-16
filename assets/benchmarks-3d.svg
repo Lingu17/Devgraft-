@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="four measured before and after comparisons">
-<title>devgraft</title>
+<title>Devgraft</title>
 <desc>Four paired bars with the measured before and after values for context bytes, code lines, files opened, and commit message bytes.</desc>
 <defs>
 <linearGradient id="gTop" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#2a9d94"/><stop offset="1" stop-color="#0f7f74"/>
+  <stop offset="0" stop-color="#e58a3c"/><stop offset="1" stop-color="#b0500f"/>
 </linearGradient>
 <linearGradient id="gLeft" x1="0" y1="0" x2="0" y2="1">
   <stop offset="0" stop-color="#e4e7ec"/><stop offset="1" stop-color="#ffffff"/>
@@ -12,31 +12,31 @@
   <stop offset="0" stop-color="#d8dee6"/><stop offset="1" stop-color="#f0f2f5"/>
 </linearGradient>
 <linearGradient id="gMint" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#2f9e68"/><stop offset="1" stop-color="#067647"/>
+  <stop offset="0" stop-color="#d07a2c"/><stop offset="1" stop-color="#b0500f"/>
 </linearGradient>
 <linearGradient id="gViolet" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#5b61c9"/><stop offset="1" stop-color="#5b61c9"/>
+  <stop offset="0" stop-color="#b85f1c"/><stop offset="1" stop-color="#b85f1c"/>
 </linearGradient>
 <linearGradient id="gTeal" x1="0" y1="0" x2="0.4" y2="1">
-  <stop offset="0" stop-color="#2a9d94"/><stop offset="1" stop-color="#0f7f74"/>
+  <stop offset="0" stop-color="#e58a3c"/><stop offset="1" stop-color="#b0500f"/>
 </linearGradient>
 <linearGradient id="gSlab" x1="0" y1="0" x2="0.5" y2="1">
   <stop offset="0" stop-color="#dfe3ea"/><stop offset="1" stop-color="#f7f8fa"/>
 </linearGradient>
 <linearGradient id="gFade" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="#0f7f74" stop-opacity="0"/>
-  <stop offset="0.5" stop-color="#0f7f74" stop-opacity="0.9"/>
-  <stop offset="1" stop-color="#067647" stop-opacity="0"/>
+  <stop offset="0" stop-color="#b0500f" stop-opacity="0"/>
+  <stop offset="0.5" stop-color="#b0500f" stop-opacity="0.9"/>
+  <stop offset="1" stop-color="#b0500f" stop-opacity="0"/>
 </linearGradient>
 <radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
-  <stop offset="0" stop-color="#0f7f74" stop-opacity="0.26"/>
-  <stop offset="1" stop-color="#0f7f74" stop-opacity="0"/>
+  <stop offset="0" stop-color="#b0500f" stop-opacity="0.26"/>
+  <stop offset="1" stop-color="#b0500f" stop-opacity="0"/>
 </radialGradient>
 <filter id="drop" x="-30%" y="-30%" width="160%" height="160%">
   <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#d0d5dd" flood-opacity="0.55"/>
 </filter>
 <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
-  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f7f74" flood-opacity="0.35"/>
+  <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#b0500f" flood-opacity="0.35"/>
 </filter>
 </defs>
 <style>
@@ -55,8 +55,8 @@
 <text x="110.0" y="162.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#667085" font-weight="500" text-anchor="start" letter-spacing="0.16em">BEFORE</text>
 <text x="310.0" y="162.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#667085" font-weight="500" text-anchor="end" letter-spacing="0.04em">39930</text>
 <rect class="grow g0" x="110" y="174" width="25" height="10" rx="5" fill="url(#gTop)"/>
-<text x="110.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#2a9d94" font-weight="500" text-anchor="start" letter-spacing="0.16em">AFTER</text>
-<text x="310.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#2a9d94" font-weight="500" text-anchor="end" letter-spacing="0.04em">5104</text>
+<text x="110.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#e58a3c" font-weight="500" text-anchor="start" letter-spacing="0.16em">AFTER</text>
+<text x="310.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#e58a3c" font-weight="500" text-anchor="end" letter-spacing="0.04em">5104</text>
 <text x="110.0" y="244.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="32" fill="#101828" font-weight="700" letter-spacing="-0.01em">-87%</text>
 <g filter="url(#soft)"><polygon points="132.0,294.9 149.8,303.8 132.0,312.8 114.2,303.8" fill="url(#gTop)"/><polygon points="114.2,303.8 132.0,312.8 132.0,317.9 114.2,308.9" fill="#ffffff"/><polygon points="149.8,303.8 132.0,312.8 132.0,317.9 149.8,308.9" fill="#eef1f5"/></g>
 <text x="378.0" y="126.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.14em">CODE LINES</text>
@@ -64,8 +64,8 @@
 <text x="378.0" y="162.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#667085" font-weight="500" text-anchor="start" letter-spacing="0.16em">BEFORE</text>
 <text x="578.0" y="162.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#667085" font-weight="500" text-anchor="end" letter-spacing="0.04em">36</text>
 <rect class="grow g1" x="378" y="174" width="16" height="10" rx="5" fill="url(#gTeal)"/>
-<text x="378.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#2a9d94" font-weight="500" text-anchor="start" letter-spacing="0.16em">AFTER</text>
-<text x="578.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#2a9d94" font-weight="500" text-anchor="end" letter-spacing="0.04em">3</text>
+<text x="378.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#e58a3c" font-weight="500" text-anchor="start" letter-spacing="0.16em">AFTER</text>
+<text x="578.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#e58a3c" font-weight="500" text-anchor="end" letter-spacing="0.04em">3</text>
 <text x="378.0" y="244.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="32" fill="#101828" font-weight="700" letter-spacing="-0.01em">-92%</text>
 <g filter="url(#soft)"><polygon points="400.0,294.9 417.9,303.8 400.0,312.8 382.1,303.8" fill="url(#gTeal)"/><polygon points="382.1,303.8 400.0,312.8 400.0,317.9 382.1,308.9" fill="#ffffff"/><polygon points="417.9,303.8 400.0,312.8 400.0,317.9 417.9,308.9" fill="#eef1f5"/></g>
 <text x="646.0" y="126.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.14em">FILES OPENED</text>
@@ -73,8 +73,8 @@
 <text x="646.0" y="162.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#667085" font-weight="500" text-anchor="start" letter-spacing="0.16em">BEFORE</text>
 <text x="846.0" y="162.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#667085" font-weight="500" text-anchor="end" letter-spacing="0.04em">6</text>
 <rect class="grow g2" x="646" y="174" width="33" height="10" rx="5" fill="url(#gViolet)"/>
-<text x="646.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#2a9d94" font-weight="500" text-anchor="start" letter-spacing="0.16em">AFTER</text>
-<text x="846.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#2a9d94" font-weight="500" text-anchor="end" letter-spacing="0.04em">1</text>
+<text x="646.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#e58a3c" font-weight="500" text-anchor="start" letter-spacing="0.16em">AFTER</text>
+<text x="846.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#e58a3c" font-weight="500" text-anchor="end" letter-spacing="0.04em">1</text>
 <text x="646.0" y="244.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="32" fill="#101828" font-weight="700" letter-spacing="-0.01em">-83%</text>
 <g filter="url(#soft)"><polygon points="668.0,294.9 685.9,303.8 668.0,312.8 650.1,303.8" fill="url(#gViolet)"/><polygon points="650.1,303.8 668.0,312.8 668.0,317.9 650.1,308.9" fill="#ffffff"/><polygon points="685.9,303.8 668.0,312.8 668.0,317.9 685.9,308.9" fill="#eef1f5"/></g>
 <text x="914.0" y="126.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#475467" font-weight="500" text-anchor="start" letter-spacing="0.14em">COMMIT BYTES</text>
@@ -82,8 +82,8 @@
 <text x="914.0" y="162.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#667085" font-weight="500" text-anchor="start" letter-spacing="0.16em">BEFORE</text>
 <text x="1114.0" y="162.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#667085" font-weight="500" text-anchor="end" letter-spacing="0.04em">434</text>
 <rect class="grow g3" x="914" y="174" width="23" height="10" rx="5" fill="url(#gMint)"/>
-<text x="914.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#2a9d94" font-weight="500" text-anchor="start" letter-spacing="0.16em">AFTER</text>
-<text x="1114.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#2a9d94" font-weight="500" text-anchor="end" letter-spacing="0.04em">51</text>
+<text x="914.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#e58a3c" font-weight="500" text-anchor="start" letter-spacing="0.16em">AFTER</text>
+<text x="1114.0" y="200.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" fill="#e58a3c" font-weight="500" text-anchor="end" letter-spacing="0.04em">51</text>
 <text x="914.0" y="244.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="32" fill="#101828" font-weight="700" letter-spacing="-0.01em">-88%</text>
 <g filter="url(#soft)"><polygon points="936.0,294.9 953.9,303.8 936.0,312.8 918.1,303.8" fill="url(#gMint)"/><polygon points="918.1,303.8 936.0,312.8 936.0,317.9 918.1,308.9" fill="#ffffff"/><polygon points="953.9,303.8 936.0,312.8 936.0,317.9 953.9,308.9" fill="#eef1f5"/></g>
 <text x="90.0" y="68.0" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" font-size="24" fill="#101828" font-weight="700" letter-spacing="-0.01em">Measured, not claimed</text>
