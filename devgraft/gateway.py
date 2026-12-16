@@ -333,6 +333,20 @@ def build(port):
     return Server((HOST, port), Handler)
 
 
+def announce(port):
+    """Write the bound port where a supervisor or a test can read it, with --port 0 in mind."""
+    path = os.environ.get("DEVGRAFT_PORT_FILE")
+    if not path:
+        return
+    try:
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write("%d\n" % port)
+            fh.flush()
+            os.fsync(fh.fileno())
+    except OSError as err:
+        print("devgraft: cannot write %s (%s)" % (path, err))
+
+
 def tray(url):
     """A real tray needs a GUI toolkit that is not in every Python build, so this degrades."""
     try:
@@ -360,6 +374,7 @@ def serve(port=None, headless=False, use_tray=False, forever=True):
         return None
     port = srv.server_address[1]
     url = "http://localhost:%d" % port
+    announce(port)
     store.local_key()
     if not (assets() / "index.html").is_file() and not os.environ.get("DEVGRAFT_NO_SYNC"):
         from devgraft import cli

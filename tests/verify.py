@@ -2547,8 +2547,16 @@ srv = gateway.serve(port=0, headless=True, forever=False)
 log.write("served\\n")
 if srv is None:
     raise SystemExit("gateway refused to bind")
-with open(%(ports)r, "w", encoding="utf-8") as fh:
-    json.dump({"gateway": srv.server_address[1], "stub": stub.server_address[1]}, fh)
+try:
+    with open(%(ports)r, "w", encoding="utf-8") as fh:
+        json.dump({"gateway": srv.server_address[1], "stub": stub.server_address[1]}, fh)
+        fh.flush()
+        os.fsync(fh.fileno())
+    log.write("ports written %%d\\n" %% srv.server_address[1])
+except Exception:
+    import traceback
+    log.write("ports failed: %%s\\n" %% traceback.format_exc().replace("\\n", " | "))
+    raise
 threading.Event().wait(120)
 '''
 GW_KEYS = ["version", "port", "base", "mcp", "uptime", "local_key", "guardrails", "telemetry",
@@ -2602,13 +2610,16 @@ def boot(work):
                      "ports": ports, "log": stages}
     env = dict(os.environ)
     env.update({"HOME": home, "USERPROFILE": home, "DEVGRAFT_NO_BROWSER": "1",
-                "DEVGRAFT_NO_SYNC": "1", "DEVGRAFT_HOME": os.path.join(home, ".devgraft")})
+                "DEVGRAFT_NO_SYNC": "1", "DEVGRAFT_PORT_FILE": os.path.join(work, "port.txt"),
+                "DEVGRAFT_HOME": os.path.join(home, ".devgraft")})
     proc = subprocess.Popen([sys.executable, "-u", "-c", script], cwd=cwd, env=env,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    note = "ports file never appeared"
-    for _ in range(120):
-        if os.path.isfile(ports):
-            port = json.loads(read(ports))["gateway"]
+    note = "neither port file appeared"
+    stamp = os.path.join(work, "port.txt")
+    for _ in range(160):
+        found = port_from(stamp) or port_from(ports)
+        if found:
+            port = found
             code, _, body = http(port, "/healthz")
             if code == 200:
                 return proc, port, cwd, home, seen, ""
@@ -2617,6 +2628,19 @@ def boot(work):
             break
         time.sleep(0.25)
     return proc, 0, cwd, home, seen, "%s | %s" % (note, why(proc, stages))
+
+
+def port_from(path):
+    """The gateway writes a plain port file; the child writes json. Either will do."""
+    if not os.path.isfile(path):
+        return 0
+    body = read(path).strip()
+    if not body:
+        return 0
+    try:
+        return int(body) if body.isdigit() else int(json.loads(body)["gateway"])
+    except (ValueError, KeyError, TypeError):
+        return 0
 
 
 def why(proc, stages):
@@ -2776,6 +2800,10 @@ def packaging(r):
     r.check("DEVGRAFT_ROOT=/opt/devgraft" in docker, "Dockerfile: shipped tree not named")
     gwsrc = read(os.path.join(ROOT, "devgraft", "gateway.py"))
     r.check('os.environ.get("DEVGRAFT_ROOT")' in gwsrc, "gateway: no root override for an image")
+    r.check('DEVGRAFT_PORT_FILE' in gwsrc and "def announce" in gwsrc,
+            "gateway: no port file for a supervisor to read")
+    r.check("socketserver.TCPServer.server_bind" in gwsrc,
+            "gateway: bind still resolves the host fqdn")
     r.check("127.0.0.1:20129:20129" in docker, "Dockerfile: no loopback publish note")
     gw = read(os.path.join(ROOT, "devgraft", "gateway.py"))
     r.check('os.environ.get("DEVGRAFT_HOST", "127.0.0.1")' in gw,
