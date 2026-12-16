@@ -494,14 +494,20 @@ def web_markup(r, text):
 def web_offline(r, text):
     """A page that teaches a loopback tool must not depend on a cdn to render."""
     r.check("<script src=" not in text, "web: pulls a remote script")
-    r.check(text.count("fonts.googleapis.com") <= 2,
-            "web: more than one remote font request")
+    for host in ("fonts.googleapis.com", "fonts.gstatic.com"):
+        r.check(host not in text, "web: still fetches a font from %s" % host)
+    for face in ("host-grotesk-latin.woff2", "instrument-sans-latin.woff2"):
+        r.check("fonts/%s" % face in text, "web: %s is not self-hosted" % face)
+        r.check(os.path.isfile(os.path.join(ROOT, "docs", "fonts", face)),
+                "docs/fonts/%s: not published with the site" % face)
+    for lic in ("LICENSE-Host-Grotesk.txt", "LICENSE-Instrument-Sans.txt"):
+        r.check(os.path.isfile(os.path.join(ROOT, "docs", "fonts", lic)),
+                "docs/fonts/%s: open font licence not shipped" % lic)
     r.check("cdnjs" not in text and "unpkg" not in text, "web: cdn reference remains")
     r.check("three.min.js" not in text, "web: the 3d engine was not removed")
     allowed = tuple([REPO_URL, PS_INSTALL.split(" ")[-1].rsplit("/", 1)[0], PAGES_URL,
                      "https://devgraft.lingrajmalipatil1.workers.dev",
                      "https://static.modelcontextprotocol.io",
-                     "https://fonts.googleapis.com", "https://fonts.gstatic.com",
                      "https://github.com/Lingu17"]
                     + sorted(APP_LINKS.values()))
     remote = [u for u in URL_ANY.findall(text) if not u.startswith(allowed)]
