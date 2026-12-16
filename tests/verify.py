@@ -146,11 +146,10 @@ WEB_INSTALL = [("npm", "npm install -g devgraft"),
                ("pipx", "pipx install devgraft"),
                ("Homebrew", "brew install Lingu17/tap/devgraft"),
                ("Docker", "docker run -p 127.0.0.1:20129:20129 devgraft")]
-FULLBLEED = ["max-width:min(1560px,100%)", "padding:0 clamp(20px,4vw,64px)",
-             "grid-template-columns:minmax(0,1.05fr)", ".wrap", ".hero", ".facts",
-             "min-height:clamp(520px,72vh,760px)"]
+FULLBLEED = ["width:100%;max-width:100%", "padding:0 clamp(16px,2.2vw,40px)",
+             "grid-template-columns:minmax(0,1.05fr)", ".wrap", ".hero", ".facts"]
 NO_CLAMP = ["hero-stage", "stageShift", "rig.position.x", "max-width:1240px",
-            "max-width:1120px"]
+            "max-width:1120px", "max-width:min(1560px,100%)", "margin:0 auto"]
 CHAT_APPS = [("Claude", "https://claude.ai", "Project Instructions"),
              ("ChatGPT", "https://chatgpt.com", "Settings -> Personalization -> Custom Instructions"),
              ("Gemini", "https://gemini.google.com", "Gems -> New Gem -> Instructions"),
@@ -570,6 +569,19 @@ def web_brand(r, text):
         r.check(broken not in text, "web: %s is not a runnable command" % broken)
 
 
+def web_3d(r, text):
+    """The 3D is inline svg with css. It must never become a script dependency again."""
+    for key in ('class="hero3d"', 'class="scene"', "isometric", "polygon", "@keyframes flow",
+                "@keyframes hover", "prefers-reduced-motion", "drop-shadow"):
+        r.check(key in text, "web: 3d scene missing %s" % key)
+    r.check(text.count("<polygon") >= 40, "web: the scene lost its geometry")
+    for layer in ("inject", "compress", "redact", "route"):
+        r.check(">%s</text>" % layer in text, "web: layer %s not labelled" % layer)
+    r.check('role="img"' in text and "<desc>" in text, "web: scene is not described for a reader")
+    for lib in ("three.min.js", "three.module", "THREE.", "babylon", "<canvas"):
+        r.check(lib not in text, "web: 3d library %s crept back" % lib)
+
+
 def web_author(r, text):
     """A product page says who made it and where everything lives."""
     for key in ("Lingraj Malipatil", "Creator and maintainer", "github.com/Lingu17",
@@ -640,6 +652,8 @@ def web_audit(r):
            lambda: web_rules(r, text))
     r.link("brand and commands", "Devgraft reads as the product, devgraft stays runnable",
            lambda: web_brand(r, text))
+    r.link("3d scenes", "inline svg geometry, labelled and motion safe",
+           lambda: web_3d(r, text))
     r.link("author footer", "who built it, and where the project lives",
            lambda: web_author(r, text))
     r.link("stated figures", "every number traced to a file in the repository",
