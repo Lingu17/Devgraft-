@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/dashboard.png" alt="The devgraft dashboard: live telemetry, one-click tool connectors, provider table, and guardrail switches" width="100%">
+  <img src="assets/dashboard.png" alt="The Devgraft dashboard: live telemetry, one-click tool connectors, provider table, and guardrail switches" width="100%">
 </p>
 
 <p align="center">
@@ -64,14 +64,10 @@ of at a provider. It injects the rules, compresses repeated context, strips secr
 falls through to another provider when a free tier rate-limits. That path needs one command and is
 covered below.
 
-<p align="center">
-  <img src="assets/dashboard.png" alt="The Devgraft dashboard: live telemetry, one-click tool connectors, provider table, and guardrail switches" width="100%">
-</p>
-
 ## The problem this solves
 
 <p align="center">
-  <img src="assets/hero-3d.svg" alt="devgraft: scattered AI output resolving into one aligned core" width="100%">
+  <img src="assets/hero-3d.svg" alt="Devgraft: scattered AI output resolving into one aligned core" width="100%">
 </p>
 
 An agent with no rules is fast and expensive. It reads whole files to answer one question, writes a
@@ -117,11 +113,9 @@ devgraft
 ```
 
 Then click your IDE in the dashboard. That writes the base URL into the config file that tool
-actually reads, so the next session you start is already routed through devgraft.
+actually reads, so the next session you start is already routed through Devgraft.
 
 Three commands is the whole setup. Everything below is detail you only need when you want it.
-
-One rule set, every coding agent. Created by Lingraj.
 
 Fully offline, with a local model and no provider account:
 
@@ -197,9 +191,9 @@ Python users can install the CLI itself:
 pip install git+https://github.com/Lingu17/Devgraft-
 ```
 
-iPhone, Android, and tablets: open the <a href="https://lingu17.github.io/Devgraft-/">Live install site</a>,
-tap Copy Web Chat Rules, and paste the rules into ChatGPT, Gemini, or Claude. The studio
-detects the platform from `navigator.userAgent` and shows the right command on first load.
+iPhone, Android, and tablets: open the <a href="https://lingu17.github.io/Devgraft-/">install site</a>,
+use the copy button under Using a browser chat instead, and paste the rules into ChatGPT, Gemini, or
+Claude. No install is involved, so the same steps work on any device with a browser.
 
 Offline, or from a clone:
 
@@ -231,6 +225,10 @@ Run it twice and nothing changes: pointer lines are matched whole-line before an
 
 ## Run it on your own machine
 
+The gateway runs on `localhost:20129` and speaks both the OpenAI and the Anthropic wire format, so
+any client that talks to either can point at it. The two sections below cover the tools that have a
+config file worth writing, and the manual settings for everything else.
+
 ## Supported CLIs and IDEs
 
 | Tool | One click, or | Launch it already routed |
@@ -249,7 +247,7 @@ Run it twice and nothing changes: pointer lines are matched whole-line before an
 
 `devgraft configure all` does every tool that has a config file worth writing. `devgraft run`
 injects the base URL into the child process in memory and writes nothing to disk, so it is the
-safe way to try devgraft before you commit to it.
+safe way to try Devgraft before you commit to it.
 
 ## Manual base URL
 
@@ -290,8 +288,8 @@ retained. See [PRIVACY.md](PRIVACY.md).
 
 Every block below pastes the same thing: the line in the code block, then the full contents of
 `SYSTEM_PROMPT.md` under it. No URL, no fetch, nothing for the app to refuse. The
-<a href="https://lingu17.github.io/Devgraft-/">Live install site</a> has a one-click button for each of
-these under Connect Any LLM.
+<a href="https://lingu17.github.io/Devgraft-/">install site</a> has a one-click button for each of
+these under Connect an app.
 
 <details>
 <summary><b>1. Claude (Web, Mobile and Projects)</b></summary>
@@ -419,8 +417,8 @@ Follow these rules for all tasks in this session:
 
 The rules travel as text, so nothing has to be fetched. That matters: most web chats refuse to pull a
 remote URL, and a prompt that asks them to simply fails. The
-<a href="https://lingu17.github.io/Devgraft-/">Live install site</a> does the same copy in one click
-under Connect Any LLM, with a card per platform.
+<a href="https://lingu17.github.io/Devgraft-/">install site</a> does the same copy in one click
+under Using a browser chat instead, with a row per platform.
 
 ### 2. Computer terminal (one line, nothing written to your project)
 
@@ -500,7 +498,7 @@ to a fast Haiku or Flash subagent, truncate verbose shell logs with `tail -n 15`
 
 
 <p align="center">
-  <img src="assets/pipeline-3d.svg" alt="devgraft pipeline: auto-spec, local RAG, firewalls, staff review, verified output" width="100%">
+  <img src="assets/pipeline-3d.svg" alt="The Devgraft pipeline: auto-spec, local RAG, firewalls, staff review, verified output" width="100%">
 </p>
 
 | Stage | Pillars | What it does |
@@ -514,7 +512,7 @@ to a fast Haiku or Flash subagent, truncate verbose shell logs with `tail -n 15`
 ## How the parts stack
 
 <p align="center">
-  <img src="assets/stack-3d.svg" alt="the four layers of the devgraft architecture" width="100%">
+  <img src="assets/stack-3d.svg" alt="The four layers of the Devgraft architecture" width="100%">
 </p>
 
 Devgraft is four layers, and a request falls through all of them before anything is called done.
@@ -866,7 +864,7 @@ Every manifest points at the same three things the rest of the project uses: `AG
   <img src="assets/ecosystem-3d.svg" alt="one AGENTS.md wired to Claude Code, Gemini CLI, Cursor, Copilot, Windsurf, Aider, Codex, and web or mobile" width="100%">
 </p>
 
-| Agent | File devgraft writes | Method |
+| Agent | File Devgraft writes | Method |
 | --- | --- | --- |
 | Codex | `AGENTS.md` | native read |
 | Claude Code | `CLAUDE.md` | safe append |
@@ -969,10 +967,13 @@ npx wrangler deploy
 ## Live install site
 
 
-The devgraft studio is a single file, `docs/index.html`, with no build step: a Three.js lattice that
-reacts to cursor, scroll, and tool state, a bring-your-own-key workbench, four zero-key demos, a
-guardrail inspector, and an install configurator. Served from GitHub Pages at
-https://lingu17.github.io/Devgraft-/ once Pages is pointed at `main` and the `/docs` folder.
+The site is a single file, `docs/index.html`, with no build step and no remote dependency. The two
+typefaces are self-hosted in `docs/fonts/`, and the three isometric renders are inline SVG animated
+with CSS, so there is no library to load and they freeze under `prefers-reduced-motion`.
+
+It carries the connection cards, the full rule set, the per-app paste table, the hosted endpoint,
+and the plugin manifests. Served from GitHub Pages at https://lingu17.github.io/Devgraft-/ with
+Pages pointed at `main` and the `/docs` folder.
 
 ## Verified proof and benchmarks
 
@@ -983,7 +984,7 @@ https://lingu17.github.io/Devgraft-/ once Pages is pointed at `main` and the `/d
 
 Every number below comes from a command in this repository, not an estimate. Hard proof, not a claim.
 
-| Metric | Default AI agent | devgraft | How it was measured |
+| Metric | Default AI agent | Devgraft | How it was measured |
 | --- | --- | --- | --- |
 | Tokens to answer one repo question | 9,982 (reads 6 files) | 1,276 (top 3 RAG chunks) | 87.2 percent fewer, `benchmarks/before_after.md` |
 | Function length for one real task | 36 lines | 3 lines | 92 percent fewer, 11 inputs, 0 behavior differences |
@@ -1043,11 +1044,17 @@ devgraft/
 |-- scripts/diff_oracle.py     AST signature diff that blocks a break with live callers
 |-- scripts/lessons.py         cross-project lesson memory in ~/.devgraft/lessons.db
 |-- finetune/generate_dataset.py   JSONL dataset builder
-|-- assets/hero-3d.svg         animated isometric hero
+|-- assets/hero-3d.svg         isometric hero
 |-- assets/pipeline-3d.svg     5-stage pipeline diagram
+|-- assets/stack-3d.svg        the four architecture layers
+|-- assets/context-3d.svg      turn-one context bundle
+|-- assets/apps-3d.svg         supported apps, grouped
+|-- assets/guardrails-3d.svg   the three gates before done
 |-- assets/benchmarks-3d.svg   measured comparison cards
 |-- assets/ecosystem-3d.svg    agent sync diagram
-|-- docs/index.html            the install site, light, no dependencies
+|-- cloudflare/wrangler.toml   worker config, isolated from the python build
+|-- docs/index.html            the site, light, no remote dependency
+|-- docs/fonts/                the two self-hosted typefaces
 |-- benchmarks/before_after.md measured proofs
 |-- tests/verify.py            the automated suite
 |-- .github/workflows/ci.yml   verify on ubuntu, macos, and windows
@@ -1070,7 +1077,7 @@ Removing it is one command: `bash uninstall.sh --dest .` or `.\uninstall.ps1 -De
 ## License
 
 
-Created and maintained by Lingraj (Lingu17) under the MIT License. See `LICENSE`.
+Created by Lingraj Malipatil (Lingu17) and maintained under the MIT License. See `LICENSE`.
 
-Repository: https://github.com/Lingu17/Devgraft- | Live app: https://lingu17.github.io/Devgraft-/ |
-Installers: `install.sh` and `install.ps1` | Hero graphic: `assets/hero-3d.svg`
+Repository: https://github.com/Lingu17/Devgraft- | Site: https://lingu17.github.io/Devgraft-/ |
+Installers: `install.sh` and `install.ps1`
