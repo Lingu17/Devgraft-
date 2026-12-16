@@ -1,0 +1,52 @@
+{
+  "name": "devgraft",
+  "version": "6.0.0",
+  "description": "Local AI gateway, web dashboard, and MCP server for Claude Code, Codex, Cursor, Cline, Copilot, OpenCode, Gemini CLI, and Antigravity. Zero dependencies.",
+  "license": "MIT",
+  "author": "Lingraj Malipatil",
+  "homepage": "https://lingu17.github.io/Devgraft-/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lingu17/Devgraft-.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Lingu17/Devgraft-/issues"
+  },
+  "keywords": [
+    "ai",
+    "gateway",
+    "proxy",
+    "mcp",
+    "claude-code",
+    "codex",
+    "cursor",
+    "opencode",
+    "llm",
+    "cli"
+  ],
+  "bin": {
+    "devgraft": "npm/bin/devgraft.js"
+  },
+  "files": [
+    "npm/bin/devgraft.js",
+    "devgraft/",
+    "dashboard/",
+    "mcp/",
+    "scripts/",
+    "devgraft.py",
+    "AGENTS.md",
+    "COMMANDS.md",
+    "SYSTEM_PROMPT.md",
+    "!**/__pycache__",
+    "!**/*.pyc",
+    "!**/*.pyo",
+    "!**/.rag_index.db"
+  ],
+  "scripts": {
+    "postinstall": "node npm/bin/devgraft.js wire --all --quiet"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {}
+}

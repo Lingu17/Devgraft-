@@ -1,7 +1,9 @@
 class Devgraft < Formula
   desc "Senior engineering rules for every AI coding agent: 38 pillars, local RAG, post-edit guard"
   homepage "https://lingu17.github.io/Devgraft-/"
-  url "https://github.com/Lingu17/Devgraft-.git", tag: "v6.0.0"
+  url "https://github.com/Lingu17/Devgraft-/archive/refs/tags/v6.0.0.tar.gz"
+  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  version "6.0.0"
   license "MIT"
   head "https://github.com/Lingu17/Devgraft-.git", branch: "main"
 
@@ -12,6 +14,7 @@ class Devgraft < Formula
     (bin/"devgraft").write <<~SH
       #!/bin/bash
       export PYTHONPATH="#{libexec}${PYTHONPATH:+:$PYTHONPATH}"
+      export DEVGRAFT_ROOT="#{libexec}"
       exec "#{Formula["python@3.12"].opt_bin}/python3.12" -m devgraft "$@"
     SH
     chmod 0755, bin/"devgraft"
@@ -24,6 +27,7 @@ class Devgraft < Formula
   def caveats
     <<~EOS
       devgraft wired Claude, Gemini, Antigravity, Codex, Cursor, and OpenCode.
+      Start the gateway with: devgraft
       Rerun after installing a new agent: devgraft wire --all
     EOS
   end
