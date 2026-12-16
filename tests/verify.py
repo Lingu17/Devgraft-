@@ -496,7 +496,7 @@ def web_offline(r, text):
     r.check("cdnjs" not in text and "unpkg" not in text, "web: cdn reference remains")
     r.check("three.min.js" not in text, "web: the 3d engine was not removed")
     allowed = tuple([REPO_URL, PS_INSTALL.split(" ")[-1].rsplit("/", 1)[0], PAGES_URL,
-                     "https://devgraft-mcp.workers.dev", "https://static.modelcontextprotocol.io"]
+                     "https://devgraft.lingrajmalipatil1.workers.dev", "https://static.modelcontextprotocol.io"]
                     + sorted(APP_LINKS.values()))
     remote = [u for u in URL_ANY.findall(text) if not u.startswith(allowed)]
     r.check(not remote, "web: unexpected outbound url %s" % remote[:1])
@@ -3129,6 +3129,23 @@ def bundle(r):
             "bundle: server config is not the remote endpoint")
 
 
+def endpoint(r):
+    """The site, the registry entry and the desktop bundle must name the same live server."""
+    web = read(os.path.join(ROOT, WEB))
+    found = re.search(r'MCP_URL: "([^"]+)"', web)
+    if not r.check(found is not None, "web: no MCP_URL in CONFIG"):
+        return
+    url = found.group(1)
+    r.check(url.startswith("https://") and url.endswith("/mcp"),
+            "web: MCP_URL is not an https /mcp endpoint: %s" % url)
+    r.check("devgraft-mcp.workers.dev" not in web, "web: placeholder endpoint still shipped")
+    srv = json.loads(read(os.path.join(ROOT, "server.json")))
+    r.check(srv["remotes"][0]["url"] == url, "server.json: endpoint differs from the site")
+    man = json.loads(read(os.path.join(ROOT, "mcpb", "manifest.json")))
+    r.check(man["server"]["mcp_config"]["url"] == url,
+            "mcpb/manifest.json: endpoint differs from the site, every bundle would be dead")
+
+
 def policies(r):
     for rel in POLICIES:
         r.check(os.path.isfile(os.path.join(ROOT, *rel.split("/"))), "%s: missing" % rel)
@@ -3182,6 +3199,8 @@ def edge_audit(r):
     r.link("worker protocol", "initialize, prompts, tools and sse round-tripped",
            lambda: worker_rpc(r))
     r.link("desktop bundle", "dist/devgraft.mcpb builds and opens", lambda: bundle(r))
+    r.link("live endpoint", "one url across the site, the registry and the bundle",
+           lambda: endpoint(r))
     r.link("directory files", "server.json, privacy, terms and wrangler", lambda: policies(r))
     r.link("human prose", "no banned word in anything shipped", lambda: prose(r))
     r.mark("Edge server and 1-click bundle", t, f)
