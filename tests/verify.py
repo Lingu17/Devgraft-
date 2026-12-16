@@ -3294,6 +3294,13 @@ def policies(r):
     build_root = read(os.path.join(ROOT, "cloudflare", "package.json"))
     r.check('"type": "module"' in build_root,
             "cloudflare/package.json: the worker is an es module")
+    lock = os.path.join(ROOT, "cloudflare", "package-lock.json")
+    if r.check(os.path.isfile(lock), "cloudflare/package-lock.json: npm ci cannot run without it"):
+        data = json.loads(read(lock))
+        r.check(data.get("lockfileVersion", 0) >= 1,
+                "cloudflare/package-lock.json: npm ci needs lockfileVersion 1 or later")
+        r.check(data.get("name") == json.loads(build_root).get("name"),
+                "cloudflare/package-lock.json: does not belong to the build root")
     for stray in ("pyproject.toml", "requirements.txt", "Pipfile", "setup.py"):
         r.check(not os.path.isfile(os.path.join(ROOT, "cloudflare", stray)),
                 "cloudflare/%s: a python marker here brings the pip step back" % stray)
