@@ -146,7 +146,7 @@ WEB_INSTALL = [("npm", "npm install -g devgraft"),
                ("pipx", "pipx install devgraft"),
                ("Homebrew", "brew install Lingu17/tap/devgraft"),
                ("Docker", "docker run -p 127.0.0.1:20129:20129 devgraft")]
-FULLBLEED = ["width:100%;max-width:100%", "padding:0 clamp(16px,2.2vw,40px)",
+FULLBLEED = ["width:100%;max-width:100%", "padding:0 clamp(12px,1.1vw,22px)",
              "grid-template-columns:minmax(0,1.05fr)", ".wrap", ".hero", ".facts"]
 NO_CLAMP = ["hero-stage", "stageShift", "rig.position.x", "max-width:1240px",
             "max-width:1120px", "max-width:min(1560px,100%)", "margin:0 auto"]
