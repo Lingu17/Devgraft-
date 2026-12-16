@@ -96,7 +96,8 @@ IEX_SPLIT = re.compile(r"\|\s*iex\s+-\s")
 STALE_COUNTS = ["35 pillars", "35 Pillars", "capped at 75 lines"]
 PS_INSTALL = "irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1"
 DEAD_HOSTS = ["https://" + "githubusercontent.com", "https://" + "github.io"]
-PATH_RULES = {"github.com": ("/Lingu17/Devgraft-", "/search", "/features"),
+PATH_RULES = {"github.com": ("/Lingu17/Devgraft-", "/Lingu17", "/search",
+                            "/features"),
               "api.github.com": ("/search",),
               "api.stackexchange.com": ("/2.3",),
               "stackoverflow.com": ("/search",),
@@ -156,10 +157,10 @@ WEB_INSTALL = [("npm", "npm install -g devgraft"),
                ("pipx", "pipx install devgraft"),
                ("Homebrew", "brew install Lingu17/tap/devgraft"),
                ("Docker", "docker run -p 127.0.0.1:20129:20129 devgraft")]
-FULLBLEED = ["width:100%;max-width:100%", "padding:0 clamp(12px,1.1vw,22px)",
-             "grid-template-columns:minmax(0,1.05fr)", ".wrap", ".hero", ".facts"]
+FULLBLEED = ["padding-inline:clamp(", "--measure", ".wrap", ".hero", ".facts",
+             "minmax(0,1fr)"]
 NO_CLAMP = ["hero-stage", "stageShift", "rig.position.x", "max-width:1240px",
-            "max-width:1120px", "max-width:min(1560px,100%)", "margin:0 auto"]
+            "max-width:1120px", "max-width:min(1560px,100%)"]
 CHAT_APPS = [("Claude", "https://claude.ai", "Project Instructions"),
              ("ChatGPT", "https://chatgpt.com", "Settings -> Personalization -> Custom Instructions"),
              ("Gemini", "https://gemini.google.com", "Gems -> New Gem -> Instructions"),
@@ -493,10 +494,21 @@ def web_markup(r, text):
 def web_offline(r, text):
     """A page that teaches a loopback tool must not depend on a cdn to render."""
     r.check("<script src=" not in text, "web: pulls a remote script")
+    for host in ("fonts.googleapis.com", "fonts.gstatic.com"):
+        r.check(host not in text, "web: still fetches a font from %s" % host)
+    for face in ("host-grotesk-latin.woff2", "instrument-sans-latin.woff2"):
+        r.check("fonts/%s" % face in text, "web: %s is not self-hosted" % face)
+        r.check(os.path.isfile(os.path.join(ROOT, "docs", "fonts", face)),
+                "docs/fonts/%s: not published with the site" % face)
+    for lic in ("LICENSE-Host-Grotesk.txt", "LICENSE-Instrument-Sans.txt"):
+        r.check(os.path.isfile(os.path.join(ROOT, "docs", "fonts", lic)),
+                "docs/fonts/%s: open font licence not shipped" % lic)
     r.check("cdnjs" not in text and "unpkg" not in text, "web: cdn reference remains")
     r.check("three.min.js" not in text, "web: the 3d engine was not removed")
     allowed = tuple([REPO_URL, PS_INSTALL.split(" ")[-1].rsplit("/", 1)[0], PAGES_URL,
-                     "https://devgraft.lingrajmalipatil1.workers.dev", "https://static.modelcontextprotocol.io"]
+                     "https://devgraft.lingrajmalipatil1.workers.dev",
+                     "https://static.modelcontextprotocol.io",
+                     "https://github.com/Lingu17"]
                     + sorted(APP_LINKS.values()))
     remote = [u for u in URL_ANY.findall(text) if not u.startswith(allowed)]
     r.check(not remote, "web: unexpected outbound url %s" % remote[:1])
@@ -514,7 +526,7 @@ def web_unused(r, text):
 def web_light(r, text):
     """The theme is a product decision: no dark surfaces and no glow borders."""
     r.check('content="light"' in text, "web: colour scheme is not pinned to light")
-    r.check("--bg:#ffffff" in text, "web: page background is not white")
+    r.check("--ground:#fefdfd" in text, "web: page ground is not the light surface")
     r.check("prefers-color-scheme" not in text, "web: a dark variant can still apply")
     for dark in ("#07090c", "#0d1117", "#11161f", "#0b111c", "#161f30"):
         r.check(dark not in text, "web: dark surface %s remains" % dark)
@@ -545,9 +557,11 @@ def web_connect(r, text):
 
 def web_zero_terminal(r, text):
     """Pillar: a user never has to open a terminal to connect an app."""
-    body = text[text.index('<main>'):text.index('<section id="pillars"')]
+    body = text[text.index("<main>"):text.index("</main>")]
+    opening = body[:body.index('id="how"')] if 'id="how"' in body else body
     for cmd in TERMINAL:
-        r.check(cmd not in body, "web: onboarding still shows a terminal command: %s" % cmd)
+        r.check(cmd not in opening,
+                "web: the opening still shows a terminal command: %s" % cmd)
     r.check('<div class="term-tabs"' not in text, "web: the install terminal is back")
     r.check("Prefer to run it on your own machine" in text,
             "web: no pointer to the self-hosted path")
@@ -582,7 +596,8 @@ def web_rules(r, text):
 def web_brand(r, text):
     """Devgraft is the product name. devgraft stays lowercase wherever it has to run."""
     r.check("<title>Devgraft" in text, "web: title does not use the product name")
-    r.check(text.count("> Devgraft</span>") >= 2, "web: brand not capitalised in the wordmark")
+    r.check(len(re.findall(r"Devgraft\s*</span>", text)) >= 2,
+            "web: brand not capitalised in the wordmark")
     readme = read(os.path.join(ROOT, "README.md"))
     for shell in ("npm install -g devgraft", "uv tool install devgraft", "~/.devgraft"):
         r.check(shell in readme, "README.md: %s was capitalised and would not run" % shell)
@@ -594,12 +609,13 @@ def web_brand(r, text):
 
 def web_3d(r, text):
     """The 3D is inline svg with css. It must never become a script dependency again."""
-    for key in ('class="hero3d"', 'class="scene"', "isometric", "polygon", "@keyframes flow",
-                "@keyframes hover", "prefers-reduced-motion", "drop-shadow"):
+    for key in ('class="scene"', "polygon", "@keyframes flow", "@keyframes hover",
+                "@keyframes drop", "@keyframes collapse", "@keyframes sweep",
+                "prefers-reduced-motion", "preserveAspectRatio"):
         r.check(key in text, "web: 3d scene missing %s" % key)
     r.check(text.count("<polygon") >= 40, "web: the scene lost its geometry")
-    for layer in ("inject", "compress", "redact", "route"):
-        r.check(">%s</text>" % layer in text, "web: layer %s not labelled" % layer)
+    for layer in ("Inject", "Compress", "Redact", "Route", "Return"):
+        r.check("<h4>%s</h4>" % layer in text, "web: request leg %s not labelled" % layer)
     r.check('role="img"' in text and "<desc>" in text, "web: scene is not described for a reader")
     for lib in ("three.min.js", "three.module", "THREE.", "babylon", "<canvas"):
         r.check(lib not in text, "web: 3d library %s crept back" % lib)
@@ -784,7 +800,7 @@ def mobile_audit(r):
     readme = read(os.path.join(ROOT, "README.md"))
     for key in XPLAT_KEYS:
         r.check(key in readme, "README.md: missing cross-platform key %s" % key)
-    r.check("6%2C500%2B" in readme, "README.md: badge check count")
+    r.check("6%2C890%2B" in readme, "README.md: badge check count")
     r.check("How devgraft works" in readme, "README.md: no architecture flow")
     r.check("Verified proof and benchmarks" in readme, "README.md: no proof table")
     r.check("Created and maintained by Lingraj (Lingu17)" in readme, "README.md: attribution")
@@ -2243,7 +2259,7 @@ def v6_offload_docs(r):
                 "devgraft_context_pack", "devgraft_recall_lessons", "38 always-on pillars",
                 "57 rules in total", "capped at 78 lines"]:
         r.check(key in readme, "README.md: missing v6 key %s" % key)
-    for key in ["badge/version-v6.0", "badge/pillars-38", "6%2C500%2B"]:
+    for key in ["badge/version-v6.0", "badge/pillars-38", "6%2C890%2B"]:
         r.check(key in readme, "README.md: stale badge %s" % key)
     changelog = read(os.path.join(ROOT, "CHANGELOG.md"))
     r.check("## v6.0.0" in changelog, "CHANGELOG.md: no v6.0.0 entry")
