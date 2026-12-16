@@ -618,7 +618,7 @@ def web_3d(r, text):
         r.check(key in text, "web: 3d scene missing %s" % key)
     r.check(text.count("<polygon") >= 40, "web: the scene lost its geometry")
     for layer in ("Inject", "Compress", "Redact", "Route", "Return"):
-        r.check("<h4>%s</h4>" % layer in text, "web: request leg %s not labelled" % layer)
+        r.check("<h3>%s</h3>" % layer in text, "web: request leg %s not labelled" % layer)
     r.check('role="img"' in text and "<desc>" in text, "web: scene is not described for a reader")
     for lib in ("three.min.js", "three.module", "THREE.", "babylon", "<canvas"):
         r.check(lib not in text, "web: 3d library %s crept back" % lib)
@@ -1308,7 +1308,7 @@ def eta_web(r):
     for key in WEB_ETA:
         r.check(key in text, "web: missing request path key %s" % key)
     for i, stage in enumerate(WEB_STAGES, 1):
-        r.check("<b>Step %d</b><h4>%s</h4>" % (i, stage) in text,
+        r.check("<b>Step %d</b><h3>%s</h3>" % (i, stage) in text,
                 "web: step %d is not %s" % (i, stage))
     r.check(text.count('class="step"') == len(WEB_STAGES), "web: step count drift")
 
@@ -1330,6 +1330,29 @@ def fullbleed(r):
         r.check(rule in text, "web: missing layout rule %s" % rule)
     for gone in NO_CLAMP:
         r.check(gone not in text, "web: stale layout rule %s" % gone)
+
+
+def site_links(r):
+    """Every link to a file in this repository has to point at a file that exists."""
+    text = read(os.path.join(ROOT, WEB))
+    paths = sorted(set(re.findall(r"https://github\.com/Lingu17/Devgraft-/blob/main/([^\"#]+)",
+                                  text)))
+    r.check(paths, "web: the page links to no file in the repository")
+    for rel in paths:
+        r.check(os.path.exists(os.path.join(ROOT, *rel.split("/"))),
+                "web: blob/main/%s is a dead link" % rel)
+    readme = read(os.path.join(ROOT, "README.md"))
+    for rel in sorted(set(re.findall(r"\]\(([A-Za-z0-9_][A-Za-z0-9_./-]*\.(?:md|py|toml|json|sh|ps1))\)",
+                                     readme))):
+        r.check(os.path.exists(os.path.join(ROOT, *rel.split("/"))),
+                "README.md: %s is a dead relative link" % rel)
+    r.check('rel="icon"' in text, "web: no favicon, so every tab shows a broken icon")
+    levels = [int(m) for m in re.findall(r"<h([1-4])[ >]", text)]
+    jumps = [(a, b) for a, b in zip(levels, levels[1:]) if b - a > 1]
+    r.check(not jumps, "web: heading level jumps %s break the reading outline" % jumps[:2])
+    r.check(levels.count(1) == 1, "web: %d h1 headings" % levels.count(1))
+    for img in re.findall(r"<img [^>]*>", text):
+        r.check('alt="' in img, "web: an image ships with no alt text")
 
 
 def app_picker(r):
@@ -3177,6 +3200,16 @@ out.guard = await r.json();
 r = await call({ jsonrpc: "2.0", id: 6, method: "tools/call",
   params: { name: "devgraft_spec", arguments: { request: "fix the login test" } } });
 out.spec = await r.json();
+out.empty = {};
+for (const [n, a] of [["devgraft_guard", {}], ["devgraft_human", {}],
+                      ["devgraft_spec", {}], ["devgraft_research", {}],
+                      ["devgraft_guard", { code: "   " }]]) {
+  r = await call({ jsonrpc: "2.0", id: 20, method: "tools/call",
+                   params: { name: n, arguments: a } });
+  const res = (await r.json()).result || {};
+  out.empty[n + ":" + JSON.stringify(a)] = { isError: !!res.isError,
+    text: ((res.content || [{}])[0].text || "").slice(0, 90) };
+}
 r = await call({ jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "nope" } });
 out.unknown = await r.json();
 r = await call({ jsonrpc: "2.0", method: "notifications/initialized" });
@@ -3247,6 +3280,20 @@ def worker_rpc(r):
         return
     worker_shape(r, data)
 
+
+
+def edge_empty_input(r, data):
+    """A verdict on no input is a false pass, so each tool has to refuse it."""
+    cases = data["empty"]
+    r.check(len(cases) == 5, "worker: the empty-input probe did not run")
+    for key, res in cases.items():
+        r.check(res["isError"],
+                "worker: %s returned a verdict with nothing to work on" % key)
+        r.check("nothing to work on" in res["text"],
+                "worker: %s does not say what is missing" % key)
+        for verdict in ("clean:", "No banned words", "no AI fingerprint"):
+            r.check(verdict not in res["text"],
+                    "worker: %s still reports %s on empty input" % (key, verdict))
 
 
 def edge_boot(r, data):
@@ -3326,6 +3373,7 @@ def worker_shape(r, data):
     r.check(init["serverInfo"]["name"] == "devgraft", "worker: server name")
     edge_guide(r, init["instructions"])
     edge_boot(r, data)
+    edge_empty_input(r, data)
     r.check(len(data["prompts"]["result"]["prompts"]) == len(COMMANDS),
             "worker: prompts/list does not expose every command")
     r.check(data["prompt"]["result"]["messages"][0]["content"]["text"],

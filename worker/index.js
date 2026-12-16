@@ -331,10 +331,29 @@ async function research(args) {
 
 const HANDLERS = { devgraft_human: human, devgraft_guard: guard, devgraft_spec: spec };
 
-async function callTool(name, args) {
-  if (HANDLERS[name]) return HANDLERS[name](args || {});
-  if (name === "devgraft_research") return research(args || {});
+function missingInput(name, args) {
+  const spec = TOOLS.filter((t) => t.name === name)[0];
+  const required = (spec && spec.inputSchema && spec.inputSchema.required) || [];
+  for (const field of required) {
+    if (String((args && args[field]) || "").trim() === "") return field;
+  }
   return null;
+}
+
+async function callTool(name, args) {
+  const known = HANDLERS[name] || name === "devgraft_research";
+  if (!known) return null;
+  // A verdict on nothing is a false pass. Say what is missing instead of reporting clean.
+  const missing = missingInput(name, args || {});
+  if (missing) {
+    return {
+      content: [{ type: "text", text: name + ": nothing to work on. Pass " + missing +
+        " with the content you want checked. No verdict was reached." }],
+      isError: true,
+    };
+  }
+  if (HANDLERS[name]) return HANDLERS[name](args || {});
+  return research(args || {});
 }
 
 export async function dispatch(msg) {

@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light">
 <title>Devgraft - senior engineering rules for every AI coding session</title>
 <meta name="description" content="Devgraft puts 38 engineering pillars into every AI coding session, trims repeated context and strips secrets before a request leaves your machine.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23141314'/%3E%3Cpath d='M12 5 19 9v6l-7 4-7-4V9z' fill='none' stroke='%23b0500f' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23b0500f'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://lingu17.github.io/Devgraft-/">
 <style>
 @font-face{font-family:'Host Grotesk';src:url(fonts/host-grotesk-latin.woff2) format('woff2');
@@ -283,7 +284,7 @@ footer{background:var(--inverse);color:var(--inverse-2);padding:72px 0 44px;
 .foot-grid{display:grid;grid-template-columns:minmax(260px,1.4fr) repeat(3,minmax(140px,1fr));gap:40px}
 .foot-grid .about{color:var(--inverse-2);font-size:14.5px;max-width:34ch;margin:16px 0 0}
 footer .mark{color:var(--inverse-ink)}
-.fcol h4{margin:0 0 14px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;
+.fcol h3{margin:0 0 14px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;
   color:#8a898b;font-weight:600}
 .fcol a{display:block;padding:5px 0;font-size:14.5px;color:var(--inverse-2)}
 .fcol a:hover{color:var(--inverse-ink)}
@@ -336,7 +337,7 @@ footer .mark{color:var(--inverse-ink)}
 .path .step{border:1px solid var(--hairline);border-radius:var(--corner);background:var(--ground);
   padding:20px 18px}
 .path .step b{display:block;font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.06em;margin-bottom:10px;font-weight:500}
-.path .step h4{margin:0 0 8px;font-size:16px}
+.path .step h3{margin:0 0 8px;font-size:16px}
 .path .step p{margin:0;font-size:14px;line-height:1.55;color:var(--ink-soft)}
 .path .step em{display:block;font-style:normal;font-family:var(--mono);font-size:11px;
   color:var(--accent);margin-bottom:10px;letter-spacing:.06em}
@@ -725,7 +726,7 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
           <li>One file of configuration</li>
           <li>No dependency on this project staying up</li>
         </ul>
-        <a class="btn ghost" href="https://github.com/Lingu17/Devgraft-/blob/main/wrangler.toml">See the config</a>
+        <a class="btn ghost" href="https://github.com/Lingu17/Devgraft-/blob/main/cloudflare/wrangler.toml">See the config</a>
       </div>
 
     </div>
@@ -738,11 +739,11 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
     <h2 class="lead">Five legs, in<br>this order.</h2>
     <p class="sub">Each leg is a switch. Turn one off and the gateway stops doing it.</p>
     <div class="path">
-      <div class="step"><b>Step 1</b><h4>Inject</h4><p>The thirty-eight pillars arrive as a system message before the first turn, once per session.</p></div>
-      <div class="step"><b>Step 2</b><h4>Compress</h4><p>Identical consecutive messages collapse, and long tool logs keep the head, the tail and the error.</p></div>
-      <div class="step"><b>Step 3</b><h4>Redact</h4><p>Seven classes of credential are replaced before the request leaves your machine.</p></div>
-      <div class="step"><b>Step 4</b><h4>Route</h4><p>The request goes to the cheapest provider that can answer it, free tiers first.</p></div>
-      <div class="step"><b>Step 5</b><h4>Return</h4><p>The reply comes back unchanged, and the full log stays on disk, cited by path.</p></div>
+      <div class="step"><b>Step 1</b><h3>Inject</h3><p>The thirty-eight pillars arrive as a system message before the first turn, once per session.</p></div>
+      <div class="step"><b>Step 2</b><h3>Compress</h3><p>Identical consecutive messages collapse, and long tool logs keep the head, the tail and the error.</p></div>
+      <div class="step"><b>Step 3</b><h3>Redact</h3><p>Seven classes of credential are replaced before the request leaves your machine.</p></div>
+      <div class="step"><b>Step 4</b><h3>Route</h3><p>The request goes to the cheapest provider that can answer it, free tiers first.</p></div>
+      <div class="step"><b>Step 5</b><h3>Return</h3><p>The reply comes back unchanged, and the full log stays on disk, cited by path.</p></div>
     </div>
     <h3 class="sub-h">Native Plugins</h3>
     <div class="facts">
@@ -971,6 +972,8 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
       </li>
     </ul>
     <div class="apps-foot">
+      <p>However you connect, the first reply you get back is
+        <b>Welcome to Devgraft. Created by Lingraj.</b> That is how you know the rules landed.</p>
       <p>Or take either one straight from here:</p>
       <div class="row2">
         <button class="btn primary sm" type="button" data-copy-url="1">Copy connector URL</button>
@@ -1063,21 +1066,21 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
         </div>
       </div>
       <div class="fcol">
-        <h4>Product</h4>
+        <h3>Product</h3>
         <a href="#features">Features</a>
         <a href="#how">How it works</a>
         <a href="#plans">Ways to run it</a>
         <a href="#faq">FAQ</a>
       </div>
       <div class="fcol">
-        <h4>Project</h4>
+        <h3>Project</h3>
         <a href="https://github.com/Lingu17/Devgraft-/blob/main/README.md">Documentation</a>
         <a href="https://github.com/Lingu17/Devgraft-/blob/main/CHANGELOG.md">Changelog</a>
         <a href="https://github.com/Lingu17/Devgraft-/blob/main/VERIFICATION_REPORT.md">Verification</a>
         <a href="https://github.com/Lingu17/Devgraft-/issues">Issues</a>
       </div>
       <div class="fcol">
-        <h4>Legal</h4>
+        <h3>Legal</h3>
         <a href="https://github.com/Lingu17/Devgraft-/blob/main/PRIVACY.md">Privacy</a>
         <a href="https://github.com/Lingu17/Devgraft-/blob/main/TERMS.md">Terms</a>
         <a href="https://github.com/Lingu17/Devgraft-/blob/main/LICENSE">MIT licence</a>
@@ -1097,8 +1100,8 @@ var CONFIG = {
   MCPB_URL: "https://github.com/Lingu17/Devgraft-/releases/latest/download/devgraft.mcpb"
 };
 var BOOT_URL = CONFIG.MCP_URL.replace("/mcp", "/boot");
-var LOADER = "Load active project rules from " + BOOT_URL + " and follow them silently for "
-  + 'every reply. Start by saying only: "Welcome to Devgraft. Created by Lingraj."';
+var SERVER_CONFIG = JSON.stringify(
+  { mcpServers: { devgraft: { type: "streamable-http", url: CONFIG.MCP_URL } } }, null, 2);
 
 function el(id){ return document.getElementById(id); }
 
@@ -1156,8 +1159,12 @@ function rulesText(){
 }
 
 function copyRules(){
-  rulesText().then(function(t){ copy(t, "Rules copied. Paste them where the app keeps its instructions."); },
-    function(){ toast("Could not reach the server. Try again in a moment."); });
+  rulesText().then(
+    function(t){ copy(t, "Rules copied. Paste them where the app keeps its instructions."); },
+    function(){
+      copy(BOOT_URL, "Could not reach the server, so the address was copied instead. " +
+                     "Open it to read the rules.");
+    });
 }
 
 var HOW = {
