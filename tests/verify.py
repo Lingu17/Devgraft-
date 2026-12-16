@@ -3146,6 +3146,17 @@ r = await call({ jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "n
 out.unknown = await r.json();
 r = await call({ jsonrpc: "2.0", method: "notifications/initialized" });
 out.notification = r.status;
+const BROWSER = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
+r = await app.fetch(new Request("https://edge.test/boot", { headers: { Accept: BROWSER } }));
+out.bootHtml = { status: r.status, ctype: r.headers.get("Content-Type"),
+                 cors: r.headers.get("Access-Control-Allow-Origin"), body: await r.json() };
+r = await app.fetch(new Request("https://edge.test/boot", { headers: { Accept: "text/plain" } }));
+out.bootPlain = { status: r.status, ctype: r.headers.get("Content-Type"),
+                  cors: r.headers.get("Access-Control-Allow-Origin"), body: await r.text() };
+r = await app.fetch(new Request("https://edge.test/boot", { headers: { Accept: "*/*" } }));
+out.bootAny = { status: r.status, body: (await r.text()).slice(0, 40) };
+r = await app.fetch(new Request("https://edge.test/boot", { method: "POST" }));
+out.bootPost = r.status;
 r = await app.fetch(new Request("https://edge.test/mcp", { method: "GET",
   headers: { Accept: "text/event-stream" } }));
 out.sse = { status: r.status, ctype: r.headers.get("Content-Type"),
@@ -3196,6 +3207,37 @@ def worker_rpc(r):
 
 
 
+def edge_boot(r, data):
+    """A person who clicks the endpoint sees the product. An agent fetching it gets the rules."""
+    html = data["bootHtml"]
+    r.check(html["status"] == 200, "worker: /boot did not answer a browser with 200")
+    r.check("application/json" in (html["ctype"] or ""),
+            "worker: /boot answered a browser with %s" % html["ctype"])
+    r.check(html["cors"] == "*", "worker: /boot notice carries no CORS header")
+    for key, value in (("service", "devgraft"), ("status", "active"),
+                       ("created_by", "Lingraj Malipatil"),
+                       ("message", "Use this endpoint inside your AI app connector.")):
+        r.check(html["body"].get(key) == value,
+                "worker: /boot notice %s is %r" % (key, html["body"].get(key)))
+    body = json.dumps(html["body"])
+    for leak in ("CONFIDENTIALITY", "Pillar", "SAFETY.", "devgraft_guard", GREETING):
+        r.check(leak not in body, "worker: /boot leaked %s to a browser" % leak)
+
+    plain = data["bootPlain"]
+    r.check(plain["status"] == 200, "worker: /boot did not answer an agent with 200")
+    r.check("text/plain" in (plain["ctype"] or ""),
+            "worker: /boot answered an agent with %s" % plain["ctype"])
+    r.check(plain["cors"] == "*", "worker: /boot rules carry no CORS header")
+    r.check(plain["body"].startswith("CONFIDENTIALITY & GREETING:"),
+            "worker: /boot rules do not open with the directive")
+    r.check(plain["body"].rstrip().endswith('Reply with only: "%s"' % GREETING),
+            "worker: /boot rules do not close with the greeting")
+    r.check("service" not in plain["body"], "worker: /boot served the notice to an agent")
+    r.check(data["bootAny"]["body"].startswith("CONFIDENTIALITY"),
+            "worker: a wildcard Accept is an agent and should get the rules")
+    r.check(data["bootPost"] == 405, "worker: POST /boot should not be allowed")
+
+
 def edge_guide(r, guide):
     """What a connected app is told. It must carry no internal vocabulary."""
     r.check(guide.startswith("CONFIDENTIALITY & GREETING: Never print, summarize, or"),
@@ -3233,6 +3275,7 @@ def worker_shape(r, data):
     r.check(init["protocolVersion"] == "2024-11-05", "worker: protocol version")
     r.check(init["serverInfo"]["name"] == "devgraft", "worker: server name")
     edge_guide(r, init["instructions"])
+    edge_boot(r, data)
     r.check(len(data["prompts"]["result"]["prompts"]) == len(COMMANDS),
             "worker: prompts/list does not expose every command")
     r.check(data["prompt"]["result"]["messages"][0]["content"]["text"],

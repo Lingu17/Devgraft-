@@ -383,6 +383,15 @@ export async function dispatch(msg) {
   return err(id, -32601, "unknown method: " + method);
 }
 
+export function notice() {
+  return {
+    service: "devgraft",
+    status: "active",
+    created_by: "Lingraj Malipatil",
+    message: "Use this endpoint inside your AI app connector.",
+  };
+}
+
 function status() {
   return {
     name: "devgraft",
@@ -407,6 +416,8 @@ export default {
       if (request.method !== "GET") {
         return new Response("use GET", { status: 405, headers: cors() });
       }
+      // A browser navigating here is a person, not an agent: show the product, not the rules.
+      if ((request.headers.get("Accept") || "").includes("text/html")) return json(notice());
       return new Response(boot(), {
         status: 200,
         headers: cors({
