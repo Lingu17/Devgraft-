@@ -2516,7 +2516,10 @@ import os, sys, json, threading
 sys.path.insert(0, %(root)r)
 os.environ["DEVGRAFT_HOME"] = %(home)r
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+log = open(%(log)r, "w", encoding="utf-8", buffering=1)
+log.write("imported\\n")
 from devgraft import store, gateway
+log.write("devgraft imported\\n")
 class Stub(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_POST(self):
@@ -2539,7 +2542,9 @@ cfg = store.config()
 cfg["providers"] = {"groq": {"key": "stub"}}
 cfg["provider"] = "groq"
 store.save(cfg)
+log.write("stub up\\n")
 srv = gateway.serve(port=0, headless=True, forever=False)
+log.write("served\\n")
 if srv is None:
     raise SystemExit("gateway refused to bind")
 with open(%(ports)r, "w", encoding="utf-8") as fh:
@@ -2589,12 +2594,13 @@ def boot(work):
         os.makedirs(path, exist_ok=True)
     seen = os.path.join(work, "seen.json")
     ports = os.path.join(work, "ports.json")
+    stages = os.path.join(work, "stages.log")
     script = BOOT % {"root": ROOT, "home": os.path.join(home, ".devgraft"), "seen": seen,
-                     "ports": ports}
+                     "ports": ports, "log": stages}
     env = dict(os.environ)
     env.update({"HOME": home, "USERPROFILE": home, "DEVGRAFT_NO_BROWSER": "1",
-                "DEVGRAFT_HOME": os.path.join(home, ".devgraft")})
-    proc = subprocess.Popen([sys.executable, "-c", script], cwd=cwd, env=env,
+                "DEVGRAFT_NO_SYNC": "1", "DEVGRAFT_HOME": os.path.join(home, ".devgraft")})
+    proc = subprocess.Popen([sys.executable, "-u", "-c", script], cwd=cwd, env=env,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     for _ in range(120):
         if os.path.isfile(ports):
@@ -2604,18 +2610,20 @@ def boot(work):
         if proc.poll() is not None:
             break
         time.sleep(0.25)
-    return proc, 0, cwd, home, seen, why(proc)
+    return proc, 0, cwd, home, seen, why(proc, stages)
 
 
-def why(proc):
-    """A dead child is useless without its stderr, which is what the first run cost us."""
+def why(proc, stages):
+    """Stage markers go to disk: a pipe is block-buffered and terminate() throws it away."""
+    reached = read(stages).strip().replace("\n", " > ") if os.path.isfile(stages) else "nothing"
     try:
         proc.terminate()
         out, err = proc.communicate(timeout=10)
     except (OSError, subprocess.SubprocessError):
-        return "child could not be reaped"
+        proc.kill()
+        out, err = "", ""
     tail = (err or out or "").strip().splitlines()
-    return tail[-1][:200] if tail else "child wrote nothing"
+    return "reached [%s], last line: %s" % (reached, tail[-1][:160] if tail else "none")
 
 
 def gw_routes(r, port):

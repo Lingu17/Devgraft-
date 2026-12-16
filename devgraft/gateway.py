@@ -9,6 +9,7 @@ import os
 import threading
 import time
 import webbrowser
+import socketserver
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
@@ -318,10 +319,18 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(404, {"error": "no route for %s" % route})
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def server_bind(self):
+        """HTTPServer resolves the host FQDN here, which stalls for tens of seconds on a
+        machine with slow reverse DNS. A loopback server never uses the name."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[0], self.server_address[1]
+
+
 def build(port):
-    srv = ThreadingHTTPServer((HOST, port), Handler)
-    srv.daemon_threads = True
-    return srv
+    return Server((HOST, port), Handler)
 
 
 def tray(url):
@@ -352,7 +361,7 @@ def serve(port=None, headless=False, use_tray=False, forever=True):
     port = srv.server_address[1]
     url = "http://localhost:%d" % port
     store.local_key()
-    if not (assets() / "index.html").is_file():
+    if not (assets() / "index.html").is_file() and not os.environ.get("DEVGRAFT_NO_SYNC"):
         from devgraft import cli
         cli.tree(quiet=True)
     thread = threading.Thread(target=srv.serve_forever, daemon=True)
