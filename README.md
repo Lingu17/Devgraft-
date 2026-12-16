@@ -4,13 +4,13 @@
 
 <p align="center">
   <a href="https://github.com/Lingu17/Devgraft-/actions/workflows/ci.yml"><img src="https://github.com/Lingu17/Devgraft-/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/version-v6.0-4fd1c5?style=flat-square" alt="version v6.0">
-  <img src="https://img.shields.io/badge/pillars-38-7aa2f7?style=flat-square" alt="38 pillars">
-  <img src="https://img.shields.io/badge/commands-19-7aa2f7?style=flat-square" alt="19 commands">
-  <img src="https://img.shields.io/badge/MCP-ready-4fd1c5?style=flat-square" alt="MCP ready">
-  <img src="https://img.shields.io/badge/dependencies-zero-4fd1c5?style=flat-square" alt="zero dependencies">
-  <img src="https://img.shields.io/badge/verified%20checks-6%2C500%2B-4fd1c5?style=flat-square" alt="6,500+ verified checks">
-  <img src="https://img.shields.io/badge/license-MIT-97a3b6?style=flat-square" alt="MIT license">
+  <img src="https://img.shields.io/badge/version-v6.0-b0500f?style=flat-square" alt="version v6.0">
+  <img src="https://img.shields.io/badge/pillars-38-e58a3c?style=flat-square" alt="38 pillars">
+  <img src="https://img.shields.io/badge/commands-19-e58a3c?style=flat-square" alt="19 commands">
+  <img src="https://img.shields.io/badge/MCP-ready-b0500f?style=flat-square" alt="MCP ready">
+  <img src="https://img.shields.io/badge/dependencies-zero-b0500f?style=flat-square" alt="zero dependencies">
+  <img src="https://img.shields.io/badge/verified%20checks-6%2C890%2B-b0500f?style=flat-square" alt="6,890+ verified checks">
+  <img src="https://img.shields.io/badge/license-MIT-5d575e?style=flat-square" alt="MIT license">
 </p>
 
 <h1 align="center">Devgraft</h1>
