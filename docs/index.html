@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Devgraft - one local gateway for every coding agent</title>
-<meta name="description" content="devgraft runs a local gateway on your machine. Every coding agent points at it and gets senior engineering rules, context compression, and secret redaction. Zero dependencies.">
+<meta name="description" content="Devgraft adds 38 senior engineering pillars and 19 slash commands to the AI app you already use. One click to connect, no terminal, nothing stored.">
 <link rel="canonical" href="https://lingu17.github.io/Devgraft-/">
 <style>
 :root{
@@ -242,8 +242,7 @@ footer{border-top:1px solid var(--line);background:var(--surface);padding:64px 0
   <div class="wrap bar">
     <span class="logo"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 21 7v10l-9 4.5L3 17V7z" stroke="#0f7f74" stroke-width="1.4"/><path d="M12 7.5 16.5 10v4L12 16.5 7.5 14v-4z" fill="#0f7f74" fill-opacity=".16" stroke="#0f7f74" stroke-width="1.2"/><circle cx="12" cy="12" r="1.7" fill="#0f7f74"/></svg> Devgraft</span>
     <nav>
-      <a href="#install">Install</a>
-      <a href="#tools">Tools</a>
+      <a href="#connect">Connect</a>
       <a href="#path">The path</a>
       <a href="#how">How it works</a>
       <a href="#plugins">Plugins</a>
@@ -256,15 +255,16 @@ footer{border-top:1px solid var(--line);background:var(--surface);padding:64px 0
 <main>
 <div class="wrap hero">
   <div>
-    <span class="eyebrow">v6.0 &middot; local gateway, dashboard, and MCP server</span>
+    <span class="eyebrow">v6.0 &middot; one click, no terminal, nothing stored</span>
     <h1>Senior engineering rules, <em>enforced on every request</em>.</h1>
-    <p class="lede">Devgraft runs on your machine at <code>localhost:20129</code>. Your tools point
-    at it instead of at a provider, and every request picks up senior engineering rules, context
-    compression, and outbound secret redaction on the way through. Nothing is pasted into a prompt
-    box. Nothing is written into your repository.</p>
+    <p class="lede">Connect Devgraft to the AI app you already use and 38 engineering pillars
+    arrive as session instructions, 19 slash commands arrive as prompts, and four tools handle
+    drafting, guarding and two-source research. One click per app. No terminal, no key, no account,
+    and nothing kept on the other side. If you would rather run it yourself, the local gateway is
+    still a single command in the README.</p>
     <div class="cta">
-      <a class="btn primary" href="#install">Install in one line</a>
-      <a class="btn" href="#tools">Connect your tool</a>
+      <a class="btn primary" href="#connect">Add to your AI app</a>
+      <a class="btn" href="#connect">See every app</a>
     </div>
 
   </div>
@@ -352,34 +352,6 @@ footer{border-top:1px solid var(--line);background:var(--surface);padding:64px 0
 </svg>
   </div>
 </div>
-</div>
-
-<div class="wrap install-strip">
-<div class="term" id="install">
-      <div class="term-tabs" role="tablist" id="itabs">
-        <button class="tab on" role="tab" data-i="0">curl</button>
-        <button class="tab" role="tab" data-i="1">PowerShell</button>
-        <button class="tab" role="tab" data-i="2">npm</button>
-        <button class="tab" role="tab" data-i="3">uv</button>
-        <button class="tab" role="tab" data-i="4">pipx</button>
-        <button class="tab" role="tab" data-i="5">Homebrew</button>
-        <button class="tab" role="tab" data-i="6">Docker</button>
-      </div>
-      <div class="term-body">
-        <pre><span class="pfx">$ </span><span id="icmd">curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash</span></pre>
-        <button class="copy" id="icopy">Copy</button>
-      </div>
-      <div class="term-foot" id="inote">macOS and Linux. Pulls straight from GitHub, so it works today with no registry involved.</div>
-    </div>
-    <div class="term" style="margin-top:14px">
-      <div class="term-body">
-        <pre><span class="pfx">$ </span>devgraft</pre>
-        <button class="copy" data-cmd="devgraft">Copy</button>
-      </div>
-      <div class="term-foot">Starts the gateway and opens the dashboard at
-        <code>localhost:20129</code>. Then click your IDE there, or use the cards below.</div>
-    </div>
-  </div>
 </div>
 
 <div class="wrap">
@@ -487,27 +459,72 @@ footer{border-top:1px solid var(--line);background:var(--surface);padding:64px 0
   </div>
 </section>
 
-<section id="tools" class="alt">
+<section id="connect" class="alt">
   <div class="wrap">
-    <span class="kicker">Connect a tool</span>
-    <h2>Pick your tool. Get the exact steps.</h2>
-    <p class="sub">Eight tools have their real config file written for them. Three show the one line
-      to paste, because their setting names are not stable enough to write blind, and a wrong key
-      silently breaks an editor.</p>
-    <div class="chips" id="chips" role="tablist">
-      <button class="chip" role="tab" data-tool="claude" aria-selected="true">Claude Code <i>auto</i></button>
-      <button class="chip" role="tab" data-tool="codex" aria-selected="false">Codex CLI <i>auto</i></button>
-      <button class="chip" role="tab" data-tool="cursor" aria-selected="false">Cursor <i>auto</i></button>
-      <button class="chip" role="tab" data-tool="cline" aria-selected="false">Cline <i>manual</i></button>
-      <button class="chip" role="tab" data-tool="copilot" aria-selected="false">GitHub Copilot <i>manual</i></button>
-      <button class="chip" role="tab" data-tool="opencode" aria-selected="false">OpenCode <i>auto</i></button>
-      <button class="chip" role="tab" data-tool="gemini" aria-selected="false">Gemini CLI <i>auto</i></button>
-      <button class="chip" role="tab" data-tool="antigravity" aria-selected="false">Antigravity <i>auto</i></button>
-      <button class="chip" role="tab" data-tool="aider" aria-selected="false">Aider <i>auto</i></button>
-      <button class="chip" role="tab" data-tool="zed" aria-selected="false">Zed <i>auto</i></button>
-      <button class="chip" role="tab" data-tool="windsurf" aria-selected="false">Windsurf <i>manual</i></button>
+    <span class="kicker">Connect</span>
+    <h2>Add it to the app you already use</h2>
+    <p class="sub">One click each. No terminal, no config file to hand-edit, no key to paste. The
+      connection is a URL your app opens; the rules arrive with it.</p>
+    <div class="grid" id="connect-grid">
+
+      <div class="card">
+        <h3>Desktop App <span class="tag auto">1 click</span></h3>
+        <p>Download the bundle and open it. The app registers the connector and the rules apply to
+          every new chat.</p>
+        <div class="row">
+          <a class="btn key" id="get-mcpb" href="#">Download devgraft.mcpb</a>
+          <button class="btn ghost" data-copy-url="1">Copy connector URL</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Cursor <span class="tag auto">1 click</span></h3>
+        <p>Opens Cursor and installs the connector by deep link. Nothing is written by hand.</p>
+        <div class="row">
+          <a class="btn key" id="cursor-link" href="#">Add to Cursor</a>
+          <button class="btn ghost" data-copy-url="1">Copy connector URL</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>ChatGPT <span class="tag">paste once</span></h3>
+        <p>Settings, then Apps &amp; Connectors, then add a connector and paste this URL.</p>
+        <div class="row">
+          <button class="btn key" data-copy-url="1">Copy connector URL</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Google Antigravity <span class="tag">paste once</span></h3>
+        <p>Open the MCP server settings and paste this block.</p>
+        <div class="row">
+          <button class="btn key" id="copy-antigravity">Copy MCP server config</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Gemini on the web <span class="tag auto">1 click</span></h3>
+        <p>Open a new Gem and paste the rules into its instructions. The copy happens when you
+          click, so the Gem page opens with your clipboard already loaded.</p>
+        <div class="row">
+          <a class="btn key" id="open-gem" href="#" rel="noopener">Open Gem</a>
+          <button class="btn ghost" data-copy-rules="1">Copy rules</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>App builders <span class="tag">paste once</span></h3>
+        <p>Lovable, Bolt.new, v0 and Replit each keep a custom instructions box. One copy covers
+          all four.</p>
+        <div class="row">
+          <button class="btn key" data-copy-rules="1">Copy rules</button>
+        </div>
+      </div>
+
     </div>
-    <div class="guide" id="guide"></div>
+    <p class="note">Prefer to run it on your own machine? The local gateway, the CLI and the
+      self-hosted install live in the
+      <a href="https://github.com/Lingu17/Devgraft-/blob/main/README.md">README</a>.</p>
   </div>
 </section>
 
@@ -692,8 +709,7 @@ footer{border-top:1px solid var(--line);background:var(--surface);padding:64px 0
       </div>
       <div class="foot-col">
         <h5>Product</h5>
-        <a href="#install">Install</a>
-        <a href="#tools">Connect a tool</a>
+        <a href="#connect">Connect an app</a>
         <a href="#path">The path</a>
       <a href="#how">How it works</a>
         <a href="#plugins">Native plugins</a>
@@ -976,14 +992,18 @@ verbs and real metrics in place of vague claims, drop mechanical 3-bullet symmet
 and ask for missing numbers, dates, and tool names rather than inventing them.
 </script>
 <script>"use strict";
+// One place to change when the worker moves. Every button below reads from here.
+var CONFIG = {
+  MCP_URL: "https://devgraft-mcp.workers.dev/mcp",
+  GEM_URL: "https://gemini.google.com/gems",
+  MCPB_URL: "https://github.com/Lingu17/Devgraft-/releases/latest/download/devgraft.mcpb"
+};
 var RULES_PREFIX = "Follow these rules for all tasks in this session:";
 var RAW = "https://raw.githubusercontent.com/Lingu17/Devgraft-/main/SYSTEM_PROMPT.md";
-var BASE = "http://localhost:20129";
 var RULES = document.getElementById("system-prompt").textContent.trim();
 var FULL_RULES = RULES_PREFIX + "\n\n" + RULES;
-var INSTALL = [["curl", "curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash", "macOS and Linux. Pulls straight from GitHub, so it works today with no registry involved."], ["PowerShell", "irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex", "Native Windows, no Git Bash or WSL. Pulls straight from GitHub."], ["npm", "npm install -g github:Lingu17/Devgraft-", "Works today from the repository. Once the npm release lands: npm install -g devgraft"], ["uv", "uv tool install git+https://github.com/Lingu17/Devgraft-", "Works today from the repository. Once the PyPI release lands: uv tool install devgraft"], ["pipx", "pipx install git+https://github.com/Lingu17/Devgraft-", "Works today from the repository. Once the PyPI release lands: pipx install devgraft"], ["Homebrew", "brew install Lingu17/tap/devgraft", "macOS and Linux, once the tap is published."], ["Docker", "docker run -p 127.0.0.1:20129:20129 devgraft", "Published to loopback on the host, never to the network."]];
-var IS_WIN = /Windows NT/i.test(navigator.userAgent);
-var pick = IS_WIN ? 1 : 0;
+var SERVER_CONFIG = JSON.stringify(
+  { mcpServers: { devgraft: { type: "streamable-http", url: CONFIG.MCP_URL } } }, null, 2);
 
 function el(id){ return document.getElementById(id); }
 
@@ -992,7 +1012,7 @@ function toast(msg){
   t.textContent = msg;
   t.className = "toast up";
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(function(){ t.className = "toast"; }, 3200);
+  toast.timer = setTimeout(function(){ t.className = "toast"; }, 3600);
 }
 
 function copy(text, msg){
@@ -1012,92 +1032,41 @@ function copy(text, msg){
   navigator.clipboard.writeText(text).then(function(){ toast(msg); }, manual);
 }
 
-function setInstall(i){
-  pick = i;
-  el("icmd").textContent = INSTALL[i][1];
-  el("inote").textContent = INSTALL[i][2];
-  var tabs = el("itabs").querySelectorAll(".tab");
-  Array.prototype.forEach.call(tabs, function(t){
-    t.classList.toggle("on", Number(t.getAttribute("data-i")) === i);
-  });
-  if (el("guide").getAttribute("data-tool")) render(el("guide").getAttribute("data-tool"));
+function cursorLink(){
+  var payload = { url: CONFIG.MCP_URL };
+  var encoded = btoa(JSON.stringify(payload)).replace(/=+$/, "");
+  return "cursor://anysphere.cursor-deeplink/mcp/install?name=devgraft&config=" + encoded;
 }
 
-function row(n, title, body, cmd){
-  var step = "<li><div><h4>" + title + "</h4><p>" + body + "</p>";
-  if (cmd){
-    step += '<div class="cmd"><code>' + cmd.replace(/&/g, "&amp;").replace(/</g, "&lt;") +
-            '</code><button class="copy" data-cmd="' + cmd.replace(/"/g, "&quot;") +
-            '">Copy</button></div>';
-  }
-  return step + "</div></li>";
-}
+el("get-mcpb").setAttribute("href", CONFIG.MCPB_URL);
+el("cursor-link").setAttribute("href", cursorLink());
+el("open-gem").setAttribute("href", CONFIG.GEM_URL);
+el("open-gem").setAttribute("target", "_blank");
 
-function render(id){
-  var tool = TOOLS.filter(function(t){ return t.id === id; })[0];
-  if (!tool) return;
-  var guide = el("guide");
-  guide.setAttribute("data-tool", id);
-  var head = '<div class="guide-head"><h3>' + tool.name + '</h3><span class="badge' +
-    (tool.auto ? '' : ' manual') + '">' + (tool.auto ? "config written for you" : "one line to paste") +
-    '</span></div>';
-  var steps = '<ol class="steps">';
-  steps += row(1, "Install devgraft",
-    "Any one of these. Pick the tab above to change it. Everything lands in <code>~/.devgraft</code>.",
-    INSTALL[pick][1]);
-  steps += row(2, "Start the gateway",
-    "Runs on <code>" + BASE + "</code> and opens the dashboard. Leave it running.", "devgraft");
-  if (tool.auto){
-    steps += row(3, "Point " + tool.name + " at it",
-      "Writes " + tool.writes + ". Existing settings are kept, only the devgraft block is replaced.",
-      "devgraft configure " + tool.id);
-  } else {
-    steps += row(3, "Point " + tool.name + " at it",
-      "Paste this into the tool's own settings. There is no stable config file to write for it.",
-      tool.manual);
-  }
-  if (tool.run){
-    steps += row(4, "Or launch it already routed",
-      "Injects the base URL into the child process in memory and writes nothing to disk.",
-      "devgraft run " + tool.run);
-  } else {
-    steps += row(4, "Check it took",
-      "Lists the gateway, the providers that can answer, and every tool wired to this machine.",
-      "devgraft doctor");
-  }
-  steps += "</ol>";
-  guide.innerHTML = head + steps;
-}
-
-Array.prototype.forEach.call(el("itabs").querySelectorAll(".tab"), function(tab){
-  tab.addEventListener("click", function(){ setInstall(Number(tab.getAttribute("data-i"))); });
+el("open-gem").addEventListener("click", function(){
+  // Copy first so the Gem opens with the rules already on the clipboard.
+  copy(FULL_RULES, "Rules copied. Paste them into the Gem instructions.");
 });
-
-Array.prototype.forEach.call(el("chips").querySelectorAll(".chip"), function(chip){
-  chip.addEventListener("click", function(){
-    Array.prototype.forEach.call(el("chips").querySelectorAll(".chip"), function(c){
-      c.setAttribute("aria-selected", c === chip ? "true" : "false");
-    });
-    render(chip.getAttribute("data-tool"));
-    el("guide").scrollIntoView({ behavior: "smooth", block: "nearest" });
-  });
+el("copy-antigravity").addEventListener("click", function(){
+  copy(SERVER_CONFIG, "MCP server config copied.");
 });
+el("copy-full").addEventListener("click", function(){ copy(FULL_RULES, "Full rule set copied."); });
+el("copy-raw").addEventListener("click", function(){ copy(RAW, "Raw URL copied."); });
 
 document.addEventListener("click", function(ev){
   var node = ev.target;
   if (!node || !node.getAttribute) return;
-  var cmd = node.getAttribute("data-cmd");
-  if (cmd){ copy(cmd, "Command copied."); return; }
+  if (node.getAttribute("data-copy-url")){
+    copy(CONFIG.MCP_URL, "Connector URL copied.");
+    return;
+  }
+  if (node.getAttribute("data-copy-rules")){
+    copy(FULL_RULES, "Rules copied.");
+    return;
+  }
   var chat = node.getAttribute("data-chat");
   if (chat){ copy(FULL_RULES, "Rules copied. Paste them into " + chat + "."); }
 });
-
-el("icopy").addEventListener("click", function(){ copy(INSTALL[pick][1], "Install command copied."); });
-el("copy-full").addEventListener("click", function(){ copy(FULL_RULES, "Full rule set copied."); });
-el("copy-raw").addEventListener("click", function(){ copy(RAW, "Raw URL copied."); });
-
-setInstall(pick);
-render(TOOLS[0].id);
 </script>
 </body>
 </html>

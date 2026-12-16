@@ -104,9 +104,31 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
+  bundle:
+    name: Attach the desktop bundle
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build dist/devgraft.mcpb
+        run: python3 scripts/build_mcpb.py
+
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ github.event.inputs.tag || github.ref_name }}"
+          gh release view "$tag" >/dev/null 2>&1 || \
+            gh release create "$tag" --title "$tag" --generate-notes
+          gh release upload "$tag" dist/devgraft.mcpb --clobber
+
   formula:
     name: Update the Homebrew formula
-    needs: [guard, pypi, npm]
+    needs: [guard, pypi, npm, bundle]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
