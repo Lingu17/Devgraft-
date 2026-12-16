@@ -33,12 +33,38 @@
 
 ---
 
-## What devgraft is
+## What Devgraft is
 
-A local AI gateway. It runs on your machine at `http://localhost:20129`, every coding tool points
-at it instead of at a provider, and on the way through it injects senior engineering rules,
-compresses repeated context, strips secrets, and falls back to another provider when a free tier
-rate-limits you. Nothing is pasted into a prompt box. Nothing is written into your repository.
+A set of senior engineering rules that follows your AI wherever you work. Thirty-eight pillars and
+nineteen slash commands, applied the same way in a browser chat, a desktop app, or an editor.
+
+There are two ways to use it, and they carry identical rules.
+
+**Connect an app.** One click. The rules arrive as session instructions from a stateless edge
+server, so every new chat starts with them already in force. No terminal, no key, no account.
+
+| App | How |
+| --- | --- |
+| Desktop app | Download `devgraft.mcpb` from the latest release and open it |
+| Cursor | One deep link from the site |
+| ChatGPT | Paste the connector URL under Apps and Connectors |
+| Google Antigravity | Paste the MCP server config |
+| Gemini on the web | Open a Gem, paste the rules |
+| Lovable, Bolt.new, v0, Replit | Paste the rules into custom instructions |
+
+Every button lives on the [install site](https://lingu17.github.io/Devgraft-/). Nothing is stored
+on the server: see [PRIVACY.md](PRIVACY.md).
+
+**Run it yourself.** A local gateway on `localhost:20129` that your coding tools point at instead
+of at a provider. It injects the rules, compresses repeated context, strips secrets outbound, and
+falls through to another provider when a free tier rate-limits. That path needs one command and is
+covered below.
+
+<p align="center">
+  <img src="assets/dashboard.png" alt="The Devgraft dashboard: live telemetry, one-click tool connectors, provider table, and guardrail switches" width="100%">
+</p>
+
+## Run it on your own machine
 
 ## Get started (30 seconds)
 

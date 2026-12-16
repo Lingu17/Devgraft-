@@ -99,8 +99,14 @@ def check(path):
     except OSError as err:
         return [(0, "unreadable", str(err))]
     found = []
+    generated = False
     for i, line in enumerate(text.splitlines(), 1):
-        found += scan_line(i, line, SPAN.sub("", line))
+        if "devgraft:rules start" in line:
+            generated = True
+        elif "devgraft:rules end" in line:
+            generated = False
+        elif not generated:
+            found += scan_line(i, line, SPAN.sub("", line))
     found += swallowed(text)
     found += long_funcs(path, text)
     return sorted(found)
