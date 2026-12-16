@@ -182,8 +182,8 @@ jobs:
             echo "Formula already current, nothing to commit"
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "Lingu17"
+          git config user.email "172164305+Lingu17@users.noreply.github.com"
           git add Formula/devgraft.rb
           git commit -m "chore: point the formula at v${{ needs.guard.outputs.version }}"
           git push origin HEAD:main

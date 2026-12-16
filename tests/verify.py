@@ -1599,6 +1599,11 @@ def ci_audit(r):
     r.check("fail-fast: false" in text,
             "ci.yml: one runner outage would cancel the other systems")
     r.check(text.count("python3 tests/verify.py") >= 2, "ci.yml: suite not run twice")
+    release = read(os.path.join(ROOT, ".github", "workflows", "release.yml"))
+    r.check('git config user.name "Lingu17"' in release,
+            "release.yml: the formula commit would land under another name")
+    r.check("github-actions[bot]" not in release,
+            "release.yml: a bot identity would appear in the contributor list")
     owners = read(os.path.join(ROOT, ".github", "CODEOWNERS"))
     r.check("* @Lingu17" in owners, "CODEOWNERS: no owner rule")
     readme = read(os.path.join(ROOT, "README.md"))
