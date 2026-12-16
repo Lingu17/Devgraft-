@@ -496,7 +496,7 @@ def web_offline(r, text):
     r.check("cdnjs" not in text and "unpkg" not in text, "web: cdn reference remains")
     r.check("three.min.js" not in text, "web: the 3d engine was not removed")
     allowed = tuple([REPO_URL, PS_INSTALL.split(" ")[-1].rsplit("/", 1)[0], PAGES_URL,
-                     "https://devgraft-mcp.workers.dev", "https://static.modelcontextprotocol.io"]
+                     "https://devgraft.lingrajmalipatil1.workers.dev", "https://static.modelcontextprotocol.io"]
                     + sorted(APP_LINKS.values()))
     remote = [u for u in URL_ANY.findall(text) if not u.startswith(allowed)]
     r.check(not remote, "web: unexpected outbound url %s" % remote[:1])
@@ -2912,13 +2912,40 @@ def npm_root(r):
     for junk in ("!**/__pycache__", "!**/*.pyc"):
         r.check(junk in files, "package.json: %s would ship compiled cache files" % junk)
     r.check(data.get("dependencies") == {}, "package.json: not dependency free")
-    r.check("wire --all" in (data.get("scripts") or {}).get("postinstall", ""),
-            "package.json: postinstall does not wire")
+    lock = os.path.join(ROOT, "package-lock.json")
+    if r.check(os.path.isfile(lock), "package-lock.json: missing, npm ci cannot run"):
+        locked = json.loads(read(lock))
+        r.check(locked.get("name") == "devgraft", "package-lock.json: wrong package")
+        r.check(locked.get("version") == data.get("version"),
+                "package-lock.json: version drifted from package.json")
+        r.check(not locked["packages"][""].get("dependencies"),
+                "package-lock.json: a dependency crept in")
+    post = (data.get("scripts") or {}).get("postinstall", "")
+    r.check("wire --all" in post, "package.json: postinstall does not wire")
+    r.check("|| exit 0" in post,
+            "package.json: a failed wire would fail the whole install")
+    shim_src = read(os.path.join(ROOT, "npm", "bin", "devgraft.js"))
+    r.check("process.exit(optional ? 0 : 1)" in shim_src,
+            "devgraft.js: a missing interpreter still fails an install")
     shim = read(os.path.join(ROOT, "npm", "bin", "devgraft.js"))
     r.check("function bundled(" in shim and "DEVGRAFT_ROOT" in shim,
             "devgraft.js: an npm install would clone instead of using what it just installed")
     r.check('process.platform === "win32" ? ";" : ":"' in shim,
             "devgraft.js: PYTHONPATH separator is wrong on windows")
+
+
+def yaml_jobs(text):
+    """Read each job's needs list without a yaml parser, which is not in the stdlib."""
+    out, job = {}, ""
+    for line in text.splitlines():
+        found = re.match(r"^  ([a-z_]+):\s*$", line)
+        if found:
+            job = found.group(1)
+            continue
+        need = re.match(r"^    needs: (.+)$", line)
+        if need and job:
+            out[job] = [n.strip(" []") for n in need.group(1).split(",")]
+    return out
 
 
 def release_flow(r):
@@ -2929,10 +2956,19 @@ def release_flow(r):
     for key in ["tags: ['v*']", "python -m build", "pypa/gh-action-pypi-publish@release/v1",
                 "secrets.PYPI_API_TOKEN", "npm publish --access public", "secrets.NPM_TOKEN",
                 "sha256sum", "Formula/devgraft.rb", "needs: guard", "timeout-minutes:",
-                "scripts/build_mcpb.py", "gh release upload", "devgraft.mcpb"]:
+                "scripts/build_mcpb.py", "gh release upload", "devgraft.mcpb",
+                "has_pypi", "has_npm", "needs.guard.outputs.has_pypi == 'true'",
+                "needs.guard.outputs.has_npm == 'true'"]:
         r.check(key in text, "%s: missing %s" % (RELEASE, key))
     r.check("python3 tests/verify.py" in text, "%s: publishes without running the suite" % RELEASE)
     r.check("Refusing to publish" in text, "%s: no version guard before publishing" % RELEASE)
+    flow = yaml_jobs(text)
+    r.check(flow.get("bundle") == ["guard"],
+            "%s: the release asset depends on a registry job" % RELEASE)
+    r.check("pypi" not in flow.get("formula", []) and "npm" not in flow.get("formula", []),
+            "%s: the formula waits on a job that a missing token skips" % RELEASE)
+    r.check("environment: release" not in text,
+            "%s: an undefined environment can stall the publish" % RELEASE)
     formula = read(os.path.join(ROOT, "Formula", "devgraft.rb"))
     r.check(re.search(r'^  url ".*/archive/refs/tags/v[\d.]+\.tar\.gz"$', formula, re.M)
             is not None, "devgraft.rb: url is not a release tarball the workflow can pin")
@@ -3129,6 +3165,23 @@ def bundle(r):
             "bundle: server config is not the remote endpoint")
 
 
+def endpoint(r):
+    """The site, the registry entry and the desktop bundle must name the same live server."""
+    web = read(os.path.join(ROOT, WEB))
+    found = re.search(r'MCP_URL: "([^"]+)"', web)
+    if not r.check(found is not None, "web: no MCP_URL in CONFIG"):
+        return
+    url = found.group(1)
+    r.check(url.startswith("https://") and url.endswith("/mcp"),
+            "web: MCP_URL is not an https /mcp endpoint: %s" % url)
+    r.check("devgraft-mcp.workers.dev" not in web, "web: placeholder endpoint still shipped")
+    srv = json.loads(read(os.path.join(ROOT, "server.json")))
+    r.check(srv["remotes"][0]["url"] == url, "server.json: endpoint differs from the site")
+    man = json.loads(read(os.path.join(ROOT, "mcpb", "manifest.json")))
+    r.check(man["server"]["mcp_config"]["url"] == url,
+            "mcpb/manifest.json: endpoint differs from the site, every bundle would be dead")
+
+
 def policies(r):
     for rel in POLICIES:
         r.check(os.path.isfile(os.path.join(ROOT, *rel.split("/"))), "%s: missing" % rel)
@@ -3139,7 +3192,7 @@ def policies(r):
     r.check("Nothing." in privacy, "PRIVACY.md: does not state zero retention")
     r.check("devgraft_research" in privacy, "PRIVACY.md: does not disclose the outbound call")
     wrangler = read(os.path.join(ROOT, "wrangler.toml"))
-    for key in ('name = "devgraft-mcp"', 'main = "worker/index.js"',
+    for key in ('name = "devgraft"', 'main = "worker/index.js"',
                 'compatibility_date = "2026-01-01"'):
         r.check(key in wrangler, "wrangler.toml: missing %s" % key)
 
@@ -3182,6 +3235,8 @@ def edge_audit(r):
     r.link("worker protocol", "initialize, prompts, tools and sse round-tripped",
            lambda: worker_rpc(r))
     r.link("desktop bundle", "dist/devgraft.mcpb builds and opens", lambda: bundle(r))
+    r.link("live endpoint", "one url across the site, the registry and the bundle",
+           lambda: endpoint(r))
     r.link("directory files", "server.json, privacy, terms and wrangler", lambda: policies(r))
     r.link("human prose", "no banned word in anything shipped", lambda: prose(r))
     r.mark("Edge server and 1-click bundle", t, f)

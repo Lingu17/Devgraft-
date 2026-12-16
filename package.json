@@ -43,7 +43,7 @@
     "!**/.rag_index.db"
   ],
   "scripts": {
-    "postinstall": "node npm/bin/devgraft.js wire --all --quiet"
+    "postinstall": "node npm/bin/devgraft.js wire --all --quiet || exit 0"
   },
   "engines": {
     "node": ">=16"

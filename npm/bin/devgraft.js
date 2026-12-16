@@ -32,15 +32,20 @@ function sync() {
   return git.status === 0 && existsSync(join(home, "devgraft.py"));
 }
 
+const args = process.argv.slice(2);
+// postinstall runs wire as a convenience. A build container without python must not
+// fail the whole install over it, so that path reports and exits clean.
+const optional = args[0] === "wire";
 const py = python();
 if (!py) {
-  process.stderr.write("devgraft: needs python 3.8 or newer on PATH\n");
-  process.exit(1);
+  process.stderr.write("devgraft: needs python 3.8 or newer on PATH" +
+    (optional ? ", skipping the wire step\n" : "\n"));
+  process.exit(optional ? 0 : 1);
 }
 const root = bundled();
 if (!root && !sync()) {
   process.stderr.write("devgraft: could not fetch " + repo + "\n");
-  process.exit(1);
+  process.exit(optional ? 0 : 1);
 }
 
 const tree = root || home;
@@ -50,6 +55,5 @@ const env = Object.assign({}, process.env, {
   DEVGRAFT_ROOT: tree,
   DEVGRAFT_HOME: home,
 });
-const args = process.argv.slice(2);
 const run = spawnSync(py, ["-m", "devgraft"].concat(args), { stdio: "inherit", env });
 process.exit(run.status === null ? 1 : run.status);
