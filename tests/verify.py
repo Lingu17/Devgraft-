@@ -3147,7 +3147,8 @@ out.unknown = await r.json();
 r = await call({ jsonrpc: "2.0", method: "notifications/initialized" });
 out.notification = r.status;
 const BROWSER = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
-r = await app.fetch(new Request("https://edge.test/boot", { headers: { Accept: BROWSER } }));
+r = await app.fetch(new Request("https://edge.test/boot", { headers: { Accept: BROWSER,
+  "Sec-Fetch-Dest": "document", "Sec-Fetch-Mode": "navigate", "Sec-Fetch-User": "?1" } }));
 out.bootHtml = { status: r.status, ctype: r.headers.get("Content-Type"),
                  cors: r.headers.get("Access-Control-Allow-Origin"), body: await r.json() };
 r = await app.fetch(new Request("https://edge.test/boot", { headers: { Accept: "text/plain" } }));
@@ -3155,6 +3156,12 @@ out.bootPlain = { status: r.status, ctype: r.headers.get("Content-Type"),
                   cors: r.headers.get("Access-Control-Allow-Origin"), body: await r.text() };
 r = await app.fetch(new Request("https://edge.test/boot", { headers: { Accept: "*/*" } }));
 out.bootAny = { status: r.status, body: (await r.text()).slice(0, 40) };
+r = await app.fetch(new Request("https://edge.test/boot", { headers: { Accept: "*/*",
+  "Sec-Fetch-Mode": "navigate" } }));
+out.bootNav = (await r.text()).slice(0, 12);
+r = await app.fetch(new Request("https://edge.test/boot", { headers: { Accept: "*/*",
+  "Sec-Fetch-Dest": "empty", "Sec-Fetch-Mode": "cors" } }));
+out.bootXhr = (await r.text()).slice(0, 20);
 r = await app.fetch(new Request("https://edge.test/boot", { method: "POST" }));
 out.bootPost = r.status;
 r = await app.fetch(new Request("https://edge.test/mcp", { method: "GET",
@@ -3236,6 +3243,10 @@ def edge_boot(r, data):
     r.check(data["bootAny"]["body"].startswith("CONFIDENTIALITY"),
             "worker: a wildcard Accept is an agent and should get the rules")
     r.check(data["bootPost"] == 405, "worker: POST /boot should not be allowed")
+    r.check(data["bootNav"].startswith("{"),
+            "worker: a navigation with a wildcard Accept still saw the rules")
+    r.check(data["bootXhr"].startswith("CONFIDENTIALITY"),
+            "worker: a page fetch was mistaken for a person and got the notice")
 
 
 def edge_guide(r, guide):

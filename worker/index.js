@@ -383,6 +383,14 @@ export async function dispatch(msg) {
   return err(id, -32601, "unknown method: " + method);
 }
 
+function isNavigation(request) {
+  const h = (name) => (request.headers.get(name) || "").toLowerCase();
+  // Browsers send these on a typed or clicked URL. An in-page fetch sends dest "empty".
+  if (h("sec-fetch-dest") === "document" || h("sec-fetch-mode") === "navigate") return true;
+  if (h("sec-fetch-user") === "?1") return true;
+  return h("accept").includes("text/html");
+}
+
 export function notice() {
   return {
     service: "devgraft",
@@ -417,7 +425,7 @@ export default {
         return new Response("use GET", { status: 405, headers: cors() });
       }
       // A browser navigating here is a person, not an agent: show the product, not the rules.
-      if ((request.headers.get("Accept") || "").includes("text/html")) return json(notice());
+      if (isNavigation(request)) return json(notice());
       return new Response(boot(), {
         status: 200,
         headers: cors({
