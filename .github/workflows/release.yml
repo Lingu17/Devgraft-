@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 10
     outputs:
       version: ${{ steps.check.outputs.version }}
+      has_pypi: ${{ steps.tokens.outputs.has_pypi }}
+      has_npm: ${{ steps.tokens.outputs.has_npm }}
     steps:
       - uses: actions/checkout@v7
 
@@ -53,15 +55,28 @@ jobs:
           fi
           echo "All manifests agree on $version"
 
+      - name: Which registries are configured
+        id: tokens
+        env:
+          PYPI: ${{ secrets.PYPI_API_TOKEN }}
+          NPM: ${{ secrets.NPM_TOKEN }}
+        shell: bash
+        run: |
+          have() { [ -n "$1" ] && echo true || echo false; }
+          echo "has_pypi=$(have "$PYPI")" >> "$GITHUB_OUTPUT"
+          echo "has_npm=$(have "$NPM")" >> "$GITHUB_OUTPUT"
+          echo "pypi configured: $(have "$PYPI"), npm configured: $(have "$NPM")"
+          echo "A missing token skips that registry. The release and the bundle still publish."
+
       - name: The suite has to be green before anything is published
         run: python3 tests/verify.py
 
   pypi:
     name: Publish to PyPI
     needs: guard
+    if: needs.guard.outputs.has_pypi == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: release
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -86,9 +101,9 @@ jobs:
   npm:
     name: Publish to npm
     needs: guard
+    if: needs.guard.outputs.has_npm == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: release
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
@@ -128,7 +143,7 @@ jobs:
 
   formula:
     name: Update the Homebrew formula
-    needs: [guard, pypi, npm, bundle]
+    needs: [guard, bundle]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -2934,6 +2934,20 @@ def npm_root(r):
             "devgraft.js: PYTHONPATH separator is wrong on windows")
 
 
+def yaml_jobs(text):
+    """Read each job's needs list without a yaml parser, which is not in the stdlib."""
+    out, job = {}, ""
+    for line in text.splitlines():
+        found = re.match(r"^  ([a-z_]+):\s*$", line)
+        if found:
+            job = found.group(1)
+            continue
+        need = re.match(r"^    needs: (.+)$", line)
+        if need and job:
+            out[job] = [n.strip(" []") for n in need.group(1).split(",")]
+    return out
+
+
 def release_flow(r):
     path = os.path.join(ROOT, *RELEASE.split("/"))
     if not r.check(os.path.isfile(path), "%s: missing" % RELEASE):
@@ -2942,10 +2956,19 @@ def release_flow(r):
     for key in ["tags: ['v*']", "python -m build", "pypa/gh-action-pypi-publish@release/v1",
                 "secrets.PYPI_API_TOKEN", "npm publish --access public", "secrets.NPM_TOKEN",
                 "sha256sum", "Formula/devgraft.rb", "needs: guard", "timeout-minutes:",
-                "scripts/build_mcpb.py", "gh release upload", "devgraft.mcpb"]:
+                "scripts/build_mcpb.py", "gh release upload", "devgraft.mcpb",
+                "has_pypi", "has_npm", "needs.guard.outputs.has_pypi == 'true'",
+                "needs.guard.outputs.has_npm == 'true'"]:
         r.check(key in text, "%s: missing %s" % (RELEASE, key))
     r.check("python3 tests/verify.py" in text, "%s: publishes without running the suite" % RELEASE)
     r.check("Refusing to publish" in text, "%s: no version guard before publishing" % RELEASE)
+    flow = yaml_jobs(text)
+    r.check(flow.get("bundle") == ["guard"],
+            "%s: the release asset depends on a registry job" % RELEASE)
+    r.check("pypi" not in flow.get("formula", []) and "npm" not in flow.get("formula", []),
+            "%s: the formula waits on a job that a missing token skips" % RELEASE)
+    r.check("environment: release" not in text,
+            "%s: an undefined environment can stall the publish" % RELEASE)
     formula = read(os.path.join(ROOT, "Formula", "devgraft.rb"))
     r.check(re.search(r'^  url ".*/archive/refs/tags/v[\d.]+\.tar\.gz"$', formula, re.M)
             is not None, "devgraft.rb: url is not a release tarball the workflow can pin")
