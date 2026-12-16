@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "name": "io.github.lingu17/devgraft",
+  "description": "Senior engineering rules for every AI coding session: 38 always-on pillars, 19 slash commands, and edge tools for drafting, guarding and two-source research.",
+  "status": "active",
+  "repository": {
+    "url": "https://github.com/Lingu17/Devgraft-",
+    "source": "github"
+  },
+  "version": "6.0.0",
+  "websiteUrl": "https://lingu17.github.io/Devgraft-/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://devgraft-mcp.workers.dev/mcp"
+    }
+  ]
+}

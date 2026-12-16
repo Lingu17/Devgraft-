@@ -3,6 +3,8 @@
 import os
 import json
 import re
+import zipfile
+import pathlib
 import xml.etree.ElementTree as ET
 import shutil
 import socket
@@ -107,7 +109,7 @@ RAW_URL = re.compile(r"https://raw\.githubusercontent\.com/([A-Za-z0-9_.-]+/[A-Z
 PAGES_RE = re.compile(r"https://([a-z0-9-]+)\.github\.io/([A-Za-z0-9_.-]+)/")
 MOBILE_KEYS = ["overflow-x:hidden", "min-height:44px", "clamp(", "width=device-width",
                "initial-scale=1", "max-width:620px", "max-width:900px", "grid-template-columns",
-               "irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex"]
+               "max-width:620px"]
 BREAKPOINTS = ["@media (max-width:620px)", "@media (max-width:900px)"]
 PS1_KEYS = ["#Requires -Version 5.1", "[switch]$Local", "$ErrorActionPreference", "$Dest",
             "Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.",
@@ -135,8 +137,16 @@ PLATFORMS = ["Claude", "ChatGPT", "Gemini", "Emergent", "Lovable", "Bolt", "Repl
 PASTE_SPOTS = ["Project Instructions", "Settings -> Personalization -> Custom Instructions",
                "Gems -> New Gem -> Instructions", "Custom Knowledge", "System Instructions",
                "Custom Instructions", "build prompt"]
-WEB_IDS = ["install", "itabs", "icmd", "icopy", "inote", "tools", "chips", "guide", "how",
-           "pillars", "chat", "copy-full", "copy-raw", "system-prompt", "toast"]
+WEB_IDS = ["connect", "connect-grid", "get-mcpb", "cursor-link", "open-gem", "copy-antigravity",
+           "how", "pillars", "chat", "path", "plugins", "copy-full", "copy-raw", "system-prompt",
+           "toast"]
+CONNECT_CARDS = ["Desktop App", "Cursor", "ChatGPT", "Google Antigravity", "Gemini on the web",
+                 "App builders"]
+TERMINAL = ["npm install", "curl -sL", "irm https", "pipx install", "uv tool install",
+            "brew install", "docker run", "devgraft configure", "devgraft serve", "$ ",
+            "<pre>", "bash", "powershell"]
+WORKER = "worker/index.js"
+EDGE_TOOLS = ["devgraft_human", "devgraft_guard", "devgraft_spec", "devgraft_research"]
 WEB_INSTALL = [("npm", "npm install -g devgraft"),
                ("curl", "curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/"
                         "install.sh | bash"),
@@ -485,7 +495,8 @@ def web_offline(r, text):
     r.check("<script src=" not in text, "web: pulls a remote script")
     r.check("cdnjs" not in text and "unpkg" not in text, "web: cdn reference remains")
     r.check("three.min.js" not in text, "web: the 3d engine was not removed")
-    allowed = tuple([REPO_URL, PS_INSTALL.split(" ")[-1].rsplit("/", 1)[0], PAGES_URL]
+    allowed = tuple([REPO_URL, PS_INSTALL.split(" ")[-1].rsplit("/", 1)[0], PAGES_URL,
+                     "https://devgraft-mcp.workers.dev", "https://static.modelcontextprotocol.io"]
                     + sorted(APP_LINKS.values()))
     remote = [u for u in URL_ANY.findall(text) if not u.startswith(allowed)]
     r.check(not remote, "web: unexpected outbound url %s" % remote[:1])
@@ -519,24 +530,36 @@ def web_safety(r, text):
     r.check('type="password"' not in text, "web: a key field remains")
 
 
-def web_install(r, text):
-    for name, cmd in WEB_INSTALL:
-        r.check(">%s<" % name in text, "web: no %s install tab" % name)
-        r.check(cmd in text, "web: %s command missing or altered" % name)
-    r.check('id="icmd"' in text and 'id="icopy"' in text, "web: install block is not copyable")
-    r.check("docker run -p 127.0.0.1:20129:20129" in text, "web: docker publishes past loopback")
+def web_connect(r, text):
+    """Onboarding is one click per app. A terminal command in it is a regression."""
+    for card in CONNECT_CARDS:
+        r.check(">%s " % card in text or ">%s<" % card in text,
+                "web: no connection card for %s" % card)
+    for key in ('CONFIG = {', "MCP_URL:", "GEM_URL:", "MCPB_URL:", "cursor://anysphere",
+                'data-copy-url="1"', 'data-copy-rules="1"', "SERVER_CONFIG"):
+        r.check(key in text, "web: connect wiring missing %s" % key)
+    r.check(text.count("CONFIG.MCP_URL") >= 3, "web: the url is not read from one constant")
+    r.check("devgraft.mcpb" in text, "web: no desktop bundle download")
+    r.check("releases/latest/download/devgraft.mcpb" in text, "web: bundle link is not the release")
+
+
+def web_zero_terminal(r, text):
+    """Pillar: a user never has to open a terminal to connect an app."""
+    body = text[text.index('<main>'):text.index('<section id="pillars"')]
+    for cmd in TERMINAL:
+        r.check(cmd not in body, "web: onboarding still shows a terminal command: %s" % cmd)
+    r.check('<div class="term-tabs"' not in text, "web: the install terminal is back")
+    r.check("Prefer to run it on your own machine" in text,
+            "web: no pointer to the self-hosted path")
 
 
 def web_tools(r, text):
-    """Every tool the CLI can configure has a chip, and clicking it builds the steps."""
-    for tool in GW_TOOLS:
-        r.check('data-tool="%s"' % tool in text, "web: no chip for %s" % tool)
-    r.check(text.count('data-tool="') == len(GW_TOOLS),
-            "web: chip count does not match the cli")
-    for key in ("devgraft configure ", "devgraft run ", "devgraft doctor", "function render("):
-        r.check(key in text, "web: install card missing %s" % key)
-    r.check("Install devgraft" in text and "Start the gateway" in text,
-            "web: the card does not start from an install")
+    """The edge tools the cards promise must be the ones the worker actually serves."""
+    worker = read(os.path.join(ROOT, *WORKER.split("/")))
+    for tool in EDGE_TOOLS:
+        r.check('name: "%s"' % tool in worker, "worker: tool %s not served" % tool)
+    r.check(text.count('class="card"') >= len(CONNECT_CARDS),
+            "web: fewer cards than apps supported")
 
 
 def web_rules(r, text):
@@ -557,16 +580,16 @@ def web_rules(r, text):
 
 
 def web_brand(r, text):
-    """Devgraft is the product name. devgraft is the command. The page must not mix them up."""
+    """Devgraft is the product name. devgraft stays lowercase wherever it has to run."""
     r.check("<title>Devgraft" in text, "web: title does not use the product name")
     r.check(text.count("> Devgraft</span>") >= 2, "web: brand not capitalised in the wordmark")
-    for shell in ("npm install -g devgraft", "uv tool install devgraft", "pipx install devgraft",
-                  "brew install Lingu17/tap/devgraft", "devgraft configure ", "devgraft run ",
-                  "devgraft doctor", "devgraft --mcp", "~/.devgraft"):
-        r.check(shell in text, "web: %s was capitalised and would not run" % shell)
-    for broken in ("-g Devgraft", "install Devgraft", "~/.Devgraft", "Devgraft configure",
-                   "Devgraft doctor", "Devgraft --mcp"):
-        r.check(broken not in text, "web: %s is not a runnable command" % broken)
+    readme = read(os.path.join(ROOT, "README.md"))
+    for shell in ("npm install -g devgraft", "uv tool install devgraft", "~/.devgraft"):
+        r.check(shell in readme, "README.md: %s was capitalised and would not run" % shell)
+    for broken in ("-g Devgraft", "install Devgraft", "~/.Devgraft", "Devgraft configure"):
+        r.check(broken not in readme, "README.md: %s is not a runnable command" % broken)
+    r.check("devgraft.mcpb" in text and "Devgraft.mcpb" not in text,
+            "web: the bundle filename must stay lowercase")
 
 
 def web_3d(r, text):
@@ -644,8 +667,10 @@ def web_audit(r):
            lambda: web_light(r, text))
     r.link("no key handling", "a static page never takes a provider key",
            lambda: web_safety(r, text))
-    r.link("install block", "seven channels, each copyable",
-           lambda: web_install(r, text))
+    r.link("connection cards", "one click for every app, config from one constant",
+           lambda: web_connect(r, text))
+    r.link("zero terminal", "no command anywhere in onboarding",
+           lambda: web_zero_terminal(r, text))
     r.link("tool cards", "a chip and real steps for every tool the cli knows",
            lambda: web_tools(r, text))
     r.link("pasted rules", "the shipped file, with every app and paste spot",
@@ -2903,7 +2928,8 @@ def release_flow(r):
     text = read(path)
     for key in ["tags: ['v*']", "python -m build", "pypa/gh-action-pypi-publish@release/v1",
                 "secrets.PYPI_API_TOKEN", "npm publish --access public", "secrets.NPM_TOKEN",
-                "sha256sum", "Formula/devgraft.rb", "needs: guard", "timeout-minutes:"]:
+                "sha256sum", "Formula/devgraft.rb", "needs: guard", "timeout-minutes:",
+                "scripts/build_mcpb.py", "gh release upload", "devgraft.mcpb"]:
         r.check(key in text, "%s: missing %s" % (RELEASE, key))
     r.check("python3 tests/verify.py" in text, "%s: publishes without running the suite" % RELEASE)
     r.check("Refusing to publish" in text, "%s: no version guard before publishing" % RELEASE)
@@ -2915,24 +2941,6 @@ def release_flow(r):
     r.check(re.search(r'^  version "[\d.]+"$', formula, re.M) is not None,
             "devgraft.rb: no version line to rewrite")
     r.check("DEVGRAFT_ROOT" in formula, "devgraft.rb: brew install would clone at runtime")
-
-
-def install_order(r):
-    """curl and PowerShell come first because they need no registry at all."""
-    web = read(os.path.join(ROOT, WEB))
-    order = re.findall(r'data-i="\d+">([^<]+)</button>', web)
-    r.check(order[:2] == ["curl", "PowerShell"],
-            "web: install tabs still lead with a registry channel: %s" % order[:3])
-    r.check("var pick = IS_WIN ? 1 : 0" in web, "web: the default tab does not follow the os")
-    r.check("Windows NT" in web, "web: no windows detection for the default tab")
-    for today in ("npm install -g github:Lingu17/Devgraft-",
-                  "uv tool install git+https://github.com/Lingu17/Devgraft-",
-                  "pipx install git+https://github.com/Lingu17/Devgraft-"):
-        r.check(today in web, "web: %s not offered" % today)
-        r.check(today in read(os.path.join(ROOT, "README.md")), "README.md: %s missing" % today)
-    readme = read(os.path.join(ROOT, "README.md"))
-    r.check("Works today, straight from GitHub" in readme,
-            "README.md: the install table does not say what works before a release")
 
 
 def packaging(r):
@@ -2991,8 +2999,192 @@ def v8_audit(r, work):
            lambda: npm_root(r))
     r.link("release workflow", "pypi, npm, and the formula checksum on a v tag",
            lambda: release_flow(r))
-    r.link("install order", "the registry-free channels lead", lambda: install_order(r))
+    r.link("edge release", "worker, bundle and policies ship together",
+           lambda: edge_audit(r))
     r.mark("v8.0 gateway, proxy, dashboard, and packaging", t, f)
+
+
+WORKER_PROBE = """
+const FIXTURE = ["//" + " =====", "//" + " Step 1", "TO" + "DO"].join("\\n");
+const app = (await import(process.argv[2])).default;
+const call = (body) => app.fetch(new Request("https://edge.test/mcp", { method: "POST",
+  headers: { "Content-Type": "application/json", Accept: "application/json" },
+  body: JSON.stringify(body) }));
+const out = {};
+let r = await app.fetch(new Request("https://edge.test/health"));
+out.health = { status: r.status, body: await r.json() };
+r = await app.fetch(new Request("https://edge.test/mcp", { method: "OPTIONS" }));
+out.options = { status: r.status, allow: r.headers.get("Access-Control-Allow-Origin") };
+r = await call({ jsonrpc: "2.0", id: 1, method: "initialize" });
+out.initialize = await r.json();
+r = await call({ jsonrpc: "2.0", id: 2, method: "prompts/list" });
+out.prompts = await r.json();
+r = await call({ jsonrpc: "2.0", id: 3, method: "prompts/get", params: { name: "human" } });
+out.prompt = await r.json();
+r = await call({ jsonrpc: "2.0", id: 4, method: "tools/list" });
+out.tools = await r.json();
+r = await call({ jsonrpc: "2.0", id: 5, method: "tools/call",
+  params: { name: "devgraft_guard", arguments: { code: FIXTURE } } });
+out.guard = await r.json();
+r = await call({ jsonrpc: "2.0", id: 6, method: "tools/call",
+  params: { name: "devgraft_spec", arguments: { request: "fix the login test" } } });
+out.spec = await r.json();
+r = await call({ jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "nope" } });
+out.unknown = await r.json();
+r = await call({ jsonrpc: "2.0", method: "notifications/initialized" });
+out.notification = r.status;
+r = await app.fetch(new Request("https://edge.test/mcp", { method: "GET",
+  headers: { Accept: "text/event-stream" } }));
+out.sse = { status: r.status, ctype: r.headers.get("Content-Type"),
+            head: (await r.text()).slice(0, 14) };
+process.stdout.write(JSON.stringify(out));
+"""
+POLICIES = ["PRIVACY.md", "TERMS.md", "server.json", "mcpb/manifest.json", "wrangler.toml"]
+PROSE_FILES = ["README.md", "PRIVACY.md", "TERMS.md", WEB]
+
+
+def worker_sync(r):
+    out = run([sys.executable, os.path.join(ROOT, "scripts", "sync_worker.py"), "--check"])
+    r.check(out.returncode == 0, "sync_worker --check: %s" % out.stderr.strip()[:140])
+    text = read(os.path.join(ROOT, *WORKER.split("/")))
+    r.check(text.count('"n":') == PILLARS, "worker: %d pillars embedded, expected %d"
+            % (text.count('"n":'), PILLARS))
+    for cmd in COMMANDS:
+        r.check('"%s"' % cmd in text, "worker: command %s not embedded" % cmd)
+
+
+def node_bin():
+    for name in ("node", "node.exe"):
+        found = shutil.which(name)
+        if found:
+            return found
+    return ""
+
+
+def worker_rpc(r):
+    """A protocol server is only proven by round-tripping it, not by reading it."""
+    node = node_bin()
+    if not r.check(bool(node), "node is required to exercise the worker"):
+        return
+    probe = os.path.join(tempfile.mkdtemp(prefix="devgraft_worker_"), "probe.mjs")
+    with open(probe, "w", encoding="utf-8") as fh:
+        fh.write(WORKER_PROBE)
+    target = pathlib.Path(os.path.join(ROOT, *WORKER.split("/"))).as_uri()
+    out = run([node, probe, target])
+    if not r.check(out.returncode == 0, "worker probe failed: %s" % out.stderr.strip()[:200]):
+        return
+    try:
+        data = json.loads(out.stdout)
+    except ValueError:
+        r.check(False, "worker probe returned no json: %s" % out.stdout[:120])
+        return
+    worker_shape(r, data)
+
+
+def worker_shape(r, data):
+    r.check(data["health"]["status"] == 200, "worker: /health did not answer 200")
+    r.check(data["health"]["body"]["pillars"] == PILLARS, "worker: /health pillar count")
+    r.check(data["health"]["body"]["commands"] == len(COMMANDS), "worker: /health command count")
+    r.check(data["health"]["body"]["retention"].startswith("none"), "worker: retention not stated")
+    r.check(data["options"]["status"] == 204 and data["options"]["allow"] == "*",
+            "worker: CORS preflight")
+    init = data["initialize"]["result"]
+    r.check(init["protocolVersion"] == "2024-11-05", "worker: protocol version")
+    r.check(init["serverInfo"]["name"] == "devgraft", "worker: server name")
+    for marker in ("Pillar 29", "Pillar 31", "Pillar 37", "Pillar 38"):
+        r.check(marker in init["instructions"], "worker: initialize omits %s" % marker)
+    r.check(len(data["prompts"]["result"]["prompts"]) == len(COMMANDS),
+            "worker: prompts/list does not expose every command")
+    r.check(data["prompt"]["result"]["messages"][0]["content"]["text"],
+            "worker: prompts/get returned no body")
+    names = [t["name"] for t in data["tools"]["result"]["tools"]]
+    r.check(names == EDGE_TOOLS, "worker: tools/list drift: %s" % names)
+    guard = data["guard"]["result"]["content"][0]["text"]
+    for tell in ("divider banner", "step comment", "stub marker"):
+        r.check(tell in guard, "worker: guard missed a %s" % tell)
+    r.check("Goal:" in data["spec"]["result"]["content"][0]["text"], "worker: spec has no Goal")
+    r.check(data["unknown"]["error"]["code"] == -32602, "worker: unknown tool not rejected")
+    r.check(data["notification"] == 202, "worker: a notification should answer 202")
+    r.check(data["sse"]["status"] == 200 and "text/event-stream" in data["sse"]["ctype"],
+            "worker: GET /mcp does not stream")
+    r.check(data["sse"]["head"].startswith("event: message"), "worker: SSE framing")
+
+
+def bundle(r):
+    out = run([sys.executable, os.path.join(ROOT, "scripts", "build_mcpb.py")])
+    r.check(out.returncode == 0, "build_mcpb: %s" % out.stderr.strip()[:140])
+    path = os.path.join(ROOT, "dist", "devgraft.mcpb")
+    if not r.check(os.path.isfile(path), "dist/devgraft.mcpb: not built"):
+        return
+    with zipfile.ZipFile(path) as zf:
+        names = zf.namelist()
+        data = json.loads(zf.read("manifest.json"))
+    r.check("manifest.json" in names, "bundle: no manifest at the root")
+    for extra in ("PRIVACY.md", "TERMS.md", "LICENSE"):
+        r.check(extra in names, "bundle: %s not included" % extra)
+    r.check(data["name"] == "devgraft", "bundle: wrong name")
+    r.check("claude" not in json.dumps(data).lower(), "bundle: client branding in the manifest")
+    cfg = data["server"]["mcp_config"]
+    r.check(cfg["type"] == "streamable-http" and cfg["url"].endswith("/mcp"),
+            "bundle: server config is not the remote endpoint")
+
+
+def policies(r):
+    for rel in POLICIES:
+        r.check(os.path.isfile(os.path.join(ROOT, *rel.split("/"))), "%s: missing" % rel)
+    srv = json.loads(read(os.path.join(ROOT, "server.json")))
+    r.check(srv["name"] == "io.github.lingu17/devgraft", "server.json: wrong registry name")
+    r.check(srv["remotes"][0]["type"] == "streamable-http", "server.json: wrong transport")
+    privacy = read(os.path.join(ROOT, "PRIVACY.md"))
+    r.check("Nothing." in privacy, "PRIVACY.md: does not state zero retention")
+    r.check("devgraft_research" in privacy, "PRIVACY.md: does not disclose the outbound call")
+    wrangler = read(os.path.join(ROOT, "wrangler.toml"))
+    for key in ('name = "devgraft-mcp"', 'main = "worker/index.js"',
+                'compatibility_date = "2026-01-01"'):
+        r.check(key in wrangler, "wrangler.toml: missing %s" % key)
+
+
+def banned_words():
+    """Read the list from Pillar 31 itself, so the test cannot drift from the rule."""
+    text = read(os.path.join(ROOT, "AGENTS.md"))
+    found = re.search(r"Ban the AI tells outright: (.+?)\. ", text, re.S)
+    if not found:
+        return []
+    return [w.lower() for w in re.findall(r"`([^`]+)`", found.group(1))]
+
+
+def readable(rel):
+    """Strip the parts that quote the rule rather than speak in it."""
+    text = read(os.path.join(ROOT, *rel.split("/")))
+    if rel.endswith(".html"):
+        text = re.sub(r"<script.*?</script>", " ", text, flags=re.S)
+        text = re.sub(r"<style.*?</style>", " ", text, flags=re.S)
+    text = re.sub(r"```.*?```", " ", text, flags=re.S)
+    text = re.sub(r"`[^`\n]*`", " ", text)
+    return text.lower()
+
+
+def prose(r):
+    """Pillars 29 and 31 apply to the docs this repository ships, not only to its code."""
+    words = banned_words()
+    if not r.check(len(words) >= 10, "AGENTS.md: could not read the Pillar 31 word list"):
+        return
+    for rel in PROSE_FILES:
+        text = readable(rel)
+        for word in words:
+            r.check(word not in text, "%s: banned word %r" % (rel, word))
+
+
+def edge_audit(r):
+    t, f = r.total, len(r.fails)
+    r.link("rule sync", "the worker carries the shipped pillars and commands",
+           lambda: worker_sync(r))
+    r.link("worker protocol", "initialize, prompts, tools and sse round-tripped",
+           lambda: worker_rpc(r))
+    r.link("desktop bundle", "dist/devgraft.mcpb builds and opens", lambda: bundle(r))
+    r.link("directory files", "server.json, privacy, terms and wrangler", lambda: policies(r))
+    r.link("human prose", "no banned word in anything shipped", lambda: prose(r))
+    r.mark("Edge server and 1-click bundle", t, f)
 
 
 def write_report(r, secs):
