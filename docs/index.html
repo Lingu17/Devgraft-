@@ -272,7 +272,7 @@ footer{border-top:1px solid var(--hair);margin:56px 0 0;padding:26px 0 0;
     </svg>
     <span class="wordmark">devgraft <i>studio</i></span>
   </span>
-  <span class="badge" id="status-badge">v6.0 | 38 Pillars | 19 Slash Commands | 4,880+ Verified Checks</span>
+  <span class="badge" id="status-badge">v6.0 | 38 Pillars | 19 Slash Commands | 6,500+ Verified Checks</span>
   <span class="nav-sp"></span>
   <button class="btn" id="nav-menu" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">Menu</button>
   <span class="nav-links" id="nav-links">
@@ -638,12 +638,15 @@ footer{border-top:1px solid var(--hair);margin:56px 0 0;padding:26px 0 0;
     <span class="tag">os aware</span>
   </div>
   <p class="sub">Two different things, listed apart. <b>Web chat paste</b> installs nothing and lives in
-  the Connect Any LLM section above. <b>Computer terminal</b> writes the rule files into a repository on
-  your machine, which is what this section does. Your platform is detected on load.</p>
+  the Connect Any LLM section above. <b>Computer terminal</b> installs to
+  <span class="kbd">~/.devgraft</span> and wires every agent on your machine, which is what this
+  section does. Nothing is written to your project unless you add <span class="kbd">--project</span>.
+  Your platform is detected on load.</p>
   <div class="agents" id="agent-grid"></div>
   <div class="row" id="os-tabs" role="tablist" style="margin-bottom:14px">
     <button class="btn on" role="tab" data-os="unix">macOS / Linux</button>
     <button class="btn" role="tab" data-os="win">Windows PowerShell</button>
+    <button class="btn" role="tab" data-os="pkg">npm / brew / uv</button>
     <button class="btn" role="tab" data-os="mobile">iPhone &amp; Android Web Apps</button>
   </div>
   <label class="lbl" for="install-cmd">Install command for your platform</label>
@@ -1613,6 +1616,7 @@ function copyNote(text){
 var OS_CMD = {
   unix: "curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash",
   win: "irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex",
+  pkg: "npm i -g devgraft\nbrew install Lingu17/tap/devgraft\nuv tool install devgraft",
   mobile: BOOTLOADER
 };
 var osPick = IS_IOS || IS_ANDROID ? "mobile" : (IS_WINDOWS ? "win" : "unix");
@@ -1630,6 +1634,8 @@ function renderInstall(){
   var tail;
   if (osPick === "mobile"){
     tail = "\n\n# paste this one line into ChatGPT, Gemini, or Claude on your phone";
+  } else if (osPick === "pkg"){
+    tail = "\n\n# any one line installs to ~/.devgraft and runs devgraft wire --all";
   } else if (!sel.length){
     tail = "\n\n# select at least one agent to see the files it writes";
   } else {

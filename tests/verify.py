@@ -705,7 +705,7 @@ def mobile_audit(r):
     readme = read(os.path.join(ROOT, "README.md"))
     for key in XPLAT_KEYS:
         r.check(key in readme, "README.md: missing cross-platform key %s" % key)
-    r.check("4%2C880%2B" in readme, "README.md: badge check count")
+    r.check("6%2C500%2B" in readme, "README.md: badge check count")
     r.check("How devgraft works" in readme, "README.md: no architecture flow")
     r.check("Verified proof and benchmarks" in readme, "README.md: no proof table")
     r.check("Created and maintained by Lingraj (Lingu17)" in readme, "README.md: attribution")
@@ -842,7 +842,9 @@ def shape_gemini(r, rel, data):
     for doc in ("AGENTS.md", "COMMANDS.md"):
         r.check(doc in ctx, "%s: %s not in contextFileName" % (rel, doc))
     srv = (data.get("mcpServers") or {}).get("devgraft") or {}
-    r.check("mcp/server.py" in (srv.get("args") or [""])[0], "%s: server path" % rel)
+    args = srv.get("args") or []
+    r.check(srv.get("command") == "devgraft" and args[:2] == ["mcp", "serve"],
+            "%s: server not wired to the packaged cli" % rel)
     r.check(isinstance(srv.get("timeout"), int), "%s: no explicit timeout" % rel)
 
 
@@ -912,7 +914,7 @@ def cli_static(r):
     for bad in ["import requests", "import httpx", "pip install", "from openai"]:
         r.check(bad not in text, "devgraft.py: third-party dependency %s" % bad)
     toml = read(os.path.join(ROOT, "pyproject.toml"))
-    for key in ['devgraft = "devgraft:main"', "dependencies = []", 'requires-python = ">=3.8"',
+    for key in ['devgraft = "devgraft.cli:main"', "dependencies = []", 'requires-python = ">=3.8"',
                 '[project.scripts]', 'name = "devgraft"', 'version = "3.0.0"']:
         r.check(key in toml, "pyproject.toml: missing %s" % key)
 
@@ -2154,7 +2156,7 @@ def v6_offload_docs(r):
                 "devgraft_context_pack", "devgraft_recall_lessons", "38 always-on pillars",
                 "57 rules in total", "capped at 78 lines"]:
         r.check(key in readme, "README.md: missing v6 key %s" % key)
-    for key in ["badge/version-v6.0", "badge/pillars-38", "4%2C880%2B"]:
+    for key in ["badge/version-v6.0", "badge/pillars-38", "6%2C500%2B"]:
         r.check(key in readme, "README.md: stale badge %s" % key)
     changelog = read(os.path.join(ROOT, "CHANGELOG.md"))
     r.check("## v6.0.0" in changelog, "CHANGELOG.md: no v6.0.0 entry")
@@ -2224,7 +2226,7 @@ def v6_mcp_and_web(r, work):
     r.check("def tool_context_pack" in server, "mcp: no context pack handler")
     r.check("def tool_recall_lessons" in server, "mcp: no recall handler")
     web = read(os.path.join(ROOT, WEB))
-    for key in ["v6.0", "38 Pillars", "19 Slash Commands", "4,880+ Verified Checks"]:
+    for key in ["v6.0", "38 Pillars", "19 Slash Commands", "6,500+ Verified Checks"]:
         r.check(key in web, "web: counter not synced to %s" % key)
     r.check("v5.1" not in web, "web: stale v5.1 counter left")
     r.check("37 Pillars" not in web, "web: stale pillar count left")
@@ -2302,6 +2304,203 @@ def v6_audit(r, work):
     r.mark("v6.0 context pack, oracle, lessons, routing audit", t, f)
 
 
+PKG_FILES = ["devgraft/__init__.py", "devgraft/__main__.py", "devgraft/cli.py",
+             "devgraft/core_rules.py", "scripts/embed_rules.py", "npm/package.json",
+             "npm/bin/devgraft.js", "Formula/devgraft.rb", ".claude-plugin/marketplace.json"]
+WIRE_TARGETS = [".gemini/AGENTS.md", ".gemini/GEMINI.md", ".gemini/config/mcp_config.json",
+                ".codex/AGENTS.md", ".codex/config.toml", ".claude/CLAUDE.md", ".claude.json",
+                ".cursor/mcp.json", ".config/opencode/opencode.json"]
+WIRE_FLAGS = ["--all", "--claude", "--gemini", "--antigravity", "--codex", "--cursor",
+              "--opencode", "--quiet"]
+BANNER = ["Welcome to devgraft", "Created by Lingraj", "Synced across", "Nothing was written"]
+
+
+def pkg_static(r):
+    for rel in PKG_FILES:
+        r.check(os.path.isfile(os.path.join(ROOT, *rel.split("/"))), "%s: missing" % rel)
+    cli = read(os.path.join(ROOT, "devgraft", "cli.py"))
+    help_out = run([sys.executable, "-m", "devgraft", "wire", "--help"], env={"PYTHONPATH": ROOT})
+    for flag in WIRE_FLAGS:
+        r.check(flag in help_out.stdout, "cli.py: wire flag %s not offered" % flag)
+    for key in ["def cmd_wire", "def cmd_mcp", "devgraft:managed", "mcp_config.json",
+                "claude_desktop_config.json", "config.toml", "opencode.json", "mcp.json"]:
+        r.check(key in cli, "cli.py: missing %s" % key)
+    for bad in ["import requests", "import yaml", "pip install"]:
+        r.check(bad not in cli, "cli.py: third-party dependency %s" % bad)
+    rules = read(os.path.join(ROOT, "devgraft", "core_rules.py"))
+    r.check("BLOBS = {" in rules and "base64.b64decode" in rules, "core_rules.py: no embedded blobs")
+    for name in ("AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md"):
+        r.check('"%s": (' % name in rules, "core_rules.py: %s not embedded" % name)
+    toml = read(os.path.join(ROOT, "pyproject.toml"))
+    r.check('packages = ["devgraft"]' in toml, "pyproject.toml: package not declared")
+    r.check("py-modules" not in toml, "pyproject.toml: module and package both declared")
+
+
+def pkg_embed(r, work):
+    """A stale embed ships last week's rules under this week's version number."""
+    chk = run([sys.executable, os.path.join(ROOT, "scripts", "embed_rules.py"), "--check"])
+    r.check(chk.returncode == 0, "embed_rules --check: %s" % chk.stderr.strip()[:120])
+    env = {"PYTHONPATH": ROOT}
+    for name in ("AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md"):
+        out = run([sys.executable, "-c",
+                   "import sys;from devgraft import core_rules;"
+                   "sys.stdout.write(core_rules.text(sys.argv[1]))", name], env=env)
+        r.check(out.returncode == 0, "core_rules.text(%s): exit %d" % (name, out.returncode))
+        r.check(out.stdout == read(os.path.join(ROOT, name)),
+                "core_rules: %s decodes to different bytes" % name)
+    ver = run([sys.executable, "-m", "devgraft", "-V"], env=env)
+    r.check(ver.returncode == 0 and ver.stdout.startswith("devgraft "),
+            "python -m devgraft -V: %r" % ver.stdout.strip()[:60])
+
+
+def wire_run(work, tag, extra=None):
+    home = os.path.join(work, tag)
+    os.makedirs(home, exist_ok=True)
+    env = {"PYTHONPATH": ROOT, "HOME": home, "USERPROFILE": home,
+           "DEVGRAFT_HOME": os.path.join(home, ".devgraft")}
+    env.update(extra or {})
+    return home, run([sys.executable, "-m", "devgraft", "wire", "--all"], cwd=work, env=env)
+
+
+def pkg_wire(r, work):
+    home, first = wire_run(work, "wire_a")
+    r.check(first.returncode == 0, "wire: exit %d %s" % (first.returncode, first.stderr[:120]))
+    for rel in WIRE_TARGETS:
+        path = os.path.join(home, *rel.split("/"))
+        r.check(os.path.isfile(path), "wire: %s not written" % rel)
+    for rel in ("AGENTS.md", "COMMANDS.md", "SYSTEM_PROMPT.md"):
+        path = os.path.join(home, ".devgraft", rel)
+        r.check(os.path.isfile(path) and read(path) == read(os.path.join(ROOT, rel)),
+                "wire: ~/.devgraft/%s not materialized" % rel)
+    r.check(first.stdout.count("create") >= 8, "wire: too few create lines")
+    again = run([sys.executable, "-m", "devgraft", "wire", "--all"], cwd=work,
+                env={"PYTHONPATH": ROOT, "HOME": home, "USERPROFILE": home,
+                     "DEVGRAFT_HOME": os.path.join(home, ".devgraft")})
+    r.check(again.returncode == 0, "wire rerun: exit %d" % again.returncode)
+    r.check("create" not in again.stdout, "wire: not idempotent on a rerun")
+    r.check(again.stdout.count("skip") == len(WIRE_TARGETS), "wire: rerun did not skip every target")
+    claude = read(os.path.join(home, ".claude", "CLAUDE.md"))
+    r.check(claude.count("devgraft:managed start") == 1, "wire: duplicate managed block")
+    cfg = json.loads(read(os.path.join(home, ".cursor", "mcp.json")))
+    srv = cfg["mcpServers"]["devgraft"]
+    r.check(srv["command"] == "devgraft" and srv["args"] == ["mcp", "serve"],
+            "wire: cursor server not wired to devgraft mcp serve")
+    oc = json.loads(read(os.path.join(home, ".config", "opencode", "opencode.json")))
+    r.check(oc["mcp"]["devgraft"]["command"] == ["devgraft", "mcp", "serve"],
+            "wire: opencode server command")
+    r.check("mcp_servers.devgraft" in read(os.path.join(home, ".codex", "config.toml")),
+            "wire: codex table missing")
+
+
+def pkg_wire_preserve(r, work):
+    home = os.path.join(work, "wire_keep")
+    os.makedirs(os.path.join(home, ".claude"), exist_ok=True)
+    os.makedirs(os.path.join(home, ".cursor"), exist_ok=True)
+    with open(os.path.join(home, ".claude", "CLAUDE.md"), "w", encoding="utf-8") as fh:
+        fh.write("# my rules\nalways use pnpm\n")
+    with open(os.path.join(home, ".cursor", "mcp.json"), "w", encoding="utf-8") as fh:
+        fh.write("{ broken json")
+    out = run([sys.executable, "-m", "devgraft", "wire", "--all"], cwd=work,
+              env={"PYTHONPATH": ROOT, "HOME": home, "USERPROFILE": home,
+                   "DEVGRAFT_HOME": os.path.join(home, ".devgraft")})
+    kept = read(os.path.join(home, ".claude", "CLAUDE.md"))
+    r.check("always use pnpm" in kept, "wire: overwrote existing user rules")
+    r.check("devgraft:managed" in kept, "wire: did not append its block")
+    r.check(read(os.path.join(home, ".cursor", "mcp.json")) == "{ broken json",
+            "wire: clobbered unreadable json")
+    r.check(out.returncode == 1, "wire: a refused target should exit non-zero")
+    r.check("skip (unreadable json)" in out.stdout, "wire: refusal not reported")
+
+
+def home_install(r, work):
+    """The default install must leave the working directory untouched."""
+    cwd = os.path.join(work, "home_cwd")
+    home = os.path.join(work, "home_root")
+    os.makedirs(cwd, exist_ok=True)
+    os.makedirs(home, exist_ok=True)
+    sh = posix(os.path.join(ROOT, "install.sh"))
+    env = {"HOME": posix(home), "SHELL": "/bin/bash"}
+    dry = run([bash_exe(), sh, "--dry-run"], cwd=cwd, env=env)
+    r.check(dry.returncode == 0, "home dry run: exit %d %s" % (dry.returncode, dry.stderr[:120]))
+    r.check("no file will be written" in dry.stdout, "home dry run: no banner")
+    r.check(not os.listdir(cwd), "home dry run wrote into the working directory")
+    r.check(not os.path.exists(os.path.join(home, ".devgraft")), "home dry run created the home")
+    real = run([bash_exe(), sh, "--src", posix(ROOT)], cwd=cwd, env=env)
+    r.check(real.returncode == 0, "home install: exit %d %s" % (real.returncode, real.stderr[:120]))
+    for line in BANNER:
+        r.check(line in real.stdout, "home install: banner line %r missing" % line)
+    r.check(len([l for l in real.stdout.splitlines() if l.strip()]) == 4,
+            "home install: banner is not 4 lines")
+    r.check(not EMOJI.search(real.stdout), "home install: banner emoji")
+    r.check(not os.listdir(cwd), "home install wrote into the working directory")
+    wrapper = os.path.join(home, ".devgraft", "bin", "devgraft")
+    if r.check(os.path.isfile(wrapper), "home install: no cli wrapper"):
+        body = read(wrapper)
+        r.check("-m devgraft" in body, "home install: wrapper does not run the package")
+        r.check("for py in python3 python py" in body, "home install: wrapper pins no interpreter")
+        if os.name == "posix":
+            r.check(os.access(wrapper, os.X_OK), "home install: wrapper not executable")
+    rc = os.path.join(home, ".bashrc")
+    r.check(os.path.isfile(rc) and "# devgraft" in read(rc), "home install: PATH not appended")
+    again = run([bash_exe(), sh, "--src", posix(ROOT)], cwd=cwd, env=env)
+    r.check(again.returncode == 0, "home install rerun: exit %d" % again.returncode)
+    r.check(read(rc).count("# devgraft") == 1, "home install: duplicate PATH line")
+    for rel in WIRE_TARGETS:
+        r.check(os.path.isfile(os.path.join(home, *rel.split("/"))),
+                "home install: %s not wired" % rel)
+
+
+def marketplace(r):
+    rel = ".claude-plugin/marketplace.json"
+    data = json.loads(read(os.path.join(ROOT, ".claude-plugin", "marketplace.json")))
+    r.check(data.get("name") == "devgraft", "%s: name %r" % (rel, data.get("name")))
+    r.check((data.get("owner") or {}).get("name") == "Lingraj", "%s: owner" % rel)
+    plugins = data.get("plugins") or []
+    if not r.check(len(plugins) == 1, "%s: expected one plugin entry" % rel):
+        return
+    entry = plugins[0]
+    r.check(entry.get("name") == "devgraft", "%s: plugin name" % rel)
+    r.check(entry.get("source") == "./", "%s: plugin source" % rel)
+    r.check(entry.get("version") == "6.0.0", "%s: plugin version %r" % (rel, entry.get("version")))
+    readme = read(os.path.join(ROOT, "README.md"))
+    r.check("`%s`" % rel in readme, "README.md: marketplace manifest not documented")
+
+
+def wrappers(r):
+    pkg = json.loads(read(os.path.join(ROOT, "npm", "package.json")))
+    r.check(pkg.get("name") == "devgraft", "npm: package name")
+    r.check(pkg.get("bin", {}).get("devgraft") == "bin/devgraft.js", "npm: bin entry")
+    r.check(pkg.get("dependencies") == {}, "npm: not dependency free")
+    r.check("wire --all" in (pkg.get("scripts") or {}).get("postinstall", ""),
+            "npm: postinstall does not wire")
+    js = read(os.path.join(ROOT, "npm", "bin", "devgraft.js"))
+    for key in ["spawnSync", "-m", "devgraft", "DEVGRAFT_HOME", "python3", "PYTHONPATH"]:
+        r.check(key in js, "devgraft.js: missing %s" % key)
+    r.check("require(\"axios\")" not in js and "node_modules" not in js,
+            "devgraft.js: third-party dependency")
+    rb = read(os.path.join(ROOT, "Formula", "devgraft.rb"))
+    for key in ["class Devgraft < Formula", "libexec.install", "-m devgraft",
+                "\"wire\", \"--all\"", "def post_install"]:
+        r.check(key in rb, "devgraft.rb: missing %s" % key)
+
+
+def v7_audit(r, work):
+    t, f = r.total, len(r.fails)
+    r.link("devgraft package", "cli, embedded rules, and a clean pyproject",
+           lambda: pkg_static(r))
+    r.link("embedded rules", "the blob decodes to the shipped markdown byte for byte",
+           lambda: pkg_embed(r, work))
+    r.link("devgraft wire", "nine targets, idempotent, user rules preserved",
+           lambda: (pkg_wire(r, work), pkg_wire_preserve(r, work)))
+    r.link("home install", "zero workspace clutter and a 4-line banner",
+           lambda: home_install(r, work))
+    r.link("native manifests", "the claude marketplace entry resolves",
+           lambda: marketplace(r))
+    r.link("npm and brew", "both wrappers drive the same packaged cli",
+           lambda: wrappers(r))
+    r.mark("v7.0 packaged cli, wire, and zero-clutter install", t, f)
+
+
 def write_report(r, secs):
     lines = ["# devgraft Verification Report", "",
              "Created by Lingraj. Generated by `python3 tests/verify.py`.", "",
@@ -2358,6 +2557,7 @@ def main():
         ui_audit(r)
         v51_audit(r, work)
         v6_audit(r, work)
+        v7_audit(r, work)
         sandbox_sim(r, work)
         rag_audit(r, work)
         idempotency(r, work)

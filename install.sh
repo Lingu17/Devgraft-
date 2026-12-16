@@ -10,10 +10,14 @@ SRC=""
 DEST="$PWD"
 PAYLOAD="AGENTS.md COMMANDS.md scripts/rag.py scripts/guard.py scripts/verify_edit.py scripts/research.py scripts/context_pack.py scripts/diff_oracle.py scripts/lessons.py devgraft.py mcp/server.py"
 DRY="no"
+SCOPE="home"
+DG_HOME="${DEVGRAFT_HOME:-${HOME:-}/.devgraft}"
+REPO="${DEVGRAFT_REPO:-https://github.com/Lingu17/Devgraft-}"
+TARBALL="${DEVGRAFT_TARBALL:-https://codeload.github.com/Lingu17/Devgraft-/tar.gz/refs/heads/main}"
 TARGETS="GEMINI.md CLAUDE.md .cursorrules .github/copilot-instructions.md .windsurfrules .clinerules .roorules"
 
 usage() {
-  printf '%s\n' "usage: install.sh [--local] [--dry-run] [--src DIR] [--dest DIR]"
+  printf '%s\n' "usage: install.sh [--home|--project] [--local] [--dry-run] [--src DIR] [--dest DIR]"
 }
 
 while [ "$#" -gt 0 ]; do
@@ -21,7 +25,9 @@ while [ "$#" -gt 0 ]; do
     --local) MODE="local" ;;
     --dry-run) DRY="yes" ;;
     --src) SRC="${2:-}"; MODE="local"; shift ;;
-    --dest) DEST="${2:-}"; shift ;;
+    --dest) DEST="${2:-}"; SCOPE="project"; shift ;;
+    --project) SCOPE="project" ;;
+    --home) SCOPE="home" ;;
     -h|--help) usage; exit 0 ;;
     *) printf 'unknown option: %s\n' "$1" >&2; usage >&2; exit 2 ;;
   esac
@@ -174,6 +180,114 @@ aider_cfg() {
     fi
   done
 }
+
+py_bin() {
+  for py in python3 python py; do
+    if command -v "$py" >/dev/null 2>&1; then
+      printf '%s' "$py"
+      return 0
+    fi
+  done
+  return 1
+}
+
+home_sync() {
+  if [ -d "$DG_HOME/.git" ] && command -v git >/dev/null 2>&1; then
+    git -C "$DG_HOME" pull --quiet --ff-only >/dev/null 2>&1 || true
+    return 0
+  fi
+  if [ -n "$SRC" ] && [ -f "$SRC/devgraft.py" ]; then
+    mkdir -p "$DG_HOME"
+    (cd "$SRC" && tar -cf - --exclude .git .) | (cd "$DG_HOME" && tar -xf -)
+    return 0
+  fi
+  if command -v git >/dev/null 2>&1; then
+    rm -rf "$DG_HOME.tmp"
+    git clone --quiet --depth 1 "$REPO" "$DG_HOME.tmp" >/dev/null 2>&1 || return 1
+    rm -rf "$DG_HOME" && mv "$DG_HOME.tmp" "$DG_HOME"
+    return 0
+  fi
+  tmp="$(mktemp -d)"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "$TARBALL" -o "$tmp/src.tar.gz" || return 1
+  elif command -v wget >/dev/null 2>&1; then
+    wget -qO "$tmp/src.tar.gz" "$TARBALL" || return 1
+  else
+    printf 'devgraft: install needs git, curl, or wget\n' >&2
+    return 1
+  fi
+  mkdir -p "$DG_HOME"
+  tar -xzf "$tmp/src.tar.gz" -C "$DG_HOME" --strip-components 1 || return 1
+  rm -rf "$tmp"
+}
+
+home_bin() {
+  mkdir -p "$DG_HOME/bin"
+  printf '%s\n' '#!/usr/bin/env bash' \
+    "DEVGRAFT_HOME=\"\${DEVGRAFT_HOME:-$DG_HOME}\"" \
+    'for py in python3 python py; do' \
+    '  if command -v "$py" >/dev/null 2>&1; then' \
+    '    PYTHONPATH="$DEVGRAFT_HOME${PYTHONPATH:+:$PYTHONPATH}" exec "$py" -m devgraft "$@"' \
+    '  fi' \
+    'done' \
+    "printf 'devgraft: no python interpreter on PATH\\n' >&2" \
+    'exit 1' > "$DG_HOME/bin/devgraft"
+  chmod +x "$DG_HOME/bin/devgraft"
+}
+
+home_path() {
+  line="export PATH=\"$DG_HOME/bin:\$PATH\" # devgraft"
+  shell_name="$(basename "${SHELL:-sh}")"
+  case "$shell_name" in
+    zsh) rc="$HOME/.zshrc" ;;
+    bash) rc="$HOME/.bashrc" ;;
+    fish) rc="$HOME/.config/fish/config.fish"
+          line="set -gx PATH $DG_HOME/bin \$PATH # devgraft" ;;
+    *) rc="$HOME/.profile" ;;
+  esac
+  mkdir -p "$(dirname "$rc")" 2>/dev/null || return 0
+  if [ -f "$rc" ] && grep -Fq "# devgraft" "$rc"; then
+    return 0
+  fi
+  if [ -s "$rc" ] && [ -n "$(tail -c 1 "$rc")" ]; then
+    printf '\n' >> "$rc"
+  fi
+  printf '%s\n' "$line" >> "$rc"
+}
+
+home_install() {
+  if [ -z "${HOME:-}" ]; then
+    printf 'devgraft: no HOME to install into\n' >&2
+    exit 1
+  fi
+  if [ "$DRY" = "yes" ]; then
+    printf '%s\n' "devgraft dry run: no file will be written." ""
+    tag "[CREATE]" "$DG_HOME"
+    tag "[CREATE]" "$DG_HOME/bin/devgraft"
+    tag "[APPEND]" "shell PATH for ${SHELL:-sh}"
+    tag "[SKIP - ALREADY SYNCED]" "devgraft wire --all"
+    printf '%s\n' "" "Dry run complete. Rerun without --dry-run to apply."
+    exit 0
+  fi
+  if ! home_sync; then
+    printf 'devgraft: could not fetch %s\n' "$REPO" >&2
+    exit 1
+  fi
+  home_bin
+  home_path
+  if py="$(py_bin)"; then
+    PYTHONPATH="$DG_HOME${PYTHONPATH:+:$PYTHONPATH}" "$py" -m devgraft wire --all --quiet \
+      >/dev/null 2>&1 || true
+  fi
+  printf '%s\n' "Welcome to devgraft" "Created by Lingraj" \
+    "Synced across Claude, Gemini, Antigravity, Codex, Cursor, and OpenCode." \
+    "Run devgraft help to start. Nothing was written to this folder."
+  exit 0
+}
+
+if [ "$SCOPE" = "home" ]; then
+  home_install
+fi
 
 if [ "$DRY" = "yes" ]; then
   printf '%s\n' "devgraft dry run: no file will be written." ""

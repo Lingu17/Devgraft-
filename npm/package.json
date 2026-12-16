@@ -1,0 +1,33 @@
+{
+  "name": "devgraft",
+  "version": "6.0.0",
+  "description": "Senior engineering rules for every AI coding agent: 38 pillars, 19 slash commands, local RAG, and a post-edit guard. Zero dependencies.",
+  "license": "MIT",
+  "author": "Lingraj",
+  "homepage": "https://lingu17.github.io/Devgraft-/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lingu17/Devgraft-.git"
+  },
+  "keywords": [
+    "ai",
+    "agents",
+    "mcp",
+    "rag",
+    "code-review",
+    "cli"
+  ],
+  "bin": {
+    "devgraft": "bin/devgraft.js"
+  },
+  "files": [
+    "bin/devgraft.js"
+  ],
+  "scripts": {
+    "postinstall": "node bin/devgraft.js wire --all --quiet"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {}
+}

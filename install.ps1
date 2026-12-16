@@ -9,8 +9,9 @@
 param(
     [switch]$Local,
     [switch]$DryRun,
+    [switch]$Project,
     [string]$Src = "",
-    [string]$Dest = "."
+    [string]$Dest = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -29,7 +30,105 @@ if ($Local -and -not $Src) {
     $Src = Split-Path -Parent $MyInvocation.MyCommand.Path
     if (-not $Src) { $Src = (Get-Location).Path }
 }
+$Scope = if ($Dest -or $Project) { "project" } else { "home" }
+if (-not $Dest) { $Dest = "." }
 $Dest = (Resolve-Path -LiteralPath $Dest).Path
+$DgHome = if ($env:DEVGRAFT_HOME) { $env:DEVGRAFT_HOME } else { Join-Path $env:USERPROFILE ".devgraft" }
+$Repo = if ($env:DEVGRAFT_REPO) { $env:DEVGRAFT_REPO } else { "https://github.com/Lingu17/Devgraft-" }
+$Tarball = "https://codeload.github.com/Lingu17/Devgraft-/zip/refs/heads/main"
+
+function Find-Python() {
+    foreach ($cand in @("py", "python", "python3")) {
+        $exe = Get-Command $cand -ErrorAction SilentlyContinue
+        if ($exe) { return $cand }
+    }
+    return ""
+}
+
+function Sync-Home() {
+    if ((Test-Path -LiteralPath (Join-Path $DgHome ".git")) -and (Get-Command git -ErrorAction SilentlyContinue)) {
+        git -C $DgHome pull --quiet --ff-only 2>$null | Out-Null
+        return $true
+    }
+    if ($Src -and (Test-Path -LiteralPath (Join-Path $Src "devgraft.py"))) {
+        New-Dir $DgHome
+        Copy-Item -Path (Join-Path $Src "*") -Destination $DgHome -Recurse -Force -Exclude ".git"
+        return $true
+    }
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+        $tmp = "$DgHome.tmp"
+        if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
+        git clone --quiet --depth 1 $Repo $tmp 2>$null | Out-Null
+        if (-not (Test-Path -LiteralPath (Join-Path $tmp "devgraft.py"))) { return $false }
+        if (Test-Path -LiteralPath $DgHome) { Remove-Item -LiteralPath $DgHome -Recurse -Force }
+        Move-Item -LiteralPath $tmp -Destination $DgHome
+        return $true
+    }
+    $zip = Join-Path $env:TEMP "devgraft-main.zip"
+    Invoke-WebRequest -Uri $Tarball -OutFile $zip -UseBasicParsing
+    $stage = Join-Path $env:TEMP "devgraft-stage"
+    if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+    Expand-Archive -LiteralPath $zip -DestinationPath $stage -Force
+    $inner = Get-ChildItem -LiteralPath $stage -Directory | Select-Object -First 1
+    if (-not $inner) { return $false }
+    New-Dir $DgHome
+    Copy-Item -Path (Join-Path $inner.FullName "*") -Destination $DgHome -Recurse -Force
+    return $true
+}
+
+function Install-HomeCli() {
+    $bin = Join-Path $DgHome "bin"
+    New-Dir $bin
+    $body = @(
+        "@echo off",
+        "set PYTHONPATH=$DgHome;%PYTHONPATH%",
+        "where /q py && (py -3 -m devgraft %* & exit /b %errorlevel%)",
+        "where /q python && (python -m devgraft %* & exit /b %errorlevel%)",
+        "where /q python3 && (python3 -m devgraft %* & exit /b %errorlevel%)",
+        "echo devgraft: no python interpreter on PATH 1>&2",
+        "exit /b 1"
+    ) -join "`r`n"
+    Write-Lf (Join-Path $bin "devgraft.cmd") ($body + "`r`n")
+}
+
+function Add-UserPath() {
+    $bin = Join-Path $DgHome "bin"
+    $cur = [Environment]::GetEnvironmentVariable("Path", "User")
+    if ($cur -and ($cur.Split(";") -contains $bin)) { return }
+    $next = if ($cur) { "$cur;$bin" } else { $bin }
+    [Environment]::SetEnvironmentVariable("Path", $next, "User")
+    $env:Path = "$env:Path;$bin"
+}
+
+function Install-Home() {
+    if ($DryRun) {
+        Write-Output "devgraft dry run: no file will be written."
+        Write-Output ""
+        Write-Tag "[CREATE]" $DgHome
+        Write-Tag "[CREATE]" (Join-Path $DgHome "bin\devgraft.cmd")
+        Write-Tag "[APPEND]" "User PATH"
+        Write-Tag "[SKIP - ALREADY SYNCED]" "devgraft wire --all"
+        Write-Output ""
+        Write-Output "Dry run complete. Rerun without -DryRun to apply."
+        exit 0
+    }
+    if (-not (Sync-Home)) {
+        Write-Error "devgraft: could not fetch $Repo"
+        exit 1
+    }
+    Install-HomeCli
+    Add-UserPath
+    $py = Find-Python
+    if ($py) {
+        $env:PYTHONPATH = "$DgHome;$env:PYTHONPATH"
+        & $py -m devgraft wire --all --quiet 2>$null | Out-Null
+    }
+    Write-Output "Welcome to devgraft"
+    Write-Output "Created by Lingraj"
+    Write-Output "Synced across Claude, Gemini, Antigravity, Codex, Cursor, and OpenCode."
+    Write-Output "Run devgraft help to start. Nothing was written to this folder."
+    exit 0
+}
 
 function Write-Tag([string]$Tag, [string]$Item) {
     Write-Output ("{0,-26} {1}" -f $Tag, $Item)
@@ -139,6 +238,8 @@ function Set-AiderConfig() {
     }
     Write-Lf $path $body
 }
+
+if ($Scope -eq "home") { Install-Home }
 
 if ($DryRun) { Write-Output "devgraft dry run: no file will be written."; Write-Output "" }
 

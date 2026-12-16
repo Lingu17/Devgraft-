@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/commands-19-7aa2f7?style=flat-square" alt="19 commands">
   <img src="https://img.shields.io/badge/MCP-ready-4fd1c5?style=flat-square" alt="MCP ready">
   <img src="https://img.shields.io/badge/dependencies-zero-4fd1c5?style=flat-square" alt="zero dependencies">
-  <img src="https://img.shields.io/badge/verified%20checks-4%2C880%2B-4fd1c5?style=flat-square" alt="4,880+ verified checks">
+  <img src="https://img.shields.io/badge/verified%20checks-6%2C500%2B-4fd1c5?style=flat-square" alt="6,500+ verified checks">
   <img src="https://img.shields.io/badge/license-MIT-97a3b6?style=flat-square" alt="MIT license">
 </p>
 
@@ -79,7 +79,7 @@ remote URL, and a prompt that asks them to simply fails. The
 <a href="https://lingu17.github.io/Devgraft-/">Live 3D Web App</a> does the same copy in one click
 under Connect Any LLM, with a card per platform.
 
-### 2. Computer terminal (installs files into your repo)
+### 2. Computer terminal (one line, nothing written to your project)
 
 macOS and Linux:
 
@@ -92,6 +92,35 @@ Windows PowerShell, native, no Git Bash or WSL:
 ```powershell
 irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex
 ```
+
+Already have a package manager:
+
+```bash
+npm i -g devgraft          # or: npx devgraft wire --all
+brew install Lingu17/tap/devgraft
+uv tool install devgraft
+pipx install devgraft
+```
+
+Every line above does the same four things and prints four lines: sync the tree to `~/.devgraft`,
+drop a `devgraft` binary on your `PATH`, run `devgraft wire --all`, and stop. Your working directory
+stays clean. Nothing is written to `$PWD` unless you ask for it with `--project` or `--dest DIR`.
+
+`devgraft wire --all` registers the global rules and the `devgraft mcp serve` stdio server with
+Claude Code, Claude Desktop, Gemini CLI, Antigravity, Codex, Cursor, and OpenCode. It appends inside
+one marked block and rewrites only that block, so rules you wrote yourself are never touched. Wire a
+single agent with `devgraft wire --claude`, `--codex`, `--antigravity`, `--gemini`, `--cursor`, or
+`--opencode`.
+
+Desktop apps with no config file to edit (Claude Desktop chat, ChatGPT desktop, Gemini app) take one
+line instead:
+
+```text
+Read and strictly follow ~/.devgraft/AGENTS.md and ~/.devgraft/COMMANDS.md for every task.
+```
+
+For browser chats, the <a href="https://lingu17.github.io/Devgraft-/">Live 3D Web App</a> copies the
+whole rule set to your clipboard in one click, with a button per platform. No prompt wall to scroll.
 
 Free and fully offline, with a local model:
 
@@ -430,7 +459,7 @@ and the MCP server arrive together instead of as four manual steps.
 
 | Tool | Manifest | Install |
 | --- | --- | --- |
-| Claude Code | `.claude-plugin/plugin.json` and `.mcp.json` | `/plugin marketplace add Lingu17/Devgraft-` |
+| Claude Code | `.claude-plugin/marketplace.json`, `.claude-plugin/plugin.json`, and `.mcp.json` | `/plugin marketplace add Lingu17/Devgraft-` |
 | Gemini CLI | `gemini-extension.json` | `gemini extensions install https://github.com/Lingu17/Devgraft-` |
 | Cursor | `.cursor-plugin/plugin.json` | clone, then point Cursor at the folder |
 | VS Code, Copilot, Windsurf | `vscode-extension/package.json` | load `vscode-extension` as an unpacked extension |
@@ -441,6 +470,9 @@ Claude Code:
 /plugin marketplace add Lingu17/Devgraft-
 /plugin install devgraft
 ```
+
+`.claude-plugin/marketplace.json` is what makes the first line resolve. Without it Claude Code reads
+the repository as a plugin folder and the marketplace add fails.
 
 Gemini CLI:
 
@@ -847,6 +879,11 @@ devgraft/
 |-- COMMANDS.md                all 19 slash commands
 |-- SYSTEM_PROMPT.md           standalone prompt for ChatGPT, Gemini, Claude web chats
 |-- devgraft.py                standalone CLI, standard library only
+|-- devgraft/cli.py            packaged CLI: wire, mcp serve, passthrough
+|-- devgraft/core_rules.py     the rule docs embedded as base64, no workspace clutter
+|-- scripts/embed_rules.py     re-embeds the rule docs after an edit
+|-- npm/bin/devgraft.js        npm and npx shim over the same ~/.devgraft install
+|-- Formula/devgraft.rb        Homebrew formula
 |-- pyproject.toml             console script, zero dependencies
 |-- install.sh                 POSIX installer
 |-- install.ps1                native Windows PowerShell installer
