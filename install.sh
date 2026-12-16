@@ -11,13 +11,14 @@ DEST="$PWD"
 PAYLOAD="AGENTS.md COMMANDS.md scripts/rag.py scripts/guard.py scripts/verify_edit.py scripts/research.py scripts/context_pack.py scripts/diff_oracle.py scripts/lessons.py devgraft.py mcp/server.py"
 DRY="no"
 SCOPE="home"
+START="no"
 DG_HOME="${DEVGRAFT_HOME:-${HOME:-}/.devgraft}"
 REPO="${DEVGRAFT_REPO:-https://github.com/Lingu17/Devgraft-}"
 TARBALL="${DEVGRAFT_TARBALL:-https://codeload.github.com/Lingu17/Devgraft-/tar.gz/refs/heads/main}"
 TARGETS="GEMINI.md CLAUDE.md .cursorrules .github/copilot-instructions.md .windsurfrules .clinerules .roorules"
 
 usage() {
-  printf '%s\n' "usage: install.sh [--home|--project] [--local] [--dry-run] [--src DIR] [--dest DIR]"
+  printf '%s\n' "usage: install.sh [--home|--project] [--start] [--local] [--dry-run] [--src DIR] [--dest DIR]"
 }
 
 while [ "$#" -gt 0 ]; do
@@ -28,6 +29,7 @@ while [ "$#" -gt 0 ]; do
     --dest) DEST="${2:-}"; SCOPE="project"; shift ;;
     --project) SCOPE="project" ;;
     --home) SCOPE="home" ;;
+    --start) START="yes" ;;
     -h|--help) usage; exit 0 ;;
     *) printf 'unknown option: %s\n' "$1" >&2; usage >&2; exit 2 ;;
   esac
@@ -305,8 +307,11 @@ home_install() {
       "$py" -m devgraft wire --all --quiet >/dev/null 2>&1 || true
   fi
   printf '%s\n' "Welcome to devgraft" "Created by Lingraj" \
-    "Synced across Claude, Gemini, Antigravity, Codex, Cursor, and OpenCode." \
-    "Run devgraft help to start. Nothing was written to this folder."
+    "Gateway, dashboard, and MCP server ready on http://localhost:20129" \
+    "Run devgraft to open the dashboard. Nothing was written to this folder."
+  if [ "$START" = "yes" ] && [ -x "$DG_HOME/bin/devgraft" ]; then
+    exec "$DG_HOME/bin/devgraft" serve
+  fi
   exit 0
 }
 

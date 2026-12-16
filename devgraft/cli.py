@@ -13,15 +13,17 @@ REPO = os.environ.get("DEVGRAFT_REPO", "https://github.com/Lingu17/Devgraft-")
 MARK = "devgraft:managed"
 TIMEOUT_MS = 30000
 AGENTS = ["antigravity", "gemini", "codex", "claude", "cursor", "opencode"]
-PASSTHROUGH = {"setup", "run", "trim", "human", "doctor", "guard", "verify", "research",
+PASSTHROUGH = {"setup", "trim", "human", "guard", "verify", "research",
                "pack", "learn", "recall", "hook", "dashboard", "status"}
+OWN = {"wire", "mcp", "rules", "sync", "serve", "configure", "run", "doctor"}
 SERVER_CMD = ["devgraft", "mcp", "serve"]
 
 
 def root():
-    """The shipped tree: an explicit home, the installed home, or this checkout."""
+    """The shipped tree: an explicit root, the installed home, or this checkout."""
     here = Path(__file__).resolve().parent.parent
-    for cand in (HOME, here):
+    named = os.environ.get("DEVGRAFT_ROOT")
+    for cand in ([Path(named)] if named else []) + [HOME, here]:
         if (cand / "devgraft.py").is_file():
             return cand
     return HOME
@@ -82,11 +84,12 @@ def put(path, keys, value):
     return "update" if existed else "create"
 
 
-def block(path, body, comment="<!--"):
+def block(path, body, comment="<!--", tag=""):
     """Append a marked block once. Existing user rules above it are never touched."""
     close = " -->" if comment == "<!--" else ""
-    start = "%s %s start%s" % (comment, MARK, close)
-    end = "%s %s end%s" % (comment, MARK, close)
+    name = MARK + ":" + tag if tag else MARK
+    start = "%s %s start%s" % (comment, name, close)
+    end = "%s %s end%s" % (comment, name, close)
     want = "%s\n%s\n%s\n" % (start, body, end)
     cur = ""
     if path.is_file():
@@ -224,6 +227,17 @@ def build_parser():
     ap = argparse.ArgumentParser(prog="devgraft", add_help=False,
                                  description="devgraft CLI, created by Lingraj")
     sub = ap.add_subparsers(dest="cmd")
+    sv = sub.add_parser("serve", help="start the gateway and open the dashboard")
+    sv.add_argument("--port", type=int, default=0)
+    sv.add_argument("--headless", action="store_true")
+    sv.add_argument("--tray", action="store_true")
+    cf = sub.add_parser("configure", help="write the gateway into a tool's own config")
+    cf.add_argument("tool")
+    rn = sub.add_parser("run", help="launch a tool pointed at the gateway")
+    rn.add_argument("tool")
+    rn.add_argument("args", nargs=argparse.REMAINDER)
+    dc = sub.add_parser("doctor", help="audit the gateway, providers, ports, and wired tools")
+    dc.add_argument("--dest", default="")
     w = sub.add_parser("wire", help="register rules and the MCP server with every agent")
     w.add_argument("--all", action="store_true")
     w.add_argument("--quiet", action="store_true")
@@ -239,21 +253,69 @@ def build_parser():
     return ap
 
 
+def cmd_serve(args):
+    from devgraft import gateway
+    srv = gateway.serve(port=args.port or None, headless=args.headless, use_tray=args.tray)
+    return 0 if srv else 1
+
+
+def cmd_configure(args):
+    from devgraft import connectors
+    done = connectors.configure(args.tool)
+    for target, action in done:
+        print("%-22s %s" % (action, target))
+    bad = [a for _, a in done if a.startswith("skip (")]
+    return 1 if bad else 0
+
+
+def cmd_run(args):
+    from devgraft import connectors
+    code, err = connectors.launch(args.tool, args.args or [])
+    if err:
+        print(err, file=sys.stderr)
+    return code
+
+
+def cmd_doctor(args):
+    from devgraft import doctor
+    code = doctor.report()
+    if args.dest:
+        code = delegate(["doctor", "--dest", args.dest]) or code
+    return code
+
+
+def help_text(ap):
+    ap.print_help()
+    print("\nEvery other command is handled by the shipped CLI:\n  %s"
+          % " ".join(sorted(PASSTHROUGH)))
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     head = argv[0] if argv else ""
     if head in ("-V", "--version"):
         print("devgraft %s" % __version__)
         return 0
-    if head in PASSTHROUGH or (head and head not in {"wire", "mcp", "rules", "sync"}):
-        return delegate(argv)
+    if head == "--mcp":
+        return cmd_mcp(None)
     ap = build_parser()
-    if not head:
-        ap.print_help()
-        print("\nEvery other command is handled by the shipped CLI:\n  %s"
-              % " ".join(sorted(PASSTHROUGH)))
+    if head in ("-h", "--help", "help"):
+        help_text(ap)
         return 0
+    if not head:
+        from devgraft import gateway
+        return 0 if gateway.serve() else 1
+    if head in PASSTHROUGH or head not in OWN:
+        return delegate(argv)
     args = ap.parse_args(argv)
+    if args.cmd == "serve":
+        return cmd_serve(args)
+    if args.cmd == "configure":
+        return cmd_configure(args)
+    if args.cmd == "run":
+        return cmd_run(args)
+    if args.cmd == "doctor":
+        return cmd_doctor(args)
     if args.cmd == "wire":
         return cmd_wire(args)
     if args.cmd == "mcp":
