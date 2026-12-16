@@ -2912,8 +2912,13 @@ def npm_root(r):
     for junk in ("!**/__pycache__", "!**/*.pyc"):
         r.check(junk in files, "package.json: %s would ship compiled cache files" % junk)
     r.check(data.get("dependencies") == {}, "package.json: not dependency free")
-    r.check("wire --all" in (data.get("scripts") or {}).get("postinstall", ""),
-            "package.json: postinstall does not wire")
+    post = (data.get("scripts") or {}).get("postinstall", "")
+    r.check("wire --all" in post, "package.json: postinstall does not wire")
+    r.check("|| exit 0" in post,
+            "package.json: a failed wire would fail the whole install")
+    shim_src = read(os.path.join(ROOT, "npm", "bin", "devgraft.js"))
+    r.check("process.exit(optional ? 0 : 1)" in shim_src,
+            "devgraft.js: a missing interpreter still fails an install")
     shim = read(os.path.join(ROOT, "npm", "bin", "devgraft.js"))
     r.check("function bundled(" in shim and "DEVGRAFT_ROOT" in shim,
             "devgraft.js: an npm install would clone instead of using what it just installed")
@@ -3156,7 +3161,7 @@ def policies(r):
     r.check("Nothing." in privacy, "PRIVACY.md: does not state zero retention")
     r.check("devgraft_research" in privacy, "PRIVACY.md: does not disclose the outbound call")
     wrangler = read(os.path.join(ROOT, "wrangler.toml"))
-    for key in ('name = "devgraft-mcp"', 'main = "worker/index.js"',
+    for key in ('name = "devgraft"', 'main = "worker/index.js"',
                 'compatibility_date = "2026-01-01"'):
         r.check(key in wrangler, "wrangler.toml: missing %s" % key)
 
