@@ -16,6 +16,11 @@
   font-weight:400 700;font-style:normal;font-display:swap;
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,
   U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+.endpoint{margin-top:30px;font-size:15px;color:var(--ink-soft)}
+.endpoint code{display:inline-block;margin-top:9px;font-family:var(--mono);font-size:13.5px;
+  color:var(--ink);background:var(--alt);border:1px solid var(--hairline);border-radius:8px;
+  padding:9px 14px;word-break:break-all}
 </style>
 <style>
 :root{--measure:74ch;
@@ -762,6 +767,8 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
         <button class="btn ghost sm" type="button" data-copy-rules="1">Copy rules</button>
       </article>
     </div>
+    <p class="endpoint">The hosted edge server, if an app asks you for a URL:<br>
+      <code>https://devgraft.lingrajmalipatil1.workers.dev/mcp</code></p>
     <p class="note" id="path">Prefer to run it on your own machine? The local gateway and the self-hosted worker are both in the <a href="https://github.com/Lingu17/Devgraft-#readme">README</a>. This is the dashboard it serves.</p>
     <img class="shot" src="dashboard.png" alt="The Devgraft dashboard on localhost, showing proxied requests, tokens saved and secrets stopped." width="1600" height="1000" loading="lazy">
   </div>

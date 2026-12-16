@@ -69,7 +69,7 @@ MCP_TOOLS = ["devgraft_rag_search", "devgraft_doctor", "devgraft_get_rules", "de
 COMMUNITY = {"FAQ.md": "# devgraft FAQ", "CHANGELOG.md": "# Changelog",
              "CONTRIBUTING.md": "# Contributing to devgraft", "SECURITY.md": "# Security Policy"}
 TEMPLATES = [".github/ISSUE_TEMPLATE/bug_report.md", ".github/ISSUE_TEMPLATE/feature_request.md"]
-V3_KEYS = ["Get started (30 seconds)", "Free setup", "MCP server", "mcpServers",
+V3_KEYS = ["Get started", "Running it for free", "MCP server", "mcpServers",
            "pyproject.toml", "uninstall.sh", "uninstall.ps1", "mcp/server.py", "devgraft.py",
            "ollama", "qwen2.5-coder:7b", "Repository layout", "<details>", "FAQ.md",
            "badge/MCP-ready", "badge/version-v6.0", "badge/dependencies-zero",
@@ -340,7 +340,7 @@ def static_docs(r, agents):
     readme = read(os.path.join(ROOT, "README.md"))
     for key in ["Created by Lingraj", "curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash",
                 "install.sh --local", "VERIFICATION_REPORT.md", "Codex", "Aider", "Windsurf",
-                "Cline", "Roo", "Copilot", "Cursor", "Gemini", "Session Bootloader"]:
+                "Cline", "Roo", "Copilot", "Cursor", "Gemini", "session bootloader"]:
         r.check(key in readme, "README.md missing %s" % key)
     for i in range(1, PILLARS + 1):
         r.check("Pillar %d" % i in readme, "README.md missing pillar %d" % i)
@@ -653,13 +653,41 @@ def web_numbers(r, text):
             "docs/dashboard.png: not published with the site")
 
 
+PARITY = [("pillar count", r"\b38\b"), ("command count", r"\b19\b"),
+          ("tool count", r"\b11\b"), ("token saving", r"87\.2"),
+          ("token before", r"9,982"), ("token after", r"1,276"),
+          ("gateway port", r"20129"), ("credential classes", r"[Ss]even classes"),
+          ("live endpoint", r"devgraft\.lingrajmalipatil1\.workers\.dev")]
+
+
+def site_readme_parity(r):
+    """A claim on the site that the README cannot back is a claim that will drift."""
+    web = read(os.path.join(ROOT, WEB))
+    readme = read(os.path.join(ROOT, "README.md"))
+    visible = re.sub(r"<script[^>]*>.*?</script>|<style>.*?</style>", " ", web, flags=re.S)
+    for name, pattern in PARITY:
+        on_site = re.search(pattern, visible) is not None
+        in_readme = re.search(pattern, readme) is not None
+        r.check(on_site, "web: %s is not stated on the site" % name)
+        r.check(in_readme, "README.md: %s is on the site but not in the README" % name)
+    for leg in ("Inject", "Compress", "Redact", "Route", "Return"):
+        r.check(leg in visible and leg in readme,
+                "the request leg %s is not named in both places" % leg)
+    secrets = read(os.path.join(ROOT, "devgraft", "proxy.py"))
+    block = re.search(r"SECRETS\s*=\s*\[(.*?)\n\]", secrets, re.S)
+    if r.check(block is not None, "devgraft/proxy.py: no SECRETS table"):
+        count = len(re.findall(r'\(\s*"', block.group(1)))
+        r.check(count == 7, "devgraft/proxy.py: %d credential patterns, both docs say seven"
+                % count)
+
+
 def no_fetch_prompts(r):
     for rel in ("README.md", WEB, "SYSTEM_PROMPT.md"):
         text = read(os.path.join(ROOT, rel))
         r.check("Fetch https://" not in text, "%s: a fetch prompt remains" % rel)
         r.check("Fetch " + '"' + " + RAW" not in text, "%s: a built fetch prompt remains" % rel)
     readme = read(os.path.join(ROOT, "README.md"))
-    r.check("Copy-Paste Setup by App" in readme, "README.md: no per-app setup section")
+    r.check("Copy-paste setup by app" in readme, "README.md: no per-app setup section")
     for name in PLATFORMS + ["OpenCode", "Trae", "Zed"]:
         r.check(name in readme, "README.md: no setup block for %s" % name)
     for name, url in sorted(APP_LINKS.items()):
@@ -760,7 +788,7 @@ def hero_audit(r):
             continue
         r.check(os.path.isfile(os.path.join(ROOT, src)), "README.md: broken image path %s" % src)
     r.check(not ASCII_ART.search(readme), "README.md: ascii pipeline art remains")
-    r.check("Universal Agent Sync" in readme, "README.md: no agent sync section")
+    r.check("Universal agent sync" in readme, "README.md: no agent sync section")
     r.check("Verified proof and benchmarks" in readme, "README.md: no benchmark section")
 
 
@@ -804,7 +832,7 @@ def mobile_audit(r):
     for key in XPLAT_KEYS:
         r.check(key in readme, "README.md: missing cross-platform key %s" % key)
     r.check("6%2C920%2B" in readme, "README.md: badge check count")
-    r.check("How devgraft works" in readme, "README.md: no architecture flow")
+    r.check("How Devgraft works" in readme, "README.md: no architecture flow")
     r.check("Verified proof and benchmarks" in readme, "README.md: no proof table")
     r.check("Created and maintained by Lingraj (Lingu17)" in readme, "README.md: attribution")
     r.check("finetune/generate_dataset.py" in readme, "README.md: finetune not documented")
@@ -966,7 +994,7 @@ def shape_vscode(r, rel, data):
 
 def plugin_docs(r):
     readme = read(os.path.join(ROOT, "README.md"))
-    r.check("## Native Plugins and Extensions" in readme, "README.md: no plugin section")
+    r.check("## Native plugins and extensions" in readme, "README.md: no plugin section")
     for key in ["/plugin marketplace add Lingu17/Devgraft-", "gemini extensions install",
                 "devgraft: Install rules into this workspace", "vscode-extension/extension.js"]:
         r.check(key in readme, "README.md: plugin section missing %s" % key)
@@ -3311,6 +3339,9 @@ def main():
         wiring_audit(r)
         e2e_audit(r, work)
         web_audit(r)
+        r.link("Site and README parity",
+               "every figure the site states is backed by the README",
+               lambda: site_readme_parity(r))
         platform_audit(r)
         v3_audit(r, work)
         eta_audit(r, work)
