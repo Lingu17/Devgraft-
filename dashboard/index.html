@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>devgraft control room</title>
+<style>
+:root{
+  --bg:#f7f8fa; --panel:#ffffff; --panel-2:#f1f3f6; --line:#e3e7ec; --line-2:#cfd6de;
+  --ink:#141a21; --ink-dim:#5a6672; --ink-faint:#8a95a1;
+  --accent:#0f7f74; --accent-soft:#e3f5f2; --accent-line:#8fd3cb;
+  --warn:#9a6a00; --bad:#b3261e; --good:#1d7a3e;
+  --shadow:0 1px 2px rgba(16,24,32,.06),0 1px 1px rgba(16,24,32,.04);
+  --shadow-lift:0 2px 8px rgba(16,24,32,.08);
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,"Cascadia Mono","Roboto Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --r:8px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;min-height:100vh;
+  background-image:radial-gradient(900px 420px at 82% -14%,var(--accent-soft),transparent 65%);
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,3vw,32px) 72px}
+
+/* masthead */
+header{
+  display:flex;align-items:center;gap:16px;padding:20px 0 18px;border-bottom:1px solid var(--line);
+  position:sticky;top:0;background:linear-gradient(var(--bg) 70%,transparent);
+  backdrop-filter:blur(8px);z-index:20;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto}
+.glyph{width:26px;height:26px;flex:none}
+.brand h1{font-size:15px;margin:0;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.brand span{font-family:var(--mono);font-size:11px;color:var(--ink-faint);letter-spacing:.06em}
+.pill{
+  font-family:var(--mono);font-size:11px;letter-spacing:.04em;padding:5px 9px;border-radius:999px;
+  border:1px solid var(--line-2);color:var(--ink-dim);display:inline-flex;align-items:center;gap:7px;
+  white-space:nowrap;
+}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--ink-faint)}
+.dot.live{background:var(--good);box-shadow:0 0 0 0 rgba(29,122,62,.45);animation:ping 2.4s infinite}
+.dot.down{background:var(--bad)}
+@keyframes ping{70%{box-shadow:0 0 0 7px rgba(29,122,62,0)}100%{box-shadow:0 0 0 0 rgba(29,122,62,0)}}
+
+/* route diagram */
+.route{
+  margin:26px 0 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow);overflow:hidden;
+}
+.route svg{display:block;width:100%;height:auto}
+.flow{stroke-dasharray:5 9;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.paused .flow{animation:none;opacity:.35}
+
+/* metrics */
+.metrics{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r);grid-template-columns:repeat(auto-fit,minmax(176px,1fr));margin-bottom:34px}
+.metric{background:var(--panel);padding:18px 18px 16px}
+.metric b{
+  display:block;font-family:var(--mono);font-size:30px;font-weight:500;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;line-height:1.1;
+}
+.metric small{display:block;margin-top:7px;color:var(--ink-faint);font-size:11px;
+  text-transform:uppercase;letter-spacing:.1em}
+.metric i{font-style:normal;color:var(--accent)}
+
+/* layout */
+h2{
+  font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-dim);
+  margin:38px 0 14px;font-weight:600;display:flex;align-items:baseline;gap:10px;
+}
+h2 em{font-style:normal;font-size:11px;color:var(--ink-faint);letter-spacing:0;text-transform:none}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(268px,1fr))}
+.card{
+  border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:16px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:11px;transition:border-color .14s,box-shadow .14s;
+}
+.card:hover{border-color:var(--line-2);box-shadow:var(--shadow-lift)}
+.card h3{margin:0;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card p{margin:0;color:var(--ink-dim);font-size:12.5px}
+.tag{
+  font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 6px;border-radius:3px;border:1px solid var(--line-2);color:var(--ink-faint);
+}
+.tag.auto{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+
+/* controls */
+.btn{
+  background:var(--panel-2);border:1px solid var(--line-2);border-radius:3px;padding:7px 12px;
+  font-size:12.5px;cursor:pointer;transition:background .13s,border-color .13s,color .13s;
+}
+.btn:hover{background:var(--panel);border-color:var(--ink-faint)}
+.btn:active{transform:translateY(1px)}
+.btn.key{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.btn.key:hover{background:#0c6b61;border-color:#0c6b61}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input,select{
+  background:var(--panel);border:1px solid var(--line-2);border-radius:3px;color:var(--ink);
+  padding:7px 10px;font-size:12.5px;font-family:var(--mono);width:100%;
+}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+label.lbl{font-size:11px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.09em}
+code,.mono{font-family:var(--mono);font-size:12px}
+.copyline{
+  display:flex;align-items:center;gap:8px;background:var(--panel-2);border:1px solid var(--line);
+  border-radius:3px;padding:8px 10px;font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);
+  overflow:hidden;
+}
+.copyline span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* switches */
+.rail{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r);overflow:hidden}
+.sw{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--panel)}
+.sw div{flex:1;min-width:0}
+.sw b{display:block;font-size:13px;font-weight:600}
+.sw small{color:var(--ink-faint);font-size:12px}
+.toggle{
+  width:38px;height:21px;border-radius:999px;border:1px solid var(--line-2);background:var(--panel-2);
+  position:relative;cursor:pointer;flex:none;transition:background .16s,border-color .16s;
+}
+.toggle::after{
+  content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;
+  background:var(--ink-faint);transition:transform .16s,background .16s;
+}
+.toggle[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.toggle[aria-pressed="true"]::after{transform:translateX(17px);background:#fff}
+
+/* provider table */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{
+  text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-faint);
+  font-weight:600;padding:0 12px 9px;border-bottom:1px solid var(--line);
+}
+td{padding:11px 12px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--panel-2)}
+.state{font-family:var(--mono);font-size:11px;display:inline-flex;align-items:center;gap:6px}
+.state.on{color:var(--good)}
+.state.off{color:var(--ink-faint)}
+
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:var(--panel);box-shadow:var(--shadow-lift);
+  border:1px solid var(--line-2);border-left:2px solid var(--accent);border-radius:3px;
+  padding:11px 16px;font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:60;
+  max-width:min(560px,92vw);
+}
+.toast.up{opacity:1;transform:translate(-50%,0)}
+.toast.bad{border-left-color:var(--bad)}
+footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--line);color:var(--ink-faint);
+  font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+.note{color:var(--ink-faint);font-size:12px;margin:10px 0 0}
+@media (max-width:640px){
+  .metric b{font-size:24px}
+  header{padding:14px 0}
+  .hide-sm{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <svg class="glyph" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 2.5 21 7v10l-9 4.5L3 17V7z" stroke="var(--accent)" stroke-width="1.3"/>
+      <path d="M12 7.5 16.5 10v4L12 16.5 7.5 14v-4z" fill="var(--accent)" fill-opacity=".18"
+            stroke="var(--accent)" stroke-width="1.1"/>
+      <circle cx="12" cy="12" r="1.6" fill="var(--accent)"/>
+    </svg>
+    <div>
+      <h1>devgraft</h1>
+      <span id="build">control room</span>
+    </div>
+  </div>
+  <span class="pill"><span class="dot" id="live-dot"></span><span id="live-text">connecting</span></span>
+  <span class="pill hide-sm" id="port-pill">:20129</span>
+  <button class="btn ghost" id="refresh">Refresh</button>
+</header>
+
+<section class="route" id="route">
+  <svg viewBox="0 0 900 128" role="img" aria-label="Request path from your tools through devgraft to a provider">
+    <defs>
+      <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity="0"/>
+      <stop offset=".5" stop-color="var(--accent)" stop-opacity=".9"/>
+      <stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>
+    </defs>
+    <rect x="34" y="40" width="168" height="48" rx="3" fill="var(--panel-2)" stroke="var(--line-2)"/>
+    <text x="118" y="60" fill="var(--ink)" font-size="12.5" text-anchor="middle"
+          font-family="ui-monospace,monospace">your tools</text>
+    <text x="118" y="76" fill="var(--ink-faint)" font-size="11" text-anchor="middle"
+          font-family="ui-monospace,monospace" id="tool-count">10 wired</text>
+
+    <rect x="366" y="26" width="168" height="76" rx="3" fill="var(--accent-soft)" stroke="var(--accent)"/>
+    <text x="450" y="52" fill="var(--accent)" font-size="13" text-anchor="middle"
+          font-family="ui-monospace,monospace">devgraft</text>
+    <text x="450" y="70" fill="var(--ink-dim)" font-size="10.5" text-anchor="middle"
+          font-family="ui-monospace,monospace">inject · compress · redact</text>
+    <text x="450" y="86" fill="var(--ink-faint)" font-size="10.5" text-anchor="middle"
+          font-family="ui-monospace,monospace" id="rail-count">4 guardrails on</text>
+
+    <rect x="698" y="40" width="168" height="48" rx="3" fill="var(--panel-2)" stroke="var(--line-2)"/>
+    <text x="782" y="60" fill="var(--ink)" font-size="12.5" text-anchor="middle"
+          font-family="ui-monospace,monospace" id="route-provider">no provider</text>
+    <text x="782" y="76" fill="var(--ink-faint)" font-size="11" text-anchor="middle"
+          font-family="ui-monospace,monospace" id="route-model">add one below</text>
+
+    <line x1="202" y1="64" x2="366" y2="64" stroke="var(--line-2)" stroke-width="1.2"/>
+    <line x1="202" y1="64" x2="366" y2="64" stroke="url(#g1)" stroke-width="2" class="flow"/>
+    <line x1="534" y1="64" x2="698" y2="64" stroke="var(--line-2)" stroke-width="1.2"/>
+    <line x1="534" y1="64" x2="698" y2="64" stroke="url(#g1)" stroke-width="2" class="flow"/>
+    <polygon points="360,64 352,60 352,68" fill="var(--accent)"/>
+    <polygon points="692,64 684,60 684,68" fill="var(--accent)"/>
+  </svg>
+</section>
+
+<div class="metrics">
+  <div class="metric"><b id="m-req">0</b><small>requests proxied</small></div>
+  <div class="metric"><b id="m-saved"><i>0</i></b><small>tokens saved</small></div>
+  <div class="metric"><b id="m-secrets">0</b><small>secrets stopped</small></div>
+  <div class="metric"><b id="m-findings">0</b><small>guard findings</small></div>
+  <div class="metric"><b id="m-fallback">0</b><small>provider fallbacks</small></div>
+  <div class="metric"><b id="m-up">0s</b><small>uptime</small></div>
+</div>
+
+<h2>Connect a tool <em>one click writes the config the tool actually reads</em></h2>
+<div class="grid" id="tools"></div>
+
+<h2>Providers <em>keys stay in ~/.devgraft/config.json, mode 0600, never sent anywhere but upstream</em></h2>
+<div class="card">
+  <table>
+    <thead><tr><th>Provider</th><th>Model</th><th>Status</th><th></th></tr></thead>
+    <tbody id="providers"></tbody>
+  </table>
+</div>
+<div class="card" style="margin-top:14px">
+  <h3>Add or replace a key</h3>
+  <div class="row">
+    <div style="flex:1 1 150px"><label class="lbl" for="p-name">Provider</label>
+      <select id="p-name"></select></div>
+    <div style="flex:2 1 240px"><label class="lbl" for="p-key">API key or endpoint</label>
+      <input id="p-key" type="password" placeholder="paste key, or leave blank for local Ollama"
+             autocomplete="off" spellcheck="false"></div>
+    <div style="flex:1 1 170px"><label class="lbl" for="p-model">Model</label>
+      <input id="p-model" placeholder="default"></div>
+  </div>
+  <div class="row">
+    <button class="btn key" id="p-save">Save and test</button>
+    <button class="btn" id="p-test">Test only</button>
+    <span class="spacer"></span>
+    <span class="note" id="p-note">Free tiers are tried first. A rate limit falls through to the next one.</span>
+  </div>
+</div>
+
+<h2>Guardrails <em>applied to every request that passes through the gateway</em></h2>
+<div class="rail" id="rails"></div>
+
+<h2>Local endpoint <em>point any OpenAI or Anthropic client here</em></h2>
+<div class="grid">
+  <div class="card">
+    <h3>Base URL</h3>
+    <div class="copyline"><span id="base-url">http://localhost:20129/v1</span>
+      <span class="spacer"></span><button class="btn ghost" data-copy="base-url">Copy</button></div>
+    <p>OpenAI clients use this path. Anthropic clients use the host without <code>/v1</code>.</p>
+  </div>
+  <div class="card">
+    <h3>Local API key</h3>
+    <div class="copyline"><span id="local-key">loading</span>
+      <span class="spacer"></span><button class="btn ghost" data-copy="local-key">Copy</button></div>
+    <div class="row"><button class="btn ghost" id="rotate">Rotate key</button>
+      <span class="note">Tools that demand a key can use this one.</span></div>
+  </div>
+  <div class="card">
+    <h3>MCP endpoint</h3>
+    <div class="copyline"><span id="mcp-url">http://localhost:20129/mcp</span>
+      <span class="spacer"></span><button class="btn ghost" data-copy="mcp-url">Copy</button></div>
+    <p>Streamable HTTP. The same ten tools are on stdio via <code>devgraft --mcp</code>.</p>
+  </div>
+</div>
+
+<footer>
+  <span>devgraft <span id="ver" class="mono">-</span></span>
+  <span>Created by Lingraj</span>
+  <span><a href="https://github.com/Lingu17/Devgraft-" target="_blank" rel="noopener">Source</a></span>
+  <span class="spacer"></span>
+  <span class="mono" id="foot-note">bound to 127.0.0.1</span>
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

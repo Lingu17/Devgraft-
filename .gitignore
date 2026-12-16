@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 devgraft_sft.jsonl
 outputs/
+
+# python build artifacts
+build/
+dist/
+*.egg-info/
