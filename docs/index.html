@@ -28,7 +28,7 @@ body{
 a{color:var(--brand-dark);text-decoration:none}
 a:hover{text-decoration:underline}
 button{font:inherit;color:inherit;cursor:pointer}
-.wrap{width:100%;max-width:100%;margin:0;padding:0 clamp(16px,2.2vw,40px)}
+.wrap{width:100%;max-width:100%;margin:0;padding:0 clamp(12px,1.1vw,22px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 header{
@@ -109,13 +109,14 @@ h2{font-size:clamp(25px,3vw,33px);letter-spacing:-.02em;margin:10px 0 0;font-wei
 
 .hero-art{display:flex;align-items:center;justify-content:center;
   min-height:clamp(300px,30vw,460px)}
-.hero3d{width:100%;height:auto;max-width:720px;display:block;
+.hero3d{width:100%;height:auto;max-width:860px;display:block;
   filter:drop-shadow(0 26px 34px rgba(16,24,40,.09))}
 .install-strip{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));
   margin:0 0 30px}
 .install-strip .term{margin-top:0}
 figure{margin:30px 0 0}
 .band{padding:clamp(44px,5vw,72px) 0 clamp(16px,2vw,28px);overflow:hidden}
+.band .stage{margin-inline:calc(clamp(12px,1.1vw,22px) * -1)}
 .stage{margin:18px 0 0;perspective:1400px}
 .stage .scene{width:100%;height:auto;display:block;max-height:430px;
   filter:drop-shadow(0 18px 28px rgba(16,24,40,.07))}
