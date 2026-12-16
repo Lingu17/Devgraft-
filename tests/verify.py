@@ -2912,6 +2912,14 @@ def npm_root(r):
     for junk in ("!**/__pycache__", "!**/*.pyc"):
         r.check(junk in files, "package.json: %s would ship compiled cache files" % junk)
     r.check(data.get("dependencies") == {}, "package.json: not dependency free")
+    lock = os.path.join(ROOT, "package-lock.json")
+    if r.check(os.path.isfile(lock), "package-lock.json: missing, npm ci cannot run"):
+        locked = json.loads(read(lock))
+        r.check(locked.get("name") == "devgraft", "package-lock.json: wrong package")
+        r.check(locked.get("version") == data.get("version"),
+                "package-lock.json: version drifted from package.json")
+        r.check(not locked["packages"][""].get("dependencies"),
+                "package-lock.json: a dependency crept in")
     post = (data.get("scripts") or {}).get("postinstall", "")
     r.check("wire --all" in post, "package.json: postinstall does not wire")
     r.check("|| exit 0" in post,
