@@ -21,6 +21,35 @@
 .endpoint code{display:inline-block;margin-top:9px;font-family:var(--mono);font-size:13.5px;
   color:var(--ink);background:var(--alt);border:1px solid var(--hairline);border-radius:8px;
   padding:9px 14px;word-break:break-all}
+
+.apps{list-style:none;margin:34px 0 0;padding:0;border-top:1px solid var(--hairline)}
+.app{border-bottom:1px solid var(--hairline)}
+.app-head{width:100%;display:flex;align-items:center;gap:16px;background:none;border:0;
+  padding:17px 2px;cursor:pointer;text-align:left;font-family:var(--sans);min-height:44px}
+.app-name{font-size:16.5px;color:var(--ink);font-weight:500;flex:0 0 auto}
+.app-where{font-size:13px;color:var(--ink-soft);font-family:var(--mono);flex:1}
+.app-chev{width:9px;height:9px;border-right:1.5px solid var(--ink-soft);
+  border-bottom:1.5px solid var(--ink-soft);transform:rotate(45deg);transition:transform .18s;
+  margin-right:4px}
+.app[open] .app-chev,.app-head[aria-expanded="true"] .app-chev{transform:rotate(225deg)}
+.app-head:hover .app-name{color:var(--accent)}
+.app-body{padding:0 2px 22px}
+.mode-tabs{display:flex;gap:8px;margin-bottom:16px}
+.mode-tab{font-family:var(--sans);font-size:14px;border:1px solid var(--hairline);
+  background:var(--ground);color:var(--ink-soft);border-radius:999px;padding:8px 16px;
+  cursor:pointer;min-height:38px}
+.mode-tab[aria-selected="true"]{background:var(--inverse);color:var(--inverse-ink);
+  border-color:var(--inverse)}
+.mode-how{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.mode-how p{margin:0;font-size:15px;color:var(--ink-soft);line-height:1.6;max-width:62ch}
+.mode-how code{display:block;font-family:var(--mono);font-size:13px;background:var(--alt);
+  border:1px solid var(--hairline);border-radius:8px;padding:11px 14px;color:var(--ink);
+  word-break:break-all}
+.mode-kind{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent)}
+.apps-foot{margin-top:34px;padding-top:26px;border-top:1px solid var(--hairline)}
+.apps-foot p{margin:0 0 12px;font-size:15px;color:var(--ink-soft)}
+@media (max-width:620px){.app-head{flex-wrap:wrap;gap:4px 12px}.app-where{flex:1 0 100%}}
 </style>
 <style>
 :root{--measure:74ch;
@@ -350,6 +379,7 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
     </span>
     <nav>
       <a href="#features">Features</a>
+      <a href="#apps">Apps</a>
       <a href="#how">How it works</a>
       <a href="#plans">Ways to run it</a>
       <a href="#faq">FAQ</a>
@@ -397,9 +427,9 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
             <div class="node"><b>provider</b><span>free tier first</span></div>
           </div>
           <div class="meters">
-            <div class="meter"><b>74</b><span>requests proxied</span></div>
-            <div class="meter"><b>76.1k</b><span>tokens saved</span></div>
-            <div class="meter"><b>20</b><span>secrets stopped</span></div>
+            <div class="meter"><b>26</b><span>requests proxied</span></div>
+            <div class="meter"><b>6.2k</b><span>tokens saved</span></div>
+            <div class="meter"><b>26</b><span>secrets stopped</span></div>
           </div>
           <div class="conns">
             <div class="conn"><i></i> Claude Code <em>wired</em></div>
@@ -788,6 +818,168 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
     </ul>
   </div>
 </section>
+<section class="alt" id="apps">
+  <div class="wrap">
+    <p class="eyebrow">Every app, one list</p>
+    <h2 class="lead">Find yours, then<br>pick desktop or web.</h2>
+    <p class="sub">The two differ. A desktop app connects to the server; a browser chat takes the
+      rules on the clipboard. Click an app and it shows the one you need.</p>
+    <ul class="apps" id="apps-list">
+      <li class="app" data-app="Claude" data-modes='{&quot;desktop&quot;: [&quot;connect&quot;, &quot;Settings, then Connectors, then Add custom connector. Paste the URL.&quot;], &quot;web&quot;: [&quot;paste&quot;, &quot;Open a Project, then Project instructions, and paste the rules there.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">Claude</span>
+          <span class="app-where">desktop and web</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="ChatGPT" data-modes='{&quot;desktop&quot;: [&quot;connect&quot;, &quot;Settings, then Connectors, then Add custom connector. Paste the URL.&quot;], &quot;web&quot;: [&quot;paste&quot;, &quot;Settings, Personalization, Custom Instructions. Paste the rules there.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">ChatGPT</span>
+          <span class="app-where">desktop and web</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="Gemini" data-modes='{&quot;web&quot;: [&quot;paste&quot;, &quot;Open the Gem manager, make a Gem, and paste the rules into its instructions.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">Gemini</span>
+          <span class="app-where">web</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="Claude Code" data-modes='{&quot;desktop&quot;: [&quot;plugin&quot;, &quot;/plugin marketplace add Lingu17/Devgraft-&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">Claude Code</span>
+          <span class="app-where">desktop</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="Gemini CLI" data-modes='{&quot;desktop&quot;: [&quot;plugin&quot;, &quot;gemini extensions install https://github.com/Lingu17/Devgraft-&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">Gemini CLI</span>
+          <span class="app-where">desktop</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="Cursor" data-modes='{&quot;desktop&quot;: [&quot;connect&quot;, &quot;One link fills the server in, or paste the URL under MCP settings.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">Cursor</span>
+          <span class="app-where">desktop</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="Codex CLI" data-modes='{&quot;desktop&quot;: [&quot;connect&quot;, &quot;Add the MCP block to ~/.codex/config.toml.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">Codex CLI</span>
+          <span class="app-where">desktop</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="Google Antigravity" data-modes='{&quot;desktop&quot;: [&quot;connect&quot;, &quot;Paste the MCP block into the agent settings file.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">Google Antigravity</span>
+          <span class="app-where">desktop</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="OpenCode" data-modes='{&quot;desktop&quot;: [&quot;connect&quot;, &quot;Add the MCP block to opencode.json in the repository root.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">OpenCode</span>
+          <span class="app-where">desktop</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="Windsurf" data-modes='{&quot;desktop&quot;: [&quot;connect&quot;, &quot;Settings, Model Providers, add the MCP server URL.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">Windsurf</span>
+          <span class="app-where">desktop</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="Zed" data-modes='{&quot;desktop&quot;: [&quot;connect&quot;, &quot;Add the MCP server in settings.json.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">Zed</span>
+          <span class="app-where">desktop</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="Cline" data-modes='{&quot;desktop&quot;: [&quot;connect&quot;, &quot;MCP Servers, Add remote server, paste the URL.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">Cline</span>
+          <span class="app-where">desktop</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="GitHub Copilot" data-modes='{&quot;desktop&quot;: [&quot;connect&quot;, &quot;Add the MCP server in your editor&#x27;s Copilot settings.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">GitHub Copilot</span>
+          <span class="app-where">desktop</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="Lovable" data-modes='{&quot;web&quot;: [&quot;paste&quot;, &quot;Project Settings, Custom Knowledge. Paste the rules there.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">Lovable</span>
+          <span class="app-where">web</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="Bolt.new" data-modes='{&quot;web&quot;: [&quot;paste&quot;, &quot;Settings, System Instructions. Paste the rules there.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">Bolt.new</span>
+          <span class="app-where">web</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="Replit Agent" data-modes='{&quot;web&quot;: [&quot;paste&quot;, &quot;Agent, Custom Instructions. Paste the rules there.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">Replit Agent</span>
+          <span class="app-where">web</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="v0" data-modes='{&quot;web&quot;: [&quot;paste&quot;, &quot;Project, Custom Instructions. Paste the rules there.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">v0</span>
+          <span class="app-where">web</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+      <li class="app" data-app="Emergent" data-modes='{&quot;web&quot;: [&quot;paste&quot;, &quot;Paste the rules above your build prompt.&quot;]}'>
+        <button class="app-head" type="button" aria-expanded="false">
+          <span class="app-name">Emergent</span>
+          <span class="app-where">web</span>
+          <span class="app-chev" aria-hidden="true"></span>
+        </button>
+        <div class="app-body" hidden></div>
+      </li>
+    </ul>
+    <div class="apps-foot">
+      <p>Or take either one straight from here:</p>
+      <div class="row2">
+        <button class="btn primary sm" type="button" data-copy-url="1">Copy connector URL</button>
+        <button class="btn ghost sm" type="button" data-copy-rules="1">Copy the rules</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="alt" id="faq" style="border-top:none">
   <div class="wrap">
     <p class="kicker">Questions</p>
@@ -954,11 +1146,108 @@ el("menu-btn").addEventListener("click", function(){
   el("menu-btn").setAttribute("aria-expanded", open ? "true" : "false");
 });
 
+
+var RULES_CACHE = null;
+function rulesText(){
+  if (RULES_CACHE) return Promise.resolve(RULES_CACHE);
+  return fetch(BOOT_URL, { headers: { Accept: "text/plain" } })
+    .then(function(r){ if (!r.ok) throw new Error("boot " + r.status); return r.text(); })
+    .then(function(t){ RULES_CACHE = t; return t; });
+}
+
+function copyRules(){
+  rulesText().then(function(t){ copy(t, "Rules copied. Paste them where the app keeps its instructions."); },
+    function(){ toast("Could not reach the server. Try again in a moment."); });
+}
+
+var HOW = {
+  connect: { kind: "Connect", action: "Copy connector URL", payload: function(){ return CONFIG.MCP_URL; },
+             done: "Connector URL copied." },
+  plugin:  { kind: "Plugin", action: "Copy command", done: "Command copied." },
+  paste:   { kind: "Paste", action: "Copy the rules", rules: true },
+  manual:  { kind: "Manual", action: "Copy base URL", payload: function(){ return CONFIG.MCP_URL; },
+             done: "URL copied." }
+};
+
+function renderMode(body, modes, mode){
+  var spec = modes[mode];
+  var how = HOW[spec[0]];
+  var wrap = document.createElement("div");
+  wrap.className = "mode-how";
+  var kind = document.createElement("span");
+  kind.className = "mode-kind";
+  kind.textContent = how.kind;
+  var step = document.createElement("p");
+  step.textContent = spec[1];
+  wrap.appendChild(kind);
+  wrap.appendChild(step);
+  if (spec[0] === "plugin"){
+    var pre = document.createElement("code");
+    pre.textContent = spec[1];
+    step.textContent = "Run this where the tool reads commands:";
+    wrap.appendChild(pre);
+  }
+  if (spec[0] === "connect" || spec[0] === "manual"){
+    var url = document.createElement("code");
+    url.textContent = CONFIG.MCP_URL;
+    wrap.appendChild(url);
+  }
+  var btn = document.createElement("button");
+  btn.className = "btn primary sm";
+  btn.type = "button";
+  btn.textContent = how.action;
+  btn.addEventListener("click", function(){
+    if (how.rules) { copyRules(); return; }
+    copy(spec[0] === "plugin" ? spec[1] : how.payload(), how.done);
+  });
+  wrap.appendChild(btn);
+  var old = body.querySelector(".mode-how");
+  if (old) body.removeChild(old);
+  body.appendChild(wrap);
+}
+
+function openApp(li){
+  var head = li.querySelector(".app-head");
+  var body = li.querySelector(".app-body");
+  var open = head.getAttribute("aria-expanded") === "true";
+  head.setAttribute("aria-expanded", open ? "false" : "true");
+  body.hidden = open;
+  if (open || body.getAttribute("data-built")) return;
+  var modes = JSON.parse(li.getAttribute("data-modes"));
+  var names = Object.keys(modes).sort(function(a){ return a === "desktop" ? -1 : 1; });
+  if (names.length > 1){
+    var tabs = document.createElement("div");
+    tabs.className = "mode-tabs";
+    names.forEach(function(m, i){
+      var t = document.createElement("button");
+      t.className = "mode-tab";
+      t.type = "button";
+      t.textContent = m === "desktop" ? "Desktop app" : "In a browser";
+      t.setAttribute("aria-selected", i === 0 ? "true" : "false");
+      t.addEventListener("click", function(){
+        Array.prototype.forEach.call(tabs.children, function(c){
+          c.setAttribute("aria-selected", "false");
+        });
+        t.setAttribute("aria-selected", "true");
+        renderMode(body, modes, m);
+      });
+      tabs.appendChild(t);
+    });
+    body.appendChild(tabs);
+  }
+  renderMode(body, modes, names[0]);
+  body.setAttribute("data-built", "1");
+}
+
+Array.prototype.forEach.call(document.querySelectorAll("#apps-list .app"), function(li){
+  li.querySelector(".app-head").addEventListener("click", function(){ openApp(li); });
+});
+
 document.addEventListener("click", function(ev){
   var node = ev.target;
   if (!node || !node.getAttribute) return;
   if (node.getAttribute("data-copy-url")){ copy(CONFIG.MCP_URL, "Connector URL copied."); return; }
-  if (node.getAttribute("data-copy-rules")){ copy(LOADER, "Setup line copied."); }
+  if (node.getAttribute("data-copy-rules")){ copyRules(); }
 });
 </script>
 <div class="toast" id="toast"></div>

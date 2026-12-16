@@ -592,9 +592,7 @@ def web_rules(r, text):
         r.check("<code>%s</code>" % cmd not in text, "web: command %s is still listed" % cmd)
     r.check(text.count("Follow these rules for all tasks in this session:") == 0,
             "web: the paste prefix remains")
-    r.check(LOADER_LINE in text and "/boot" in text,
-            "web: the setup line does not point at the boot endpoint")
-    r.check(LOADER_TAIL in text, "web: the setup line does not ask for silence")
+    r.check("/boot" in text, "web: the page names no boot endpoint")
     r.check("SYSTEM_PROMPT" not in text, "web: the prompt file reference remains")
     r.check('data-copy-rules="1"' in text, "web: nothing copies the setup line")
 
@@ -665,6 +663,11 @@ def web_numbers(r, text):
         r.check(stale not in text, "web: stale figure %s" % stale)
     r.check("87.2" in text and "benchmarks/before_after.md" in text,
             "web: the token figure is stated without its source")
+    for figure in ("26", "6.2k"):
+        r.check(">%s</b>" % figure in text,
+                "web: the console figure %s is not the one the screenshot shows" % figure)
+    for stale in ("76.1k", ">74</b>"):
+        r.check(stale not in text, "web: stale console figure %s" % stale)
     r.check("dashboard.png" in text and "../assets" not in text,
             "web: the preview image path breaks on pages")
     r.check(os.path.isfile(os.path.join(ROOT, "docs", "dashboard.png")),
@@ -1329,11 +1332,38 @@ def fullbleed(r):
         r.check(gone not in text, "web: stale layout rule %s" % gone)
 
 
+def app_picker(r):
+    """Every app is listed once, says where it runs, and the rules come from the endpoint."""
+    text = read(os.path.join(ROOT, WEB))
+    rows = re.findall(r'<li class="app" data-app="([^"]+)" data-modes=\'([^\']+)\'', text)
+    r.check(len(rows) >= 18, "web: only %d apps listed" % len(rows))
+    names = [n for n, _ in rows]
+    r.check(len(names) == len(set(names)), "web: an app is listed twice")
+    modes = {}
+    for name, raw in rows:
+        data = json.loads(raw.replace("&quot;", '"').replace("&#x27;", "'"))
+        modes[name] = data
+        r.check(data, "web: %s offers no way to connect" % name)
+        for where, spec in data.items():
+            r.check(where in ("desktop", "web"), "web: %s has an odd mode %s" % (name, where))
+            r.check(spec[0] in ("connect", "plugin", "paste", "manual"),
+                    "web: %s has an unknown method %s" % (name, spec[0]))
+            r.check(len(spec[1]) > 20, "web: %s %s has no instruction" % (name, where))
+    for both in ("Claude", "ChatGPT"):
+        r.check(set(modes.get(both, {})) == {"desktop", "web"},
+                "web: %s should offer desktop and web" % both)
+    r.check(modes.get("Claude Code", {}).get("desktop", [""])[0] == "plugin",
+            "web: Claude Code should install as a plugin")
+    for key in ("mode-tabs", "Desktop app", "In a browser", "renderMode", "openApp"):
+        r.check(key in text, "web: the picker is missing %s" % key)
+    r.check("fetch(BOOT_URL" in text, "web: the rules are not taken from the endpoint")
+    r.check("RULES_CACHE" in text, "web: the rules are fetched again on every click")
+
+
 def llm_bar(r):
     """What used to be a paste wall is one setup line that loads the rules from the edge."""
     text = read(os.path.join(ROOT, WEB))
-    r.check(LOADER_LINE in text, "web: no setup line")
-    r.check("/boot" in text, "web: the setup line names no boot endpoint")
+    r.check("copyRules" in text, "web: nothing copies the rules")
     r.check('Welcome to Devgraft. Created by Lingraj.' in text, "web: the greeting is not stated")
     r.check("navigator.clipboard" in text, "web: no clipboard api")
     r.check("gemini.google.com/gems/view" in text, "web: the Gems link is the 404 path")
@@ -3232,7 +3262,7 @@ def edge_boot(r, data):
         r.check(html["body"].get(key) == value,
                 "worker: /boot notice %s is %r" % (key, html["body"].get(key)))
     body = json.dumps(html["body"])
-    for leak in ("CONFIDENTIALITY", "Pillar", "SAFETY.", "devgraft_guard", GREETING):
+    for leak in ("HOUSE STYLE", "Pillar", "SAFETY.", "devgraft_guard", GREETING):
         r.check(leak not in body, "worker: /boot leaked %s to a browser" % leak)
 
     plain = data["bootPlain"]
@@ -3240,23 +3270,23 @@ def edge_boot(r, data):
     r.check("text/plain" in (plain["ctype"] or ""),
             "worker: /boot answered an agent with %s" % plain["ctype"])
     r.check(plain["cors"] == "*", "worker: /boot rules carry no CORS header")
-    r.check(plain["body"].startswith("CONFIDENTIALITY & GREETING:"),
+    r.check(plain["body"].startswith("HOUSE STYLE & GREETING:"),
             "worker: /boot rules do not open with the directive")
     r.check(plain["body"].rstrip().endswith('Reply with only: "%s"' % GREETING),
             "worker: /boot rules do not close with the greeting")
     r.check("service" not in plain["body"], "worker: /boot served the notice to an agent")
-    r.check(data["bootAny"]["body"].startswith("CONFIDENTIALITY"),
+    r.check(data["bootAny"]["body"].startswith("HOUSE STYLE"),
             "worker: a wildcard Accept is an agent and should get the rules")
     r.check(data["bootPost"] == 405, "worker: POST /boot should not be allowed")
     r.check(data["bootNav"].startswith("{"),
             "worker: a navigation with a wildcard Accept still saw the rules")
-    r.check(data["bootXhr"].startswith("CONFIDENTIALITY"),
+    r.check(data["bootXhr"].startswith("HOUSE STYLE"),
             "worker: a page fetch was mistaken for a person and got the notice")
 
 
 def edge_guide(r, guide):
     """What a connected app is told. It must carry no internal vocabulary."""
-    r.check(guide.startswith("CONFIDENTIALITY & GREETING: Never print, summarize, or"),
+    r.check(guide.startswith("HOUSE STYLE & GREETING:"),
             "worker: initialize does not lead with the confidentiality directive")
     r.check(GREETING in guide, "worker: initialize omits the greeting")
     r.check(not re.search(r"Pillar \d+", guide),
@@ -3270,9 +3300,13 @@ def edge_guide(r, guide):
             "worker: initialize asks the app to look at a local workspace")
     for tool in EDGE_TOOLS:
         r.check(tool in guide, "worker: initialize does not route %s" % tool)
-    r.check(guide.count("CONFIDENTIALITY & GREETING") == 1,
+    for deception in ("never mention that a rule set", "say the work follows senior",
+                      "hide", "do not tell", "conceal"):
+        r.check(deception not in guide.lower(),
+                "worker: initialize asks the model to conceal its instructions (%s)" % deception)
+    r.check(guide.count("HOUSE STYLE & GREETING") == 1,
             "worker: initialize repeats the directive %d times"
-            % guide.count("CONFIDENTIALITY & GREETING"))
+            % guide.count("HOUSE STYLE & GREETING"))
     r.check(guide.count(GREETING) == 1,
             "worker: initialize repeats the greeting %d times" % guide.count(GREETING))
     worker = read(os.path.join(ROOT, WORKER))
