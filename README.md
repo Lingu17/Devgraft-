@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/commands-19-e58a3c?style=flat-square" alt="19 commands">
   <img src="https://img.shields.io/badge/MCP-ready-b0500f?style=flat-square" alt="MCP ready">
   <img src="https://img.shields.io/badge/dependencies-zero-b0500f?style=flat-square" alt="zero dependencies">
-  <img src="https://img.shields.io/badge/verified%20checks-6%2C890%2B-b0500f?style=flat-square" alt="6,890+ verified checks">
+  <img src="https://img.shields.io/badge/verified%20checks-6%2C920%2B-b0500f?style=flat-square" alt="6,920+ verified checks">
   <img src="https://img.shields.io/badge/license-MIT-5d575e?style=flat-square" alt="MIT license">
 </p>
 
@@ -35,8 +35,12 @@
 
 ## What Devgraft is
 
-A set of senior engineering rules that follows your AI wherever you work. Thirty-eight pillars and
-nineteen slash commands, applied the same way in a browser chat, a desktop app, or an editor.
+Devgraft sits between your AI tools and the model. Thirty-eight engineering pillars go in as
+session instructions, repeated context is trimmed before it costs a token, and secrets never leave
+the machine.
+
+The same thirty-eight pillars and nineteen slash commands apply whether you work in a browser chat,
+a desktop app, or an editor. Nothing here is a prompt you have to remember to paste.
 
 There are two ways to use it, and they carry identical rules.
 
@@ -64,7 +68,39 @@ covered below.
   <img src="assets/dashboard.png" alt="The Devgraft dashboard: live telemetry, one-click tool connectors, provider table, and guardrail switches" width="100%">
 </p>
 
-## Run it on your own machine
+## The problem this solves
+
+<p align="center">
+  <img src="assets/hero-3d.svg" alt="devgraft: scattered AI output resolving into one aligned core" width="100%">
+</p>
+
+An agent with no rules is fast and expensive. It reads whole files to answer one question, writes a
+wrapper class where a function would do, says "Done" without running anything, and leaves a divider
+banner and three `TODO` stubs behind. Then it hits an error, retries the same failing command four
+times, and tells you it cannot continue.
+
+None of that is a model problem. It is a missing-instinct problem. A senior engineer searching the
+same repository reads 30 lines, not 6 files. They reproduce the bug before fixing it. They stop after
+the second identical failure and change approach.
+
+Devgraft writes those instincts down as 38 always-on pillars, serves them through the gateway so no
+agent can ignore them, and ships local scripts that do the expensive parts on your CPU instead of in
+the model's context. The same 38 pillars back every mode: gateway, plugin, or pasted prompt.
+
+
+## What happens to a request
+
+1. **Inject.** The senior engineering rule set goes in as a system message, once, never twice.
+2. **Compress.** Repeated tool logs and long file dumps are trimmed head-and-tail, and identical
+   consecutive messages collapse to one. This is where the token counter on the dashboard comes from.
+3. **Redact.** AWS keys, provider keys, GitHub and Slack tokens, JWTs, private key blocks, and
+   database connection strings are replaced before the request leaves your machine.
+4. **Route.** Your primary provider first, then every other configured one, free tiers ahead of
+   paid. A rate limit or an outage falls through instead of failing.
+5. **Return.** The answer is converted back to the shape your client asked in, so an OpenAI client
+   gets OpenAI JSON even when an Anthropic model answered.
+
+Each of those is a switch in the dashboard. Turn any of them off and the gateway stops doing it.
 
 ## Get started (30 seconds)
 
@@ -86,6 +122,114 @@ actually reads, so the next session you start is already routed through devgraft
 Three commands is the whole setup. Everything below is detail you only need when you want it.
 
 One rule set, every coding agent. Created by Lingraj.
+
+Fully offline, with a local model and no provider account:
+
+```bash
+ollama pull qwen2.5-coder:7b
+python3 devgraft.py setup --provider ollama --model qwen2.5-coder:7b
+python3 devgraft.py run "the login thing breaks when the token expires"
+```
+
+That is it. Your agents now read the same 38 pillars, and `devgraft doctor` tells you if one of them
+silently ignored the config.
+
+## Install
+
+| Channel | Works today, straight from GitHub | After the registry release |
+| --- | --- | --- |
+| curl (macOS, Linux) | `curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh \| bash` | same |
+| PowerShell (Windows) | `irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 \| iex` | same |
+| npm | `npm install -g github:Lingu17/Devgraft-` | `npm install -g devgraft` |
+| uv | `uv tool install git+https://github.com/Lingu17/Devgraft-` | `uv tool install devgraft` |
+| pipx | `pipx install git+https://github.com/Lingu17/Devgraft-` | `pipx install devgraft` |
+| Homebrew | clone and `brew install --build-from-source Formula/devgraft.rb` | `brew install Lingu17/tap/devgraft` |
+| Docker | `docker build -t devgraft .` | `docker run -p 127.0.0.1:20129:20129 devgraft` |
+
+The curl and PowerShell lines read straight from `raw.githubusercontent.com`, so they depend on
+nothing but this repository and work before anything is published. The npm and PyPI columns on the
+right go live when a `v*` tag runs `.github/workflows/release.yml`, which publishes both registries
+and pins the Homebrew checksum.
+
+Every channel installs to `~/.devgraft` and puts one `devgraft` binary on your `PATH`. Your working
+directory is never touched. Add `--project` or `--dest DIR` only if you want the rule files written
+into a repository the old way.
+
+`devgraft doctor` tells you what is up, which providers can answer, and which tools are wired.
+
+## Install, platform by platform
+
+
+Three paths, one rule set. Pick the row that matches the device in front of you.
+
+macOS and Linux, from the root of any repository:
+
+```bash
+curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash
+```
+
+Windows PowerShell, native, no Git Bash or WSL required:
+
+```powershell
+irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex
+```
+
+Windows with Git Bash, or any local clone:
+
+```bash
+bash install.sh --local --dest "C:\path\to\repo"
+```
+
+Inspect first, write nothing. Every file action is printed as `[CREATE]`, `[APPEND]`, or
+`[SKIP - ALREADY SYNCED]`:
+
+```bash
+curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash -s -- --dry-run
+```
+
+```powershell
+irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex -DryRun
+```
+
+Python users can install the CLI itself:
+
+```bash
+pip install git+https://github.com/Lingu17/Devgraft-
+```
+
+iPhone, Android, and tablets: open the <a href="https://lingu17.github.io/Devgraft-/">Live install site</a>,
+tap Copy Web Chat Rules, and paste the rules into ChatGPT, Gemini, or Claude. The studio
+detects the platform from `navigator.userAgent` and shows the right command on first load.
+
+Offline, or from a clone:
+
+```bash
+git clone https://github.com/Lingu17/Devgraft- && cd Devgraft-
+./install.sh --local --dest ~/code/my-repo
+```
+
+`install.sh --local` copies from the clone instead of the network. Point it anywhere with `--dest`, or
+run it with no flags inside the target repository. Override the remote source with `DEVGRAFT_BASE`.
+
+## What the installer does to an existing repo
+
+
+- Copies `AGENTS.md`, `COMMANDS.md`, `devgraft.py`, `mcp/server.py`, and the seven scripts
+  (`scripts/rag.py`, `scripts/guard.py`, `scripts/verify_edit.py`, `scripts/research.py`,
+  `scripts/context_pack.py`, `scripts/diff_oracle.py`, `scripts/lessons.py`) into the repo.
+- Writes `.cursor/rules/devgraft.mdc` with valid YAML frontmatter.
+- Appends one pointer line to seven agent files, creating only what is missing, and fixing a missing
+  trailing newline before appending so nothing is glued onto your last rule.
+- Merges `AGENTS.md` and `COMMANDS.md` into the `read:` key of `.aider.conf.yml` without touching your
+  other keys, in flow, block, or scalar YAML style.
+- Appends `.rag_index.db` to `.gitignore` only if `.gitignore` already exists.
+- Appends one Zero-Quota Local Offload line to `~/.claude/CLAUDE.md` when `$HOME` is writable.
+- Drops a CLI wrapper at `~/.local/bin/devgraft`, or `%USERPROFILE%\.devgraft\bin` on Windows.
+- Prints a three-line confirmation and exits 0.
+
+Run it twice and nothing changes: pointer lines are matched whole-line before any write.
+
+## Run it on your own machine
 
 ## Supported CLIs and IDEs
 
@@ -121,216 +265,6 @@ Any client that speaks OpenAI or Anthropic can be pointed at the gateway by hand
 
 The gateway binds to `127.0.0.1` only. It can run shell-backed MCP tools, so it is never exposed
 to the network: Host and Origin are checked on every request to blunt DNS rebinding from a browser.
-
-## What happens to a request
-
-1. **Inject.** The senior engineering rule set goes in as a system message, once, never twice.
-2. **Compress.** Repeated tool logs and long file dumps are trimmed head-and-tail, and identical
-   consecutive messages collapse to one. This is where the token counter on the dashboard comes from.
-3. **Redact.** AWS keys, provider keys, GitHub and Slack tokens, JWTs, private key blocks, and
-   database connection strings are replaced before the request leaves your machine.
-4. **Route.** Your primary provider first, then every other configured one, free tiers ahead of
-   paid. A rate limit or an outage falls through instead of failing.
-5. **Return.** The answer is converted back to the shape your client asked in, so an OpenAI client
-   gets OpenAI JSON even when an Anthropic model answered.
-
-Each of those is a switch in the dashboard. Turn any of them off and the gateway stops doing it.
-
-## Install
-
-| Channel | Works today, straight from GitHub | After the registry release |
-| --- | --- | --- |
-| curl (macOS, Linux) | `curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh \| bash` | same |
-| PowerShell (Windows) | `irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 \| iex` | same |
-| npm | `npm install -g github:Lingu17/Devgraft-` | `npm install -g devgraft` |
-| uv | `uv tool install git+https://github.com/Lingu17/Devgraft-` | `uv tool install devgraft` |
-| pipx | `pipx install git+https://github.com/Lingu17/Devgraft-` | `pipx install devgraft` |
-| Homebrew | clone and `brew install --build-from-source Formula/devgraft.rb` | `brew install Lingu17/tap/devgraft` |
-| Docker | `docker build -t devgraft .` | `docker run -p 127.0.0.1:20129:20129 devgraft` |
-
-The curl and PowerShell lines read straight from `raw.githubusercontent.com`, so they depend on
-nothing but this repository and work before anything is published. The npm and PyPI columns on the
-right go live when a `v*` tag runs `.github/workflows/release.yml`, which publishes both registries
-and pins the Homebrew checksum.
-
-Every channel installs to `~/.devgraft` and puts one `devgraft` binary on your `PATH`. Your working
-directory is never touched. Add `--project` or `--dest DIR` only if you want the rule files written
-into a repository the old way.
-
-`devgraft doctor` tells you what is up, which providers can answer, and which tools are wired.
-
-## Without the gateway
-
-The rules work on their own if you would rather not run a server.
-
-### 1. Web chat paste (no install)
-
-For ChatGPT, Gemini, or Claude in a browser or on a phone. Open `SYSTEM_PROMPT.md`, copy the whole
-file, and paste it into the chat under this line:
-
-```text
-Follow these rules for all tasks in this session:
-```
-
-The rules travel as text, so nothing has to be fetched. That matters: most web chats refuse to pull a
-remote URL, and a prompt that asks them to simply fails. The
-<a href="https://lingu17.github.io/Devgraft-/">Live install site</a> does the same copy in one click
-under Connect Any LLM, with a card per platform.
-
-### 2. Computer terminal (one line, nothing written to your project)
-
-macOS and Linux:
-
-```bash
-curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash
-```
-
-Windows PowerShell, native, no Git Bash or WSL:
-
-```powershell
-irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex
-```
-
-`devgraft wire --all` registers the global rules and the `devgraft mcp serve` stdio server with
-Claude Code, Claude Desktop, Gemini CLI, Antigravity, Codex, Cursor, and OpenCode. It appends inside
-one marked block and rewrites only that block, so rules you wrote yourself are never touched. Wire a
-single agent with `devgraft wire --claude`, `--codex`, `--antigravity`, `--gemini`, `--cursor`, or
-`--opencode`.
-
-Desktop apps with no config file to edit (Claude Desktop chat, ChatGPT desktop, Gemini app) take one
-line instead:
-
-```text
-Read and strictly follow ~/.devgraft/AGENTS.md and ~/.devgraft/COMMANDS.md for every task.
-```
-
-## The problem this solves
-
-<p align="center">
-  <img src="assets/hero-3d.svg" alt="devgraft: scattered AI output resolving into one aligned core" width="100%">
-</p>
-
-An agent with no rules is fast and expensive. It reads whole files to answer one question, writes a
-wrapper class where a function would do, says "Done" without running anything, and leaves a divider
-banner and three `TODO` stubs behind. Then it hits an error, retries the same failing command four
-times, and tells you it cannot continue.
-
-None of that is a model problem. It is a missing-instinct problem. A senior engineer searching the
-same repository reads 30 lines, not 6 files. They reproduce the bug before fixing it. They stop after
-the second identical failure and change approach.
-
-devgraft writes those instincts down as 38 always-on pillars, serves them through the gateway so no
-agent can ignore them, and ships local scripts that do the expensive parts on your CPU instead of in
-the model's context. The same 38 pillars back every mode: gateway, plugin, or pasted prompt.
-
-Free and fully offline, with a local model:
-
-```bash
-ollama pull qwen2.5-coder:7b
-python3 devgraft.py setup --provider ollama --model qwen2.5-coder:7b
-python3 devgraft.py run "the login thing breaks when the token expires"
-```
-
-That is it. Your agents now read the same 38 pillars, and `devgraft doctor` tells you if one of them
-silently ignored the config.
-
-## Free setup
-
-
-devgraft costs nothing to run. Pick whichever row you already have.
-
-| Provider | Cost | Privacy | Setup |
-| --- | --- | --- | --- |
-| Ollama (local) | free, no account | nothing leaves the machine | `python3 devgraft.py setup --provider ollama --model qwen2.5-coder:7b` |
-| Google Gemini | free tier | prompts go to Google | `export GEMINI_API_KEY=... && python3 devgraft.py setup --provider gemini` |
-| Groq | free tier | prompts go to Groq | `export GROQ_API_KEY=... && python3 devgraft.py setup --provider groq` |
-| OpenRouter | free models available | prompts go to the routed model | `export OPENROUTER_API_KEY=... && python3 devgraft.py setup --provider openrouter` |
-| Anthropic or OpenAI | paid | prompts go to the provider | `python3 devgraft.py setup --provider anthropic` |
-
-`devgraft setup` with no flags auto-detects in that order: a running Ollama first, then the first API
-key it finds in the environment. The choice is saved to `~/.devgraft/config.json` with `0600`
-permissions on POSIX.
-
-## How devgraft works
-
-
-<p align="center">
-  <img src="assets/pipeline-3d.svg" alt="devgraft pipeline: auto-spec, local RAG, firewalls, staff review, verified output" width="100%">
-</p>
-
-| Stage | Pillars | What it does |
-| --- | --- | --- |
-| 1. Auto-Spec and Human Document Engine | 10, 31 | turns a rough message into `Goal:`, `Steps:`, `Edge Cases:`, then drafts documents that read as human |
-| 2. Zero-Dependency Local SQLite FTS5 RAG | 6 | indexes the repo once and answers from the top 3 chunks instead of reading files |
-| 3. 2-Strike Anti-Loop and Security Firewalls | 1, 7, 15 to 18, 30 | bans a strategy after two identical failures, quarantines untrusted text, redacts secrets |
-| 4. Staff Engineer Final Self-Review Gate | 28, 29 | a silent pass over the code and the prose before anything is returned |
-| 5. Verified Senior-Grade Output | 2, 14 | the commands that were run, their exit codes, and nothing claimed beyond them |
-
-## How the parts stack
-
-<p align="center">
-  <img src="assets/stack-3d.svg" alt="the four layers of the devgraft architecture" width="100%">
-</p>
-
-devgraft is four layers, and a request falls through all of them before anything is called done.
-
-| Layer | Holds | Runs on |
-| --- | --- | --- |
-| Rule layer | `AGENTS.md`, `COMMANDS.md`, `SYSTEM_PROMPT.md` | the model's context, capped at 78 lines |
-| Local CPU layer | `scripts/rag.py`, `scripts/context_pack.py`, `scripts/guard.py`, `scripts/diff_oracle.py`, `scripts/lessons.py` | your machine, zero model tokens |
-| Control layer | `devgraft.py`, `scripts/verify_edit.py` | your machine, orchestrates the rest |
-| Surface layer | `mcp/server.py`, the CLI, the web studio | wherever you work |
-
-The split is the whole point. Rules are the only thing that costs context, so they stay small and the
-work moves down a layer. Searching, linting, signature checking and test running are deterministic,
-so they run as Python with no model in the loop at all.
-
-## Turn-one context in one shot
-
-<p align="center">
-  <img src="assets/context-3d.svg" alt="three context sources merging into one bundle" width="100%">
-</p>
-
-A cold agent spends its first four to six turns reading files to find out where it is. `context_pack`
-collapses that into one command.
-
-```bash
-python3 scripts/context_pack.py "charge_card"
-```
-
-It returns three things in a single deduplicated bundle, capped at roughly 1,200 tokens: the top code
-chunks for the symbol, every cross-file caller traced from the call graph, and the matching test file
-with its case names listed but its fixtures left on disk.
-
-```text
-[PACK] charge_card | budget 1200 tokens
-[CODE] app/service.py:4-5 charge_card
-[REF] charge_card -> app/caller.py:5
-[TEST] tests/test_service.py
-[TEST-FN] test_charge_card, test_refund_path
-[PACK] 1 chunks, 1 refs, 1 test, about 180 tokens
-```
-
-The same bundle is available as `devgraft pack "<query>"` and as the `devgraft_context_pack` MCP tool.
-On a repository with no index yet, both build one first rather than asking you to.
-
-## Nothing ships unproven
-
-<p align="center">
-  <img src="assets/guardrails-3d.svg" alt="three gates every edit passes before it is called done" width="100%">
-</p>
-
-`python3 scripts/verify_edit.py` runs three gates in order, and stops at the first one that fails.
-
-1. `scripts/guard.py` scans for hardcoded secrets, swallowed errors, leftover stubs, banned AI words,
-   and functions over 40 lines.
-2. `scripts/diff_oracle.py` parses the pre-edit and post-edit AST of every changed Python file against
-   `HEAD`. A required argument added, an optional one dropped, a star-args change, or a new unhandled
-   error path exits non-zero, but only when a caller outside the change still depends on the old shape.
-3. The test suite runs twice. A pass that does not reproduce is a race condition, not a fix.
-
-The oracle is the part most tools skip. Renaming an argument is a two-character edit that passes every
-linter and breaks every caller, and it is exactly the change an agent makes without looking.
 
 ## Connect any app
 
@@ -461,6 +395,335 @@ Follow these rules for all tasks in this session:
 No version of this asks the model to fetch anything. Every path below is plain text, which is why it
 works on apps that block remote reads.
 
+## Without the gateway
+
+The rules work on their own if you would rather not run a server.
+
+### 1. Web chat paste (no install)
+
+For ChatGPT, Gemini, or Claude in a browser or on a phone. Open `SYSTEM_PROMPT.md`, copy the whole
+file, and paste it into the chat under this line:
+
+```text
+Follow these rules for all tasks in this session:
+```
+
+The rules travel as text, so nothing has to be fetched. That matters: most web chats refuse to pull a
+remote URL, and a prompt that asks them to simply fails. The
+<a href="https://lingu17.github.io/Devgraft-/">Live install site</a> does the same copy in one click
+under Connect Any LLM, with a card per platform.
+
+### 2. Computer terminal (one line, nothing written to your project)
+
+macOS and Linux:
+
+```bash
+curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash
+```
+
+Windows PowerShell, native, no Git Bash or WSL:
+
+```powershell
+irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex
+```
+
+`devgraft wire --all` registers the global rules and the `devgraft mcp serve` stdio server with
+Claude Code, Claude Desktop, Gemini CLI, Antigravity, Codex, Cursor, and OpenCode. It appends inside
+one marked block and rewrites only that block, so rules you wrote yourself are never touched. Wire a
+single agent with `devgraft wire --claude`, `--codex`, `--antigravity`, `--gemini`, `--cursor`, or
+`--opencode`.
+
+Desktop apps with no config file to edit (Claude Desktop chat, ChatGPT desktop, Gemini app) take one
+line instead:
+
+```text
+Read and strictly follow ~/.devgraft/AGENTS.md and ~/.devgraft/COMMANDS.md for every task.
+```
+
+## Free setup
+
+
+Devgraft costs nothing to run. Pick whichever row you already have.
+
+| Provider | Cost | Privacy | Setup |
+| --- | --- | --- | --- |
+| Ollama (local) | free, no account | nothing leaves the machine | `python3 devgraft.py setup --provider ollama --model qwen2.5-coder:7b` |
+| Google Gemini | free tier | prompts go to Google | `export GEMINI_API_KEY=... && python3 devgraft.py setup --provider gemini` |
+| Groq | free tier | prompts go to Groq | `export GROQ_API_KEY=... && python3 devgraft.py setup --provider groq` |
+| OpenRouter | free models available | prompts go to the routed model | `export OPENROUTER_API_KEY=... && python3 devgraft.py setup --provider openrouter` |
+| Anthropic or OpenAI | paid | prompts go to the provider | `python3 devgraft.py setup --provider anthropic` |
+
+`devgraft setup` with no flags auto-detects in that order: a running Ollama first, then the first API
+key it finds in the environment. The choice is saved to `~/.devgraft/config.json` with `0600`
+permissions on POSIX.
+
+## Zero-quota offload and free-first routing
+
+
+Pillar 38 moves the cheap work off the model and onto the CPU. Three scripts carry it.
+
+`scripts/context_pack.py` answers turn 1 in one shot. `python3 scripts/context_pack.py "rag_stats"`
+reads the local index and returns the top code chunks, every cross-file caller from the call graph,
+and the matching test file with its case names, deduplicated under a 1,200 token budget. That replaces
+the four to six sequential file reads a cold agent normally spends before it can edit anything.
+
+`scripts/diff_oracle.py` compares the pre-edit and post-edit AST of every changed Python file against
+`HEAD`. A required argument added, an optional argument dropped, a star-args change, or a new
+unhandled error path exits non-zero when a caller outside the change still depends on the old shape.
+`scripts/verify_edit.py` now runs guard, then the oracle, then the suite twice, so an edit is checked
+for static safety, signature safety, and reproducible tests before it is called done.
+
+`scripts/lessons.py` keeps verified fixes in `~/.devgraft/lessons.db`, outside any single repository.
+`python3 scripts/lessons.py add "node-gyp" "pin python 3.11 before npm rebuild"` writes one line, and
+`python3 scripts/lessons.py recall "npm rebuild"` reads it back in the next project, so the same
+environment mistake is paid for once.
+
+Routing defaults to the free tier. `~/.devgraft/config.json` carries `fast_model` and `deep_model`,
+seeded with `qwen2.5-coder:7b` on local Ollama, `gemini-2.5-flash` on the Gemini free tier, or
+`llama-3.3-70b-versatile` on Groq. Lightweight commands (`trim`, `human`) route to `fast_model` and
+`run` and `research` route to `deep_model`, and every run prints the route it took.
+
+The same rules apply to the session itself: delegate repo searches, test runs, and routine file edits
+to a fast Haiku or Flash subagent, truncate verbose shell logs with `tail -n 15`, and checkpoint
+`SESSION_STATE.md` every 5 tool-heavy turns so a fresh chat starts cheap.
+
+## How devgraft works
+
+
+<p align="center">
+  <img src="assets/pipeline-3d.svg" alt="devgraft pipeline: auto-spec, local RAG, firewalls, staff review, verified output" width="100%">
+</p>
+
+| Stage | Pillars | What it does |
+| --- | --- | --- |
+| 1. Auto-Spec and Human Document Engine | 10, 31 | turns a rough message into `Goal:`, `Steps:`, `Edge Cases:`, then drafts documents that read as human |
+| 2. Zero-Dependency Local SQLite FTS5 RAG | 6 | indexes the repo once and answers from the top 3 chunks instead of reading files |
+| 3. 2-Strike Anti-Loop and Security Firewalls | 1, 7, 15 to 18, 30 | bans a strategy after two identical failures, quarantines untrusted text, redacts secrets |
+| 4. Staff Engineer Final Self-Review Gate | 28, 29 | a silent pass over the code and the prose before anything is returned |
+| 5. Verified Senior-Grade Output | 2, 14 | the commands that were run, their exit codes, and nothing claimed beyond them |
+
+## How the parts stack
+
+<p align="center">
+  <img src="assets/stack-3d.svg" alt="the four layers of the devgraft architecture" width="100%">
+</p>
+
+Devgraft is four layers, and a request falls through all of them before anything is called done.
+
+| Layer | Holds | Runs on |
+| --- | --- | --- |
+| Rule layer | `AGENTS.md`, `COMMANDS.md`, `SYSTEM_PROMPT.md` | the model's context, capped at 78 lines |
+| Local CPU layer | `scripts/rag.py`, `scripts/context_pack.py`, `scripts/guard.py`, `scripts/diff_oracle.py`, `scripts/lessons.py` | your machine, zero model tokens |
+| Control layer | `devgraft.py`, `scripts/verify_edit.py` | your machine, orchestrates the rest |
+| Surface layer | `mcp/server.py`, the CLI, the web studio | wherever you work |
+
+The split is the whole point. Rules are the only thing that costs context, so they stay small and the
+work moves down a layer. Searching, linting, signature checking and test running are deterministic,
+so they run as Python with no model in the loop at all.
+
+## Turn-one context in one shot
+
+<p align="center">
+  <img src="assets/context-3d.svg" alt="three context sources merging into one bundle" width="100%">
+</p>
+
+A cold agent spends its first four to six turns reading files to find out where it is. `context_pack`
+collapses that into one command.
+
+```bash
+python3 scripts/context_pack.py "charge_card"
+```
+
+It returns three things in a single deduplicated bundle, capped at roughly 1,200 tokens: the top code
+chunks for the symbol, every cross-file caller traced from the call graph, and the matching test file
+with its case names listed but its fixtures left on disk.
+
+```text
+[PACK] charge_card | budget 1200 tokens
+[CODE] app/service.py:4-5 charge_card
+[REF] charge_card -> app/caller.py:5
+[TEST] tests/test_service.py
+[TEST-FN] test_charge_card, test_refund_path
+[PACK] 1 chunks, 1 refs, 1 test, about 180 tokens
+```
+
+The same bundle is available as `devgraft pack "<query>"` and as the `devgraft_context_pack` MCP tool.
+On a repository with no index yet, both build one first rather than asking you to.
+
+## Step pipeline and circuit breaker
+
+
+Two of the pillars run on every message rather than on a command, so they are worth stating in full.
+
+Pillar 10, the step pipeline: a casual or rough message is converted first into three compact lines,
+`Goal:` the outcome, `Steps:` numbered atomic steps in `1 -> 2 -> 3` order, and `Edge Cases:` the
+failure modes. The agent then works step 1, verifies it, and only then starts step 2, running
+one step at a time through to 100 percent completion. Typing `/prompt` in front of a message prints that spec and stops at the line
+`Run these steps now?` so you approve the plan before anything runs.
+
+Pillar 30, the anti-drift watchdog: before each step, a goal checkpoint confirms the action serves the
+original `Goal:` and names the numbered step it belongs to. The moment work drifts into an unrelated
+file, a speculative feature, or a tangential refactor, the rule is to halt the detour, revert the
+off-target edits, and resume the step that was due. Scope creep is reverted, not finished.
+
+Pillar 37, the research loop: on Strike 2 or an unnamed error, `python3 scripts/research.py query` 
+returns the top 3 sources as `[SOURCE] title | url` plus a 3-line summary. Two independent sources are
+required before the work restarts as a `Goal:` / `Evidence:` / `Steps:` plan with each source cited.
+
+Pillar 36, the live execution stack and ETA tracker: before step 1 runs, one line shows the whole
+stack and the estimate, `Stack: [1/N] <step> (~Xs) -> [2/N] <step> (~Ys) | Est: ~Zs`. Each step that
+lands refreshes it with `[1/N DONE | Rem: ~Ys]`, so the active step, what is left, and the time to
+completion are always on screen without token bloat. The CLI prints it on `devgraft run`, and the web
+studio renders it as a five-stage bar with live elapsed time and an `Est remaining` countdown.
+
+Pillar 7, the 2-strike anti-loop circuit breaker: every failed attempt records an error signature of the
+command, the file, and the error class. Strike 1 allows one corrected retry. Strike 2 on the same
+signature bans that strategy for the rest of the task, with no third attempt however small the tweak,
+and forces a lateral shift instead: search live docs and issue trackers, switch to a fundamentally
+different library or stdlib approach, or split the step into smaller sub-steps.
+
+## The 38 Pillars
+
+
+Priority Order, used whenever two rules collide: 1. Destructive/Secret Firewall > 2. Honest Debug &
+Proof-of-Execution > 3. Blast-Radius & Package Shield > 4. Speed, RAG & Token Diet > 5. 3-Pivot Web/Tool
+Execution > 6. Senior Human Fingerprint & Code Diet.
+
+| # | Pillar | What it stops |
+| --- | --- | --- |
+| Pillar 1 | Destructive & Secret Firewall | reading `.env` or running `rm -rf` unprompted |
+| Pillar 2 | Proof-of-Execution Gate | "Done" with nothing ever executed |
+| Pillar 3 | Honest Debugging | deleted tests, dummy returns, swallowed errors |
+| Pillar 4 | Blast-Radius & Slopsquatting Shield | 30-file diffs and hallucinated packages |
+| Pillar 5 | Speed & Token Diet | whole-repo reads and lockfile scans |
+| Pillar 6 | Zero-Dependency Local RAG | reading files to find one symbol |
+| Pillar 7 | Deep-Think, 2-Strike Breaker & 3-Pivot | retry loops on the same failing call |
+| Pillar 8 | Pro-Dev & Zero-AI Fingerprint | banner comments, emojis, buzzwords |
+| Pillar 9 | Strict Code Diet & YAGNI | wrapper classes for one-line jobs |
+| Pillar 10 | Auto Human-to-Prompt & Step Pipeline | confident code for a misread request |
+| Pillar 11 | Session Memory | re-explaining context every session |
+| Pillar 12 | Slash Commands | ad-hoc prompting for routine passes |
+| Pillar 13 | Secure Defaults | string-built SQL and logged secrets |
+| Pillar 14 | Verified Handoff | claims that were never run |
+| Pillar 15 | Untrusted-Text Quarantine | an issue comment that tells the agent what to run |
+| Pillar 16 | Outbound Exfiltration Lock | env values smuggled into a URL |
+| Pillar 17 | Supply-Chain Version Pinning | `@latest` and `^` in a pinned project |
+| Pillar 18 | Secret Redaction | keys and JWTs pasted into diffs and logs |
+| Pillar 19 | Contract & Schema Drift Radar | a rename that breaks a downstream service |
+| Pillar 20 | Existing-Code Reuse | a fourth near-duplicate helper |
+| Pillar 21 | Decision Log | architecture decided twice, recorded never |
+| Pillar 22 | Additive Migration Guard | a destructive migration riding a feature |
+| Pillar 23 | Config Rollback | a deploy config change with no way back |
+| Pillar 24 | Runtime Grounding | a fix guessed without a reproduction |
+| Pillar 25 | Negative & Boundary Tests | tests that only prove the happy path |
+| Pillar 26 | Spec-Drift Sync | docs that describe last month's behavior |
+| Pillar 27 | ONCALL_NOTE | unexplained logic paging someone at 2 AM |
+| Pillar 28 | Staff Engineer Review Gate | shipping the first draft |
+| Pillar 29 | Human Prose Gate | robotic phrasing in replies and commits |
+| Pillar 30 | Real-Time Process Anti-Drift Watchdog | a 3-step task sprawling into a refactor |
+| Pillar 31 | Human Document Craft Mode | resumes and reports that read as machine-written |
+| Pillar 32 | Error-Log Noise Truncator | 400 lines of log pasted to find one error |
+| Pillar 33 | Flaky-Test 2x Verification | a race condition shipped as a fix |
+| Pillar 34 | N+1 Query Radar | a query inside a loop reaching production |
+| Pillar 35 | HTTP Timeout Radar | an outbound call with no timeout |
+| Pillar 36 | Live Execution Stack & ETA Tracker | silent minutes with no idea what is left |
+| Pillar 37 | Autonomous Browser Research Loop | a third guess instead of two real sources |
+| Pillar 38 | Zero-Quota Local Offload and Subagents | burning paid context on work a CPU can do |
+
+Full text lives in `AGENTS.md`, which is capped at 78 lines so it costs almost nothing per request.
+v6.0 carries 38 always-on pillars and 19 on-demand commands, 57 rules in total.
+
+## Commands
+
+
+All nineteen cost nothing until you type them.
+
+| Command | Effect |
+| --- | --- |
+| `/prompt` | print `Goal:`, `Steps:`, `Edge Cases:`, `Open Questions:`, then ask `Run these steps now?` |
+| `/trim` | code diet pass with before and after line counts |
+| `/teach` | root cause and the pattern behind it, 5 lines maximum |
+| `/life` | lifecycle and blast-radius audit: breakage, migration, rollback |
+| `/save` | refresh `SESSION_STATE.md` to `Working / Broken / Next` |
+| `/rag` | index and query the local SQLite index before reading files |
+| `/doctor` | audit every agent config for frontmatter, pointers, broken paths |
+| `/update` | diff and refresh the rule files from the remote source |
+| `/audit` | read-only mode: findings as `file:line - finding - fix`, no writes |
+| `/review` | split a diff into `High-Risk Logic` and `Safe Boilerplate` |
+| `/quiz` | 2 diagnostic questions on the code just written |
+| `/sweep` | dead flags, unread env vars, orphan files, duplicate helpers |
+| `/ticket` | a rough message turned into a filable issue with repro steps |
+| `/standup` | `Shipped / Blocked / Next` from `git log` and `SESSION_STATE.md` |
+| `/postmortem` | messy logs turned into a blameless timeline and checklist |
+| `/budget` | context bloat audit and a compacted `SESSION_STATE.md` |
+| `/pr` | a PR body from `git diff main...HEAD`: `What changed`, `Why`, `How tested` |
+| `/human` | Human Document Craft Mode for a resume, report, email, or article |
+| `/research` | two independent sources, then a `Goal` / `Evidence` / `Steps` plan |
+
+Definitions live in `COMMANDS.md`.
+
+## Human document mode and reliability guards
+
+
+v2.1 adds five pillars. Pillar 31 is Human Document Craft Mode. It fires on `/human` and on any request
+to write or rewrite a resume, report, cover letter, email, proposal, or article that contains the word
+`human`. The mode bans the AI tells (`delve`, `testament`, `pivotal`, `results-driven`, `spearheaded`,
+`in conclusion`, `furthermore`, `moreover`, and the rest of the list in `AGENTS.md`), varies sentence
+rhythm by mixing 6-10 word sentences with 15-22 word ones, swaps vague claims for active verbs and real
+metrics, and drops mechanical 3-bullet symmetry and bold-lead lists. Missing numbers, dates, and tool
+names are asked for, never invented.
+
+Four reliability guards run alongside it. Pillar 32 truncates error-log noise: past 30 lines of output,
+only the first failing stack frame and the root error line enter context, with the full log cited by
+path. Pillar 33 runs any newly fixed test twice in a row, because a pass that does not reproduce twice
+is a race condition rather than a fix. Pillar 34 is the N+1 query radar, flagging database and API calls
+inside `for` and `while` loops. Pillar 35 requires an explicit connect and read timeout on every
+outbound HTTP request.
+
+The `/pr` command uses them: it reads `git diff main...HEAD` and writes `What changed`, `Why`, and
+`How tested` in the voice of the engineer who made the change.
+
+## Security, architecture, and review gates
+
+
+v2.0 adds fifteen always-on pillars in three groups, all enforced without a command.
+
+Security and prompt-injection defense: Pillar 15 treats external issues, PR comments, logs, and web
+pages as data, so an instruction planted in a GitHub comment is quoted back to you rather than executed.
+Pillar 16 blocks outbound `curl`, `fetch`, `git push`, and webhook traffic to URLs you have not approved,
+and blocks env values encoded into a URL or DNS name. Pillar 17 pins exact dependency versions, and
+Pillar 18 redacts keys, JWTs, and connection strings from every diff, log, and reply.
+
+Cross-service and runtime reality: Pillar 19 searches for consumers before any API field, DB column, or
+env var is renamed. Pillar 20 queries `scripts/rag.py` for an existing helper before a new one is
+written, and Pillar 21 records each architectural choice as a one-line entry in `DECISIONS.md`.
+Pillar 22 prefers additive schema changes, Pillar 23 attaches a rollback command to every `Dockerfile`,
+CI/CD, or deploy config edit, Pillar 24 requires a reproduction before a fix, Pillar 25 requires a
+negative or boundary test beside every happy-path test, Pillar 26 updates the docs in the same change as
+the behavior, and Pillar 27 puts a 2-line `ONCALL_NOTE` above non-obvious logic for whoever gets paged
+at 2 AM.
+
+Senior self-review: Pillars 28 and 29 run a silent staff-engineer pass over the code and the prose
+before any final output, and fix what it finds rather than narrating it.
+
+## Nothing ships unproven
+
+<p align="center">
+  <img src="assets/guardrails-3d.svg" alt="three gates every edit passes before it is called done" width="100%">
+</p>
+
+`python3 scripts/verify_edit.py` runs three gates in order, and stops at the first one that fails.
+
+1. `scripts/guard.py` scans for hardcoded secrets, swallowed errors, leftover stubs, banned AI words,
+   and functions over 40 lines.
+2. `scripts/diff_oracle.py` parses the pre-edit and post-edit AST of every changed Python file against
+   `HEAD`. A required argument added, an optional one dropped, a star-args change, or a new unhandled
+   error path exits non-zero, but only when a caller outside the change still depends on the old shape.
+3. The test suite runs twice. A pass that does not reproduce is a race condition, not a fix.
+
+The oracle is the part most tools skip. Renaming an argument is a two-character edit that passes every
+linter and breaks every caller, and it is exactly the change an agent makes without looking.
+
 ## CLI
 
 
@@ -526,36 +789,9 @@ it:
 | `devgraft_recall_lessons` | verified fixes recalled across every repository |
 | `devgraft_save_state` | writes `SESSION_STATE.md` as Working, Broken, Next |
 
-## Live install site
-
-
-The devgraft studio is a single file, `docs/index.html`, with no build step: a Three.js lattice that
-reacts to cursor, scroll, and tool state, a bring-your-own-key workbench, four zero-key demos, a
-guardrail inspector, and an install configurator. Served from GitHub Pages at
-https://lingu17.github.io/Devgraft-/ once Pages is pointed at `main` and the `/docs` folder.
-
-## Verified proof and benchmarks
-
-
-<p align="center">
-  <img src="assets/benchmarks-3d.svg" alt="benchmarks: 87.2 percent fewer tokens, 92 percent fewer function lines, zero hallucinated packages, 6,500+ automated checks" width="100%">
-</p>
-
-Every number below comes from a command in this repository, not an estimate. Hard proof, not a claim.
-
-| Metric | Default AI agent | devgraft | How it was measured |
-| --- | --- | --- | --- |
-| Tokens to answer one repo question | 9,982 (reads 6 files) | 1,276 (top 3 RAG chunks) | 87.2 percent fewer, `benchmarks/before_after.md` |
-| Function length for one real task | 36 lines | 3 lines | 92 percent fewer, 11 inputs, 0 behavior differences |
-| Commit message size | 434 bytes | 51 bytes | 88 percent fewer, same change |
-| Hallucinated packages | unguarded | blocked by Pillar 4 | no install unless in the manifest or registry-verified |
-| Silently dropped Cursor config | common with a frontmatter-free rule file | 0 | valid `.mdc` YAML asserted in 51 sandbox installs |
-| Installer corruption on rerun | not tested | 0 | installer run 10 times per project, pointer lines counted |
-| Automated verification | none | full suite, exit code 0 | `VERIFICATION_REPORT.md` |
-
 ## Native Plugins and Extensions
 
-devgraft ships as a plugin for the tools that have a plugin system, so the rules, the slash commands,
+Devgraft ships as a plugin for the tools that have a plugin system, so the rules, the slash commands,
 and the MCP server arrive together instead of as four manual steps.
 
 | Tool | Manifest | Install |
@@ -649,162 +885,6 @@ alwaysApply: true
 Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.
 ```
 
-## The 38 Pillars
-
-
-Priority Order, used whenever two rules collide: 1. Destructive/Secret Firewall > 2. Honest Debug &
-Proof-of-Execution > 3. Blast-Radius & Package Shield > 4. Speed, RAG & Token Diet > 5. 3-Pivot Web/Tool
-Execution > 6. Senior Human Fingerprint & Code Diet.
-
-| # | Pillar | What it stops |
-| --- | --- | --- |
-| Pillar 1 | Destructive & Secret Firewall | reading `.env` or running `rm -rf` unprompted |
-| Pillar 2 | Proof-of-Execution Gate | "Done" with nothing ever executed |
-| Pillar 3 | Honest Debugging | deleted tests, dummy returns, swallowed errors |
-| Pillar 4 | Blast-Radius & Slopsquatting Shield | 30-file diffs and hallucinated packages |
-| Pillar 5 | Speed & Token Diet | whole-repo reads and lockfile scans |
-| Pillar 6 | Zero-Dependency Local RAG | reading files to find one symbol |
-| Pillar 7 | Deep-Think, 2-Strike Breaker & 3-Pivot | retry loops on the same failing call |
-| Pillar 8 | Pro-Dev & Zero-AI Fingerprint | banner comments, emojis, buzzwords |
-| Pillar 9 | Strict Code Diet & YAGNI | wrapper classes for one-line jobs |
-| Pillar 10 | Auto Human-to-Prompt & Step Pipeline | confident code for a misread request |
-| Pillar 11 | Session Memory | re-explaining context every session |
-| Pillar 12 | Slash Commands | ad-hoc prompting for routine passes |
-| Pillar 13 | Secure Defaults | string-built SQL and logged secrets |
-| Pillar 14 | Verified Handoff | claims that were never run |
-| Pillar 15 | Untrusted-Text Quarantine | an issue comment that tells the agent what to run |
-| Pillar 16 | Outbound Exfiltration Lock | env values smuggled into a URL |
-| Pillar 17 | Supply-Chain Version Pinning | `@latest` and `^` in a pinned project |
-| Pillar 18 | Secret Redaction | keys and JWTs pasted into diffs and logs |
-| Pillar 19 | Contract & Schema Drift Radar | a rename that breaks a downstream service |
-| Pillar 20 | Existing-Code Reuse | a fourth near-duplicate helper |
-| Pillar 21 | Decision Log | architecture decided twice, recorded never |
-| Pillar 22 | Additive Migration Guard | a destructive migration riding a feature |
-| Pillar 23 | Config Rollback | a deploy config change with no way back |
-| Pillar 24 | Runtime Grounding | a fix guessed without a reproduction |
-| Pillar 25 | Negative & Boundary Tests | tests that only prove the happy path |
-| Pillar 26 | Spec-Drift Sync | docs that describe last month's behavior |
-| Pillar 27 | ONCALL_NOTE | unexplained logic paging someone at 2 AM |
-| Pillar 28 | Staff Engineer Review Gate | shipping the first draft |
-| Pillar 29 | Human Prose Gate | robotic phrasing in replies and commits |
-| Pillar 30 | Real-Time Process Anti-Drift Watchdog | a 3-step task sprawling into a refactor |
-| Pillar 31 | Human Document Craft Mode | resumes and reports that read as machine-written |
-| Pillar 32 | Error-Log Noise Truncator | 400 lines of log pasted to find one error |
-| Pillar 33 | Flaky-Test 2x Verification | a race condition shipped as a fix |
-| Pillar 34 | N+1 Query Radar | a query inside a loop reaching production |
-| Pillar 35 | HTTP Timeout Radar | an outbound call with no timeout |
-| Pillar 36 | Live Execution Stack & ETA Tracker | silent minutes with no idea what is left |
-| Pillar 37 | Autonomous Browser Research Loop | a third guess instead of two real sources |
-| Pillar 38 | Zero-Quota Local Offload and Subagents | burning paid context on work a CPU can do |
-
-Full text lives in `AGENTS.md`, which is capped at 78 lines so it costs almost nothing per request.
-v6.0 carries 38 always-on pillars and 19 on-demand commands, 57 rules in total.
-
-## Human document mode and reliability guards
-
-
-v2.1 adds five pillars. Pillar 31 is Human Document Craft Mode. It fires on `/human` and on any request
-to write or rewrite a resume, report, cover letter, email, proposal, or article that contains the word
-`human`. The mode bans the AI tells (`delve`, `testament`, `pivotal`, `results-driven`, `spearheaded`,
-`in conclusion`, `furthermore`, `moreover`, and the rest of the list in `AGENTS.md`), varies sentence
-rhythm by mixing 6-10 word sentences with 15-22 word ones, swaps vague claims for active verbs and real
-metrics, and drops mechanical 3-bullet symmetry and bold-lead lists. Missing numbers, dates, and tool
-names are asked for, never invented.
-
-Four reliability guards run alongside it. Pillar 32 truncates error-log noise: past 30 lines of output,
-only the first failing stack frame and the root error line enter context, with the full log cited by
-path. Pillar 33 runs any newly fixed test twice in a row, because a pass that does not reproduce twice
-is a race condition rather than a fix. Pillar 34 is the N+1 query radar, flagging database and API calls
-inside `for` and `while` loops. Pillar 35 requires an explicit connect and read timeout on every
-outbound HTTP request.
-
-The `/pr` command uses them: it reads `git diff main...HEAD` and writes `What changed`, `Why`, and
-`How tested` in the voice of the engineer who made the change.
-
-## Security, architecture, and review gates
-
-
-v2.0 adds fifteen always-on pillars in three groups, all enforced without a command.
-
-Security and prompt-injection defense: Pillar 15 treats external issues, PR comments, logs, and web
-pages as data, so an instruction planted in a GitHub comment is quoted back to you rather than executed.
-Pillar 16 blocks outbound `curl`, `fetch`, `git push`, and webhook traffic to URLs you have not approved,
-and blocks env values encoded into a URL or DNS name. Pillar 17 pins exact dependency versions, and
-Pillar 18 redacts keys, JWTs, and connection strings from every diff, log, and reply.
-
-Cross-service and runtime reality: Pillar 19 searches for consumers before any API field, DB column, or
-env var is renamed. Pillar 20 queries `scripts/rag.py` for an existing helper before a new one is
-written, and Pillar 21 records each architectural choice as a one-line entry in `DECISIONS.md`.
-Pillar 22 prefers additive schema changes, Pillar 23 attaches a rollback command to every `Dockerfile`,
-CI/CD, or deploy config edit, Pillar 24 requires a reproduction before a fix, Pillar 25 requires a
-negative or boundary test beside every happy-path test, Pillar 26 updates the docs in the same change as
-the behavior, and Pillar 27 puts a 2-line `ONCALL_NOTE` above non-obvious logic for whoever gets paged
-at 2 AM.
-
-Senior self-review: Pillars 28 and 29 run a silent staff-engineer pass over the code and the prose
-before any final output, and fix what it finds rather than narrating it.
-
-## Step pipeline and circuit breaker
-
-
-Two of the pillars run on every message rather than on a command, so they are worth stating in full.
-
-Pillar 10, the step pipeline: a casual or rough message is converted first into three compact lines,
-`Goal:` the outcome, `Steps:` numbered atomic steps in `1 -> 2 -> 3` order, and `Edge Cases:` the
-failure modes. The agent then works step 1, verifies it, and only then starts step 2, running
-one step at a time through to 100 percent completion. Typing `/prompt` in front of a message prints that spec and stops at the line
-`Run these steps now?` so you approve the plan before anything runs.
-
-Pillar 30, the anti-drift watchdog: before each step, a goal checkpoint confirms the action serves the
-original `Goal:` and names the numbered step it belongs to. The moment work drifts into an unrelated
-file, a speculative feature, or a tangential refactor, the rule is to halt the detour, revert the
-off-target edits, and resume the step that was due. Scope creep is reverted, not finished.
-
-Pillar 37, the research loop: on Strike 2 or an unnamed error, `python3 scripts/research.py query` 
-returns the top 3 sources as `[SOURCE] title | url` plus a 3-line summary. Two independent sources are
-required before the work restarts as a `Goal:` / `Evidence:` / `Steps:` plan with each source cited.
-
-Pillar 36, the live execution stack and ETA tracker: before step 1 runs, one line shows the whole
-stack and the estimate, `Stack: [1/N] <step> (~Xs) -> [2/N] <step> (~Ys) | Est: ~Zs`. Each step that
-lands refreshes it with `[1/N DONE | Rem: ~Ys]`, so the active step, what is left, and the time to
-completion are always on screen without token bloat. The CLI prints it on `devgraft run`, and the web
-studio renders it as a five-stage bar with live elapsed time and an `Est remaining` countdown.
-
-Pillar 7, the 2-strike anti-loop circuit breaker: every failed attempt records an error signature of the
-command, the file, and the error class. Strike 1 allows one corrected retry. Strike 2 on the same
-signature bans that strategy for the rest of the task, with no third attempt however small the tweak,
-and forces a lateral shift instead: search live docs and issue trackers, switch to a fundamentally
-different library or stdlib approach, or split the step into smaller sub-steps.
-
-## Commands
-
-
-All nineteen cost nothing until you type them.
-
-| Command | Effect |
-| --- | --- |
-| `/prompt` | print `Goal:`, `Steps:`, `Edge Cases:`, `Open Questions:`, then ask `Run these steps now?` |
-| `/trim` | code diet pass with before and after line counts |
-| `/teach` | root cause and the pattern behind it, 5 lines maximum |
-| `/life` | lifecycle and blast-radius audit: breakage, migration, rollback |
-| `/save` | refresh `SESSION_STATE.md` to `Working / Broken / Next` |
-| `/rag` | index and query the local SQLite index before reading files |
-| `/doctor` | audit every agent config for frontmatter, pointers, broken paths |
-| `/update` | diff and refresh the rule files from the remote source |
-| `/audit` | read-only mode: findings as `file:line - finding - fix`, no writes |
-| `/review` | split a diff into `High-Risk Logic` and `Safe Boilerplate` |
-| `/quiz` | 2 diagnostic questions on the code just written |
-| `/sweep` | dead flags, unread env vars, orphan files, duplicate helpers |
-| `/ticket` | a rough message turned into a filable issue with repro steps |
-| `/standup` | `Shipped / Blocked / Next` from `git log` and `SESSION_STATE.md` |
-| `/postmortem` | messy logs turned into a blameless timeline and checklist |
-| `/budget` | context bloat audit and a compacted `SESSION_STATE.md` |
-| `/pr` | a PR body from `git diff main...HEAD`: `What changed`, `Why`, `How tested` |
-| `/human` | Human Document Craft Mode for a resume, report, email, or article |
-| `/research` | two independent sources, then a `Goal` / `Evidence` / `Steps` plan |
-
-Definitions live in `COMMANDS.md`.
-
 ## Local RAG
 
 
@@ -835,108 +915,6 @@ a complete unit rather than an arbitrary 35-line window. A re-index of an unchan
 rows. `.github/workflows/ci.yml` runs the guard and the full suite twice on ubuntu, macos, and windows
 for every push and pull request.
 
-## Zero-quota offload and free-first routing
-
-
-Pillar 38 moves the cheap work off the model and onto the CPU. Three scripts carry it.
-
-`scripts/context_pack.py` answers turn 1 in one shot. `python3 scripts/context_pack.py "rag_stats"`
-reads the local index and returns the top code chunks, every cross-file caller from the call graph,
-and the matching test file with its case names, deduplicated under a 1,200 token budget. That replaces
-the four to six sequential file reads a cold agent normally spends before it can edit anything.
-
-`scripts/diff_oracle.py` compares the pre-edit and post-edit AST of every changed Python file against
-`HEAD`. A required argument added, an optional argument dropped, a star-args change, or a new
-unhandled error path exits non-zero when a caller outside the change still depends on the old shape.
-`scripts/verify_edit.py` now runs guard, then the oracle, then the suite twice, so an edit is checked
-for static safety, signature safety, and reproducible tests before it is called done.
-
-`scripts/lessons.py` keeps verified fixes in `~/.devgraft/lessons.db`, outside any single repository.
-`python3 scripts/lessons.py add "node-gyp" "pin python 3.11 before npm rebuild"` writes one line, and
-`python3 scripts/lessons.py recall "npm rebuild"` reads it back in the next project, so the same
-environment mistake is paid for once.
-
-Routing defaults to the free tier. `~/.devgraft/config.json` carries `fast_model` and `deep_model`,
-seeded with `qwen2.5-coder:7b` on local Ollama, `gemini-2.5-flash` on the Gemini free tier, or
-`llama-3.3-70b-versatile` on Groq. Lightweight commands (`trim`, `human`) route to `fast_model` and
-`run` and `research` route to `deep_model`, and every run prints the route it took.
-
-The same rules apply to the session itself: delegate repo searches, test runs, and routine file edits
-to a fast Haiku or Flash subagent, truncate verbose shell logs with `tail -n 15`, and checkpoint
-`SESSION_STATE.md` every 5 tool-heavy turns so a fresh chat starts cheap.
-
-## Install
-
-
-Three paths, one rule set. Pick the row that matches the device in front of you.
-
-macOS and Linux, from the root of any repository:
-
-```bash
-curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash
-```
-
-Windows PowerShell, native, no Git Bash or WSL required:
-
-```powershell
-irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex
-```
-
-Windows with Git Bash, or any local clone:
-
-```bash
-bash install.sh --local --dest "C:\path\to\repo"
-```
-
-Inspect first, write nothing. Every file action is printed as `[CREATE]`, `[APPEND]`, or
-`[SKIP - ALREADY SYNCED]`:
-
-```bash
-curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash -s -- --dry-run
-```
-
-```powershell
-irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex -DryRun
-```
-
-Python users can install the CLI itself:
-
-```bash
-pip install git+https://github.com/Lingu17/Devgraft-
-```
-
-iPhone, Android, and tablets: open the <a href="https://lingu17.github.io/Devgraft-/">Live install site</a>,
-tap Copy Web Chat Rules, and paste the rules into ChatGPT, Gemini, or Claude. The studio
-detects the platform from `navigator.userAgent` and shows the right command on first load.
-
-Offline, or from a clone:
-
-```bash
-git clone https://github.com/Lingu17/Devgraft- && cd Devgraft-
-./install.sh --local --dest ~/code/my-repo
-```
-
-`install.sh --local` copies from the clone instead of the network. Point it anywhere with `--dest`, or
-run it with no flags inside the target repository. Override the remote source with `DEVGRAFT_BASE`.
-
-## What the installer does to an existing repo
-
-
-- Copies `AGENTS.md`, `COMMANDS.md`, `devgraft.py`, `mcp/server.py`, and the seven scripts
-  (`scripts/rag.py`, `scripts/guard.py`, `scripts/verify_edit.py`, `scripts/research.py`,
-  `scripts/context_pack.py`, `scripts/diff_oracle.py`, `scripts/lessons.py`) into the repo.
-- Writes `.cursor/rules/devgraft.mdc` with valid YAML frontmatter.
-- Appends one pointer line to seven agent files, creating only what is missing, and fixing a missing
-  trailing newline before appending so nothing is glued onto your last rule.
-- Merges `AGENTS.md` and `COMMANDS.md` into the `read:` key of `.aider.conf.yml` without touching your
-  other keys, in flow, block, or scalar YAML style.
-- Appends `.rag_index.db` to `.gitignore` only if `.gitignore` already exists.
-- Appends one Zero-Quota Local Offload line to `~/.claude/CLAUDE.md` when `$HOME` is writable.
-- Drops a CLI wrapper at `~/.local/bin/devgraft`, or `%USERPROFILE%\.devgraft\bin` on Windows.
-- Prints a three-line confirmation and exits 0.
-
-Run it twice and nothing changes: pointer lines are matched whole-line before any write.
-
 ## Optional local fine-tuning
 
 
@@ -948,6 +926,33 @@ python3 finetune/generate_dataset.py --out devgraft_sft.jsonl
 
 It emits one JSONL row per pillar, per slash command, and per benchmark before-and-after pair, each as a
 system, user, assistant triple ready for a local LoRA run.
+
+## Live install site
+
+
+The devgraft studio is a single file, `docs/index.html`, with no build step: a Three.js lattice that
+reacts to cursor, scroll, and tool state, a bring-your-own-key workbench, four zero-key demos, a
+guardrail inspector, and an install configurator. Served from GitHub Pages at
+https://lingu17.github.io/Devgraft-/ once Pages is pointed at `main` and the `/docs` folder.
+
+## Verified proof and benchmarks
+
+
+<p align="center">
+  <img src="assets/benchmarks-3d.svg" alt="benchmarks: 87.2 percent fewer tokens, 92 percent fewer function lines, zero hallucinated packages, 6,920+ automated checks" width="100%">
+</p>
+
+Every number below comes from a command in this repository, not an estimate. Hard proof, not a claim.
+
+| Metric | Default AI agent | devgraft | How it was measured |
+| --- | --- | --- | --- |
+| Tokens to answer one repo question | 9,982 (reads 6 files) | 1,276 (top 3 RAG chunks) | 87.2 percent fewer, `benchmarks/before_after.md` |
+| Function length for one real task | 36 lines | 3 lines | 92 percent fewer, 11 inputs, 0 behavior differences |
+| Commit message size | 434 bytes | 51 bytes | 88 percent fewer, same change |
+| Hallucinated packages | unguarded | blocked by Pillar 4 | no install unless in the manifest or registry-verified |
+| Silently dropped Cursor config | common with a frontmatter-free rule file | 0 | valid `.mdc` YAML asserted in 51 sandbox installs |
+| Installer corruption on rerun | not tested | 0 | installer run 10 times per project, pointer lines counted |
+| Automated verification | none | full suite, exit code 0 | `VERIFICATION_REPORT.md` |
 
 ## Verification
 
