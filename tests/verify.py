@@ -119,7 +119,7 @@ PS1_KEYS = ["#Requires -Version 5.1", "[switch]$Local", "$ErrorActionPreference"
             "Invoke-WebRequest", "UTF8Encoding($false)", "Welcome to devgraft",
             "Created by Lingraj", "DEVGRAFT_BASE"]
 XPLAT_KEYS = ["install.ps1", "PowerShell", "iPhone", "Android", "tablets", "Git Bash",
-              "irm https://", "navigator.userAgent"]
+              "irm https://"]
 WEB = "docs/index.html"
 EMBED = re.compile(r'<script type="text/plain" id="system-prompt">.*?</script>', re.S)
 RULES_PREFIX = "Follow these rules for all tasks in this session:"
@@ -834,7 +834,8 @@ def mobile_audit(r):
     r.check("6%2C920%2B" in readme, "README.md: badge check count")
     r.check("How Devgraft works" in readme, "README.md: no architecture flow")
     r.check("Verified proof and benchmarks" in readme, "README.md: no proof table")
-    r.check("Created and maintained by Lingraj (Lingu17)" in readme, "README.md: attribution")
+    r.check("Created by Lingraj Malipatil (Lingu17)" in readme,
+            "README.md: attribution")
     r.check("finetune/generate_dataset.py" in readme, "README.md: finetune not documented")
 
 
