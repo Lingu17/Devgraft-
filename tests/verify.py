@@ -2558,6 +2558,9 @@ GW_TOOLS = ["claude", "codex", "cursor", "cline", "copilot", "opencode", "gemini
 DASH = ["dashboard/index.html", "dashboard/app.js"]
 
 
+DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
 def parse(head, raw):
     """A route may answer html or an empty 202; only json is decoded."""
     text = raw.decode("utf-8", "replace")
@@ -2578,7 +2581,7 @@ def http(port, path, body=None, headers=None, method=""):
     for key, val in (headers or {}).items():
         req.add_header(key, val)
     try:
-        with urllib.request.urlopen(req, timeout=20) as res:
+        with DIRECT.open(req, timeout=20) as res:
             return res.status, dict(res.headers), parse(res.headers, res.read())
     except urllib.error.HTTPError as err:
         return err.code, dict(err.headers), parse(err.headers, err.read())
@@ -2602,15 +2605,18 @@ def boot(work):
                 "DEVGRAFT_NO_SYNC": "1", "DEVGRAFT_HOME": os.path.join(home, ".devgraft")})
     proc = subprocess.Popen([sys.executable, "-u", "-c", script], cwd=cwd, env=env,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    note = "ports file never appeared"
     for _ in range(120):
         if os.path.isfile(ports):
             port = json.loads(read(ports))["gateway"]
-            if http(port, "/healthz")[0] == 200:
+            code, _, body = http(port, "/healthz")
+            if code == 200:
                 return proc, port, cwd, home, seen, ""
+            note = "port %d answered %d: %s" % (port, code, json.dumps(body)[:120])
         if proc.poll() is not None:
             break
         time.sleep(0.25)
-    return proc, 0, cwd, home, seen, why(proc, stages)
+    return proc, 0, cwd, home, seen, "%s | %s" % (note, why(proc, stages))
 
 
 def why(proc, stages):

@@ -9,6 +9,8 @@ from devgraft import connectors, store
 
 TIMEOUT = 3
 CHECKS = []
+# urllib reads the system proxy on macOS, which sends even a loopback call through it.
+DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
 def line(ok, label, detail=""):
@@ -31,7 +33,7 @@ def port_open(port):
 
 def health(port):
     try:
-        with urllib.request.urlopen("http://127.0.0.1:%d/healthz" % port, timeout=TIMEOUT) as res:
+        with DIRECT.open("http://127.0.0.1:%d/healthz" % port, timeout=TIMEOUT) as res:
             return json.loads(res.read().decode("utf-8"))
     except (urllib.error.URLError, OSError, ValueError):
         return {}
