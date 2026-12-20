@@ -700,6 +700,12 @@ def site_readme_parity(r):
                 % count)
 
 
+def same_path(target, book):
+    """Compare resolved, case-folded paths: Windows shortens and macOS prefixes /private."""
+    want = os.path.normcase(os.path.realpath(target))
+    return any(os.path.normcase(os.path.realpath(k)) == want for k in book)
+
+
 def stale_followups(r, script, repo, home, env):
     write_file(repo, "app.py", "def charge(n):\n    return n * 100\n")
     run([sys.executable, script, repo], cwd=repo, env=env)
@@ -723,7 +729,9 @@ def stale_untracked(r, script, repo, env):
 
 def stale_pruning(r, script, home, env):
     """A ledger that never forgets a deleted repo grows in the user's home forever."""
-    gone = tempfile.mkdtemp(prefix="dg-gone-")
+    # verify_edit resolves its root, and on macOS /var is a symlink to /private/var,
+    # so the ledger key is the real path rather than the one mkdtemp handed back.
+    gone = os.path.realpath(tempfile.mkdtemp(prefix="dg-gone-"))
     write_file(gone, "m.py", "x = 1\n")
     os.makedirs(os.path.join(gone, "tests"), exist_ok=True)
     write_file(gone, os.path.join("tests", "verify.py"), "print('1/1 assertions passed')\n")
@@ -732,11 +740,12 @@ def stale_pruning(r, script, home, env):
         run(cmd, cwd=gone)
     run([sys.executable, script, gone], cwd=gone, env=env)
     ledger = os.path.join(home, "verified.json")
-    r.check(gone in json.loads(read(ledger)), "verify_edit: the second repo was not recorded")
+    r.check(same_path(gone, json.loads(read(ledger))),
+            "verify_edit: the second repo was not recorded")
     shutil.rmtree(gone, ignore_errors=True)
     run([sys.executable, script, "--status"], cwd=os.getcwd(), env=env)
-    book = json.loads(read(ledger))
-    r.check(gone in book, "verify_edit: --status should not rewrite the ledger")
+    r.check(same_path(gone, json.loads(read(ledger))),
+            "verify_edit: --status should not rewrite the ledger")
 
 
 def stale_shape(r):
@@ -969,7 +978,7 @@ def mobile_audit(r):
     readme = read(os.path.join(ROOT, "README.md"))
     for key in XPLAT_KEYS:
         r.check(key in readme, "README.md: missing cross-platform key %s" % key)
-    r.check("7%2C150%2B" in readme, "README.md: badge check count")
+    r.check("7%2C100%2B" in readme, "README.md: badge check count")
     r.check("How Devgraft works" in readme, "README.md: no architecture flow")
     r.check("Verified proof and benchmarks" in readme, "README.md: no proof table")
     r.check("Created by Lingraj Malipatil (Lingu17)" in readme,
@@ -2508,7 +2517,7 @@ def v6_offload_docs(r):
                 "devgraft_context_pack", "devgraft_recall_lessons", "38 always-on pillars",
                 "57 rules in total", "capped at 78 lines"]:
         r.check(key in readme, "README.md: missing v6 key %s" % key)
-    for key in ["badge/version-v6.0", "badge/pillars-38", "7%2C150%2B"]:
+    for key in ["badge/version-v6.0", "badge/pillars-38", "7%2C100%2B"]:
         r.check(key in readme, "README.md: stale badge %s" % key)
     changelog = read(os.path.join(ROOT, "CHANGELOG.md"))
     r.check("## v6.0.0" in changelog, "CHANGELOG.md: no v6.0.0 entry")

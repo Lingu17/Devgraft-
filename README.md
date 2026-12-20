@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/commands-19-e58a3c?style=flat-square" alt="19 commands">
   <img src="https://img.shields.io/badge/MCP-ready-b0500f?style=flat-square" alt="MCP ready">
   <img src="https://img.shields.io/badge/dependencies-zero-b0500f?style=flat-square" alt="zero dependencies">
-  <img src="https://img.shields.io/badge/verified%20checks-7%2C150%2B-b0500f?style=flat-square" alt="7,150+ verified checks">
+  <img src="https://img.shields.io/badge/verified%20checks-7%2C100%2B-b0500f?style=flat-square" alt="7,100+ verified checks">
   <img src="https://img.shields.io/badge/license-MIT-5d575e?style=flat-square" alt="MIT license">
 </p>
 
@@ -1004,7 +1004,7 @@ Pages pointed at `main` and the `/docs` folder.
 
 
 <p align="center">
-  <img src="assets/benchmarks-3d.svg" alt="benchmarks: 87.2 percent fewer tokens, 92 percent fewer function lines, zero hallucinated packages, 7,150+ automated checks" width="100%">
+  <img src="assets/benchmarks-3d.svg" alt="benchmarks: 87.2 percent fewer tokens, 92 percent fewer function lines, zero hallucinated packages, 7,100+ automated checks" width="100%">
 </p>
 
 Every number below comes from a command in this repository, not an estimate. Hard proof, not a claim.
