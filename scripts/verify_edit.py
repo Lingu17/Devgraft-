@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Guard, signature oracle, then the repo's own suite twice in a row. Pillar 33 in executable form."""
-import subprocess, sys
+import hashlib, json, os, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+HOME = Path(os.environ.get("DEVGRAFT_HOME") or (Path.home() / ".devgraft"))
+LEDGER = HOME / "verified.json"
 
 RUNNERS = [
     ("tests/verify.py", [sys.executable, "tests/verify.py"]),
@@ -13,6 +15,81 @@ RUNNERS = [
     ("go.mod", ["go", "test", "./..."]),
     ("Cargo.toml", ["cargo", "test", "--quiet"]),
 ]
+
+
+def digest(path):
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+    except OSError:
+        return None
+
+
+SOURCE = {".py", ".js", ".ts", ".tsx", ".jsx", ".go", ".rs", ".java", ".rb", ".sh", ".ps1",
+          ".toml", ".cfg", ".ini", ".json", ".yml", ".yaml", ".sql"}
+
+
+def tested_files(root, paths):
+    """A suite can import anything tracked, so the pass is a claim about all of it.
+
+    Binding only to the files that happened to be dirty misses the case this exists for: a
+    clean tree, a pass, then an edit to a file the suite covers but nobody had touched yet.
+    """
+    tracked = run(["git", "ls-files"], root)[1].split()
+    names = {}
+    for rel in tracked:
+        if Path(rel).suffix.lower() not in SOURCE:
+            continue
+        candidate = root / rel
+        if candidate.is_file():
+            names[rel] = digest(candidate)
+    for rel in paths:
+        candidate = (root / rel)
+        if candidate.is_file():
+            names[str(Path(rel))] = digest(candidate)
+    for marker, _ in RUNNERS:
+        if (root / marker).is_file():
+            names[marker] = digest(root / marker)
+    return names
+
+
+def record(root, marker, files):
+    HOME.mkdir(parents=True, exist_ok=True)
+    book = {}
+    if LEDGER.exists():
+        try:
+            book = json.loads(LEDGER.read_text())
+        except ValueError:
+            book = {}
+    book[str(root)] = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                       "runner": marker, "files": files}
+    LEDGER.write_text(json.dumps(book, indent=2, sort_keys=True) + "\n")
+    return book[str(root)]
+
+
+def status(root):
+    """A pass is a claim about bytes. Once they change, it is history, not proof."""
+    if not LEDGER.exists():
+        print("verify: no recorded pass for %s" % root)
+        return 1
+    try:
+        entry = json.loads(LEDGER.read_text()).get(str(root))
+    except ValueError:
+        entry = None
+    if not entry:
+        print("verify: no recorded pass for %s" % root)
+        return 1
+    moved = [rel for rel, was in sorted(entry["files"].items())
+             if digest(root / rel) != was]
+    gone = [rel for rel in moved if not (root / rel).is_file()]
+    if moved:
+        print("STALE: the recorded pass no longer describes this tree.")
+        for rel in moved:
+            print("  %s since the pass: %s" % ("deleted" if rel in gone else "changed", rel))
+        print("It was taken at %s. Re-run the suite before citing it." % entry["utc"])
+        return 1
+    print("VERIFIED at %s | %d source file(s) unchanged since the pass"
+          % (entry["utc"], len(entry["files"])))
+    return 0
 
 
 def pick_runner(root):
@@ -54,7 +131,7 @@ def oracle(root, paths):
     return code
 
 
-def twice(root, marker, cmd):
+def twice(root, marker, cmd, files):
     print("test runner: %s -> %s" % (marker, " ".join(cmd)))
     for attempt in (1, 2):
         code, text = run(cmd, root)
@@ -62,12 +139,17 @@ def twice(root, marker, cmd):
         if code != 0:
             print(tail(text, 8))
             return code
+    entry = record(root, marker, files)
     print("2x verification passed: the suite reproduced a clean run twice")
+    print("verified %s | %d source file(s) stamped | re-check with verify_edit.py --status"
+          % (entry["utc"], len(files)))
     return 0
 
 
 def main(argv):
     args = [a for a in argv[1:] if not a.startswith("-")]
+    if "--status" in argv[1:]:
+        return status(Path(args[0]).resolve() if args else Path.cwd())
     root = Path(args[0]).resolve() if args and Path(args[0]).is_dir() else Path.cwd()
     paths = args if args and not Path(args[0]).is_dir() else []
     code = guard(root, paths)
@@ -82,7 +164,7 @@ def main(argv):
     if not cmd:
         print("verify: no test runner found, guard passed")
         return 0
-    return twice(root, marker, cmd)
+    return twice(root, marker, cmd, tested_files(root, paths))
 
 
 if __name__ == "__main__":

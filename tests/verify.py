@@ -700,6 +700,54 @@ def site_readme_parity(r):
                 % count)
 
 
+def stale_shape(r):
+    """The gate has to record what it tested, and bind to the tree rather than the diff."""
+    text = read(os.path.join(ROOT, "scripts", "verify_edit.py"))
+    for key in ("--status", "verified.json", "hashlib", "def tested_files", "def status"):
+        r.check(key in text, "verify_edit.py: missing %s" % key)
+    r.check('"ls-files"' in text,
+            "verify_edit.py: binds to dirty files only, which misses a clean-tree pass")
+
+
+def stale_proof(r):
+    """A recorded pass must stop counting the moment a tracked source file changes."""
+    stale_shape(r)
+    script = os.path.join(ROOT, "scripts", "verify_edit.py")
+    home = tempfile.mkdtemp(prefix="dg-stale-")
+    repo = tempfile.mkdtemp(prefix="dg-repo-")
+    try:
+        write_file(repo, "app.py", "def charge(n):\n    return n * 100\n")
+        os.makedirs(os.path.join(repo, "tests"), exist_ok=True)
+        write_file(repo, os.path.join("tests", "verify.py"),
+                   "import sys\nsys.path.insert(0, '.')\nfrom app import charge\n"
+                   "assert charge(2) == 200\nprint('1/1 assertions passed')\n")
+        for cmd in (["git", "init", "-q", "."], ["git", "add", "-A"],
+                    ["git", "-c", "user.email=t@t", "-c", "user.name=t",
+                     "commit", "-qm", "init"]):
+            run(cmd, cwd=repo)
+        env = {"DEVGRAFT_HOME": home}
+        first = run([sys.executable, script, repo], cwd=repo, env=env)
+        r.check(first.returncode == 0, "verify_edit: a clean tree did not pass")
+        r.check("source file(s) stamped" in first.stdout,
+                "verify_edit: the pass was not stamped with what it tested")
+        ok = run([sys.executable, script, repo, "--status"], cwd=repo, env=env)
+        r.check(ok.returncode == 0, "verify_edit: an unchanged tree reads as stale")
+        r.check("VERIFIED" in ok.stdout, "verify_edit: no verified status")
+        # The case this exists for: a file nobody had touched when the suite passed.
+        write_file(repo, "app.py",
+                   "def charge(n, currency='usd'):\n    return n * 100\n")
+        after = run([sys.executable, script, repo, "--status"], cwd=repo, env=env)
+        r.check(after.returncode != 0,
+                "verify_edit: a stale pass still exits zero and can be cited as proof")
+        r.check("STALE" in after.stdout, "verify_edit: a stale pass is not named stale")
+        r.check("app.py" in after.stdout,
+                "verify_edit: stale output does not name the file that changed")
+        r.check("VERIFIED" not in after.stdout, "verify_edit: still reports verified")
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+        shutil.rmtree(repo, ignore_errors=True)
+
+
 def no_fetch_prompts(r):
     for rel in ("README.md", WEB, "SYSTEM_PROMPT.md"):
         text = read(os.path.join(ROOT, rel))
@@ -3533,6 +3581,8 @@ def edge_audit(r):
     r.link("worker protocol", "initialize, prompts, tools and sse round-tripped",
            lambda: worker_rpc(r))
     r.link("desktop bundle", "dist/devgraft.mcpb builds and opens", lambda: bundle(r))
+    r.link("stale proof", "a recorded pass stops counting once a tracked file changes",
+           lambda: stale_proof(r))
     r.link("live endpoint", "one url across the site, the registry and the bundle",
            lambda: endpoint(r))
     r.link("directory files", "server.json, privacy, terms and wrangler", lambda: policies(r))

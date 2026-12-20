@@ -132,7 +132,9 @@ export function instructions() {
       "command and its real output. If you could not run it, say so plainly. Never delete or " +
       "weaken a test to make a suite pass, never return a canned value to make a caller happy, " +
       "and never swallow an error. Reproduce a bug before fixing it. Re-run a newly fixed test " +
-      "a second time, because a pass that does not repeat is a race, not a fix.",
+      "a second time, because a pass that does not repeat is a race, not a fix. A pass " +
+      "describes the files it ran against: once any of them changes it is history, not proof, " +
+      "so re-run before citing it.",
     "SCOPE. Ask before touching more than two files. Pin exact dependency versions, and never " +
       "add a package you have not confirmed exists. Before renaming any field, column or " +
       "variable, find its consumers. Prefer additive schema changes, and attach a rollback step " +

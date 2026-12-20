@@ -751,6 +751,21 @@ before any final output, and fix what it finds rather than narrating it.
    error path exits non-zero, but only when a caller outside the change still depends on the old shape.
 3. The test suite runs twice. A pass that does not reproduce is a race condition, not a fix.
 
+A pass is recorded against the files it ran. Every tracked source file is hashed and stamped into
+`~/.devgraft/verified.json`, and `python3 scripts/verify_edit.py --status` recomputes them, exiting
+non-zero if any changed:
+
+```text
+STALE: the recorded pass no longer describes this tree.
+  changed since the pass: app/service.py
+It was taken at 2026-12-20T14:48:45Z. Re-run the suite before citing it.
+```
+
+Without that stamp a green result is a free-floating sentence in the context window. It is also the
+shortest line a test run produces, so context compression keeps it while trimming the output around
+it, and an agent that edits a file afterwards can still cite the pass as proof. Binding the claim to
+the bytes gives it an expiry condition.
+
 The oracle is the part most tools skip. Renaming an argument is a two-character edit that passes every
 linter and breaks every caller, and it is exactly the change an agent makes without looking.
 
