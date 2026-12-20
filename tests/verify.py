@@ -1855,7 +1855,10 @@ def breaker_strikes(r):
         return
     repo = os.path.realpath(tempfile.mkdtemp(prefix="dg-brk-"))
     home = os.path.realpath(tempfile.mkdtemp(prefix="dg-brkhome-"))
+    # The pivot reaches the network, so the default run is offline and deterministic.
     env = {"DEVGRAFT_HOME": home}
+    if not os.environ.get("DEVGRAFT_LIVE_TESTS"):
+        env["DEVGRAFT_OFFLINE"] = "1"
     hit = ["--cmd", "npm test", "--file", "app.py"]
     one = run([sys.executable, script, "record"] + hit + ["--error", "ValueError: bad"],
               cwd=repo, env=env)
@@ -1868,6 +1871,8 @@ def breaker_strikes(r):
             % two.returncode)
     r.check("BLOCKED" in two.stdout, "breaker: the ban was not stated")
     r.check("STRIKE 2/2" in two.stdout, "breaker: the second strike was not counted")
+    r.check("research is offline" in two.stdout or "evidence item" in two.stdout,
+            "breaker: the ban offered no pivot")
     breaker_escapes(r, script, repo, home, env, hit)
     breaker_prunes(r, script, home, env)
     shutil.rmtree(repo, ignore_errors=True)
@@ -2033,6 +2038,153 @@ def tx_gates(r):
     tx_rolls_back(r, script, env)
     tx_refuses(r, script, env)
     shutil.rmtree(home, ignore_errors=True)
+
+
+def prefix_payload(stamp, tools):
+    rules = ("Rules line one.\nGenerated at %s\n7,226 assertions passed\n"
+             "Rules line two." % stamp)
+    return {"messages": [{"role": "system", "content": rules},
+                         {"role": "user", "content": "hello"}],
+            "tools": [dict(t) for t in tools]}
+
+
+def prefix_stability(r, proxy):
+    """Two turns differing only in a timestamp must present the provider the same prefix."""
+    proxy.PREFIX.update({"hash": "", "hits": 0, "misses": 0})
+    tools = [{"function": {"name": "zebra"}}, {"function": {"name": "alpha"}}]
+    first = proxy.stabilize_prefix(prefix_payload("2026-12-20T17:00:00Z", tools))
+    second = proxy.stabilize_prefix(prefix_payload("2026-12-20T18:45:11Z", list(reversed(tools))))
+    head, tail = first["messages"][0]["content"], second["messages"][0]["content"]
+    r.check(head == tail, "proxy: the system prefix moved between turns")
+    r.check("2026-12-20T" not in head, "proxy: a timestamp is still inside the cached prefix")
+    r.check("assertions" not in head, "proxy: a changing count is still inside the prefix")
+    r.check("Rules line one." in head and "Rules line two." in head,
+            "proxy: stabilising the prefix dropped a real rule")
+    names = [proxy.tool_name(tool) for tool in second["tools"]]
+    r.check(names == sorted(names), "proxy: tool definitions are not in a fixed order")
+    r.check(names == [proxy.tool_name(tool) for tool in first["tools"]],
+            "proxy: a reordered tool list produced a different prefix")
+    stats = proxy.prefix_stats()
+    r.check(stats["hits"] == 1 and stats["misses"] == 1,
+            "proxy: prefix counters read %r" % stats)
+    prefix_hoists(r, proxy, second)
+
+
+def prefix_hoists(r, proxy, payload):
+    """A hoisted fact has to survive, or stabilising the prefix is just losing information."""
+    note = payload["messages"][-1]["content"]
+    r.check("[session:" in note, "proxy: the volatile lines were dropped, not hoisted")
+    r.check("2026-12-20T18:45:11Z" in note, "proxy: the live timestamp never reached the turn")
+    r.check(note.startswith("hello"), "proxy: the user's own text was displaced by the note")
+    r.check("prefix" in read(os.path.join(ROOT, "devgraft", "gateway.py")),
+            "gateway: the prefix counters are not exposed in the status JSON")
+    plain = proxy.stabilize_prefix({"messages": [{"role": "user", "content": "hi"}]})
+    r.check(plain["messages"][0]["content"] == "hi",
+            "proxy: a payload with no system block was altered")
+
+
+def mask_messages(big):
+    return [{"role": "user", "content": "fix the retry bug"},
+            {"role": "tool", "tool_call_id": "1",
+             "content": "contents of app/service.py:\n" + big},
+            {"role": "assistant", "tool_calls": [{"function": {
+                "name": "edit_file", "arguments": '{"path": "app/service.py"}'}}]},
+            {"role": "tool", "tool_call_id": "2",
+             "content": "contents of app/service.py after the edit:\n" + big},
+            {"role": "tool", "tool_call_id": "3",
+             "content": "contents of app/other.py:\n" + big}]
+
+
+def mask_stale(r, proxy):
+    """An old view of a file the model has since rewritten is noise it can act on wrongly."""
+    big = "def charge(n):\n    return n * 100\n" * 40
+    msgs = mask_messages(big)
+    before = len(msgs[1]["content"])
+    out, saved = proxy.mask_stale_observations(msgs)
+    r.check(out[1]["content"].startswith("[masked: stale read of app/service.py"),
+            "proxy: the superseded read was not masked")
+    r.check(len(out[3]["content"]) > MASK_FLOOR,
+            "proxy: the read taken after the edit was masked too")
+    r.check(len(out[4]["content"]) > MASK_FLOOR,
+            "proxy: an untouched file's read was masked")
+    r.check(saved == before - len(out[1]["content"]),
+            "proxy: chars_saved %d does not match what was removed" % saved)
+    r.check(saved > 1000, "proxy: masking saved only %d chars" % saved)
+    r.check(len(msgs[1]["content"]) == before, "proxy: the input list was mutated in place")
+    r.check(msgs is not out, "proxy: masking returned the same list object")
+    mask_limits(r, proxy, big)
+
+
+def mask_limits(r, proxy, big):
+    """Two things stay whatever happens: a short read, and this turn's traceback."""
+    short = [{"role": "tool", "tool_call_id": "1", "content": "app/service.py: ok"},
+             {"role": "assistant", "tool_calls": [{"function": {
+                 "name": "write_file", "arguments": '{"path": "app/service.py"}'}}]}]
+    out, saved = proxy.mask_stale_observations(short)
+    r.check(saved == 0 and out[0]["content"] == "app/service.py: ok",
+            "proxy: a read under the size floor was masked")
+    trace = [{"role": "tool", "tool_call_id": "1",
+              "content": "app/service.py read\n" + big},
+             {"role": "assistant", "tool_calls": [{"function": {
+                 "name": "edit_file", "arguments": '{"path": "app/service.py"}'}}]},
+             {"role": "user", "content": "it broke"},
+             {"role": "tool", "tool_call_id": "2",
+              "content": "Traceback (most recent call last):\n"
+                         "  File \"app/service.py\", line 3, in charge\n" + big}]
+    out, _ = proxy.mask_stale_observations(trace)
+    r.check("Traceback" in out[3]["content"],
+            "proxy: this turn's traceback was masked away")
+    r.check(out[0]["content"].startswith("[masked:"),
+            "proxy: the stale read before the edit survived")
+
+
+class Net(object):
+    """Records every non-loopback connect this process makes, so offline is measured.
+
+    It covers this process only. Subprocesses are held offline by env instead, which is
+    why the breaker's pivot is gated rather than trusted.
+    """
+
+    def __init__(self):
+        self.calls = []
+
+    def install(self):
+        real = socket.socket.connect
+
+        def guarded(sock, address, *rest):
+            host = str(address[0]) if isinstance(address, tuple) else ""
+            if host and not host.startswith(("127.", "::1", "localhost", "0.0.0.0")):
+                self.calls.append(host)
+            return real(sock, address, *rest)
+
+        socket.socket.connect = guarded
+        return self
+
+
+NET = Net()
+
+
+def offline_default(r):
+    """A suite that needs the internet is a suite that fails for reasons unrelated to code."""
+    text = read(os.path.join(ROOT, "tests", "verify.py"))
+    r.check("DEVGRAFT_LIVE_TESTS" in text, "verify.py: no opt-in flag for live network tests")
+    r.check("DEVGRAFT_OFFLINE" in text, "verify.py: the research pivot is not pinned offline")
+    breaker = read(os.path.join(ROOT, "scripts", "breaker.py"))
+    r.check('os.environ.get("DEVGRAFT_OFFLINE")' in breaker,
+            "breaker.py: the research pivot ignores the offline flag")
+    if not os.environ.get("DEVGRAFT_LIVE_TESTS"):
+        r.check(NET.calls == [], "verify.py: this run reached %s" % ", ".join(NET.calls[:4]))
+
+
+def proxy_diet(r):
+    script = os.path.join(ROOT, "devgraft", "proxy.py")
+    if not r.check(os.path.isfile(script), "devgraft/proxy.py is missing"):
+        return
+    sys.path.insert(0, ROOT)
+    from devgraft import proxy
+    prefix_stability(r, proxy)
+    mask_stale(r, proxy)
+    offline_default(r)
 
 
 def cli_dashboard(r, work, env, cli):
@@ -3688,6 +3840,7 @@ process.stdout.write(JSON.stringify(out));
 """
 POLICIES = ["PRIVACY.md", "TERMS.md", "server.json", "mcpb/manifest.json",
             "cloudflare/wrangler.toml"]
+MASK_FLOOR = 300
 PROSE_FILES = ["README.md", "PRIVACY.md", "TERMS.md", WEB]
 
 
@@ -3974,6 +4127,8 @@ def edge_audit(r):
            lambda: timeout_radar(r))
     r.link("stale proof", "a recorded pass stops counting once a tracked file changes",
            lambda: stale_proof(r))
+    r.link("prompt diet", "a cacheable prefix and no superseded file reads",
+           lambda: proxy_diet(r))
     r.link("transaction", "a blocked edit leaves the main tree byte-identical",
            lambda: tx_gates(r))
     r.link("circuit breaker", "a second identical failure bans the strategy and pivots",
@@ -4028,6 +4183,7 @@ def write_report(r, secs):
 
 
 def main():
+    NET.install()
     r = Report()
     t0 = time.time()
     work = os.path.realpath(tempfile.mkdtemp(prefix="devgraft_verify_"))

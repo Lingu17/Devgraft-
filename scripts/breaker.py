@@ -88,7 +88,7 @@ def prune(cx):
 def pivot(cmd, err):
     """Banning an approach is only half the move: the other half is finding another one."""
     script = ROOT / "scripts" / "research.py"
-    if script.exists():
+    if script.exists() and not os.environ.get("DEVGRAFT_OFFLINE"):
         done = subprocess.run([sys.executable, str(script), "query",
                                "%s %s" % (error_class(err), cmd)],
                               capture_output=True, text=True)

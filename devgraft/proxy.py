@@ -1,4 +1,5 @@
 """Transparent proxy: inject the rules, compress context, redact secrets, route with fallback."""
+import hashlib
 import json
 import re
 import time
@@ -11,6 +12,21 @@ TIMEOUT = 120
 KEEP_HEAD = 1200
 KEEP_TAIL = 600
 LOG_LINES = 15
+MIN_MASK = 300
+MASK = "[masked: stale read of %s - file was edited later in this session]"
+EDIT_VERBS = ("edit", "write", "replace", "patch", "create_file", "str_replace", "apply_diff")
+PATH_RX = re.compile(r"\b[\w.-]+(?:/[\w.-]+)+\.[A-Za-z0-9]{1,6}\b")
+TRACE = re.compile(r"Traceback \(most recent call last\)|^\s*File \".+\", line \d+", re.M)
+# Anything that changes between turns moves the first differing byte earlier and throws
+# away the provider's cached prefix, so these lines travel with the user turn instead.
+VOLATILE = [
+    re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}"),
+    re.compile(r"\b[\d,]{1,12}\s+(?:assertions?|files?|checks?|tests?|findings?)\b", re.I),
+    re.compile(r"\b(?:request|req|trace|session|correlation)[-_ ]?id\b\s*[:=]", re.I),
+    re.compile(r"\b[0-9a-f]{32,}\b", re.I),
+]
+# In memory only. The hash is of the rules and tool list, never of anything a user typed.
+PREFIX = {"hash": "", "hits": 0, "misses": 0}
 SECRETS = [
     ("aws access key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("provider api key", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}")),
@@ -102,6 +118,154 @@ def compress(messages):
             continue
         last = sig
         out.append(msg)
+    return out, saved
+
+
+def prefix_stats():
+    return dict(PREFIX)
+
+
+def tool_name(tool):
+    """Tool lists arrive in two shapes; both carry the name that fixes the sort order."""
+    if not isinstance(tool, dict):
+        return ""
+    fn = tool.get("function")
+    if isinstance(fn, dict) and fn.get("name"):
+        return str(fn["name"])
+    return str(tool.get("name") or "")
+
+
+def split_system(text):
+    """Keep the stable rules, hand back the lines that would move the cache boundary."""
+    keep, moved = [], []
+    for line in (text or "").split("\n"):
+        (moved if any(rx.search(line) for rx in VOLATILE) else keep).append(line)
+    return "\n".join(keep).strip(), [line.strip() for line in moved if line.strip()]
+
+
+def attach(messages, notes):
+    """Volatile facts still matter, so they ride the newest user turn rather than vanish."""
+    if not notes:
+        return messages
+    out = list(messages)
+    note = "[session: %s]" % "; ".join(notes)
+    for idx in range(len(out) - 1, -1, -1):
+        msg = out[idx]
+        if isinstance(msg, dict) and msg.get("role") == "user" \
+                and isinstance(msg.get("content"), str):
+            out[idx] = dict(msg, content=(msg["content"] + "\n\n" + note).strip())
+            return out
+    return out + [{"role": "user", "content": note}]
+
+
+def record_prefix(system, tools):
+    """A hit means the bytes a provider would cache are the ones it already holds."""
+    blob = json.dumps({"system": system, "tools": tools}, sort_keys=True, default=str)
+    digest = hashlib.sha256(blob.encode("utf-8")).hexdigest()
+    if PREFIX["hash"] == digest:
+        PREFIX["hits"] += 1
+    else:
+        PREFIX["misses"] += 1
+    PREFIX["hash"] = digest
+    return digest
+
+
+def stabilize_prefix(payload):
+    """Static rules, then tools in a fixed order, then the conversation.
+
+    A provider caches a prompt only up to its first changing byte. A timestamp in the
+    system block or a tool list in dict order therefore costs the whole prefix, every turn.
+    """
+    msgs = list(payload.get("messages") or [])
+    fixed, rest, notes = [], [], []
+    for msg in msgs:
+        if not (isinstance(msg, dict) and msg.get("role") == "system"):
+            rest.append(msg)
+            continue
+        body = msg.get("content")
+        if isinstance(body, str):
+            kept, moved = split_system(body)
+            notes += moved
+            msg = dict(msg, content=kept)
+        fixed.append(msg)
+    out = dict(payload, messages=fixed + attach(rest, notes))
+    if isinstance(out.get("tools"), list):
+        out["tools"] = sorted(out["tools"], key=tool_name)
+    record_prefix(fixed, out.get("tools"))
+    return out
+
+
+def flat(msg):
+    body = msg.get("content")
+    if isinstance(body, str):
+        return body
+    return json.dumps(body, default=str) if body is not None else ""
+
+
+def surface(msg):
+    """What the message claims to be doing: the tool it called, or how its text opens."""
+    calls = msg.get("tool_calls") or msg.get("tool_call") or []
+    name = msg.get("name") or ""
+    return (json.dumps(calls, default=str) + " " + str(name) + " " + flat(msg)[:400]).lower()
+
+
+def is_output(msg):
+    role = msg.get("role")
+    if role == "tool" or msg.get("tool_call_id"):
+        return True
+    body = msg.get("content")
+    return isinstance(body, list) and any(
+        isinstance(b, dict) and b.get("type") == "tool_result" for b in body)
+
+
+def edited_paths(msg):
+    """Heuristic by necessity: tool names vary by client, so the verb and path are read."""
+    head = surface(msg)
+    if not any(verb in head for verb in EDIT_VERBS):
+        return set()
+    return {m.group(0) for m in PATH_RX.finditer(head)}
+
+
+def last_user(messages):
+    for idx in range(len(messages) - 1, -1, -1):
+        if isinstance(messages[idx], dict) and messages[idx].get("role") == "user":
+            return idx
+    return len(messages)
+
+
+def stale_path(msg, idx, edits):
+    """A read is stale when the file it quotes was written after it was taken."""
+    if not (isinstance(msg, dict) and is_output(msg)):
+        return None
+    body = flat(msg)
+    if len(body) <= MIN_MASK:
+        return None
+    for rel in sorted({m.group(0) for m in PATH_RX.finditer(body)}):
+        if edits.get(rel, -1) > idx:
+            return rel
+    return None
+
+
+def mask_stale_observations(messages):
+    """Replace superseded file reads with one line. Returns a new list and chars saved.
+
+    A read taken after the last write to that path is never touched, so the newest view
+    of a file always survives; only the versions the model can no longer act on go.
+    """
+    msgs = list(messages or [])
+    edits = {}
+    for idx, msg in enumerate(msgs):
+        if isinstance(msg, dict):
+            for rel in edited_paths(msg):
+                edits[rel] = idx
+    cut, out, saved = last_user(msgs), [], 0
+    for idx, msg in enumerate(msgs):
+        rel = stale_path(msg, idx, edits)
+        if rel is None or (idx >= cut and TRACE.search(flat(msg))):
+            out.append(msg)
+            continue
+        saved += len(flat(msg)) - len(MASK % rel)
+        out.append(dict(msg, content=MASK % rel))
     return out, saved
 
 
@@ -199,11 +363,12 @@ def relay(payload, inbound):
     cfg = store.config()
     rails = cfg["guardrails"]
     msgs = payload.get("messages") or []
+    saved = 0
     if rails.get("code_diet"):
-        msgs, saved = compress(msgs)
-    else:
-        saved = 0
-    payload = dict(payload, messages=inject(msgs, rails))
+        msgs, saved = mask_stale_observations(msgs)
+        msgs, shrunk = compress(msgs)
+        saved += shrunk
+    payload = stabilize_prefix(dict(payload, messages=inject(msgs, rails)))
     blocked = 0
     if rails.get("redact"):
         payload, blocked = scrub(payload)

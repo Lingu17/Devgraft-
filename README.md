@@ -718,6 +718,30 @@ in a file rather than in the conversation is the point: the ban survives a compa
 or an agent that has forgotten it already tried. A ledger that cannot be read is reported rather than
 reset, because a silent reset forgets every ban it held.
 
+Two passes in `devgraft/proxy.py` cut what reaches the provider at all.
+
+The first keeps the prompt cacheable. A provider caches a prompt only as far as its first
+changing byte, so a timestamp inside the system block, or a tool list in dictionary order,
+throws the whole prefix away every turn. `stabilize_prefix` puts the static rules first,
+sorts tool definitions by name, and leaves the conversation last. Volatile lines, meaning ISO
+timestamps, changing counts and request ids, are lifted out of the system block and ride a
+compact `[session: ...]` note on the newest user turn, so the fact survives without moving the
+cache boundary. Two turns differing only in a timestamp produce a byte-identical prefix. The
+hit and miss counters live in memory and appear in the status JSON; nothing a user typed is
+hashed or written to disk.
+
+The second drops views of files that no longer exist. `mask_stale_observations` finds reads
+taken before a later write to the same path and replaces them with one line:
+
+```text
+[masked: stale read of app/service.py - file was edited later in this session]
+```
+
+A read taken after the last write is never touched, so the newest view of a file always
+survives, and a traceback from the current turn is left alone. On a four-message exchange
+holding two reads of one file, this removed 1,310 characters, about 31 percent of the payload.
+The saving is counted by the existing token-savings meter.
+
 Edits can also be made somewhere else entirely. `devgraft tx -- <command>` copies `HEAD` into a
 detached git worktree, runs the command there, and puts the result back only once the guard, the
 signature oracle and the verification suite have all passed:

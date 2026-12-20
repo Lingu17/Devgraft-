@@ -70,6 +70,7 @@ def state():
         "version": __version__, "port": store.PORT, "base": connectors.OPENAI_BASE,
         "mcp": connectors.MCP_URL, "uptime": uptime(), "local_key": store.local_key(),
         "guardrails": cfg["guardrails"], "telemetry": store.counters(),
+        "prefix": proxy.prefix_stats(),
         "provider": cfg.get("provider") or (have[0] if have else ""),
         "providers": [{"name": n, "ready": n in have, "free": store.UPSTREAMS[n]["free"],
                        "model": store.model_for(n, cfg), "env": store.UPSTREAMS[n]["env"],
