@@ -76,30 +76,51 @@ def record(root, marker, files):
     return book[str(root)]
 
 
-def status(root):
+def drift(was, now):
+    """Three ways a stamp stops describing a tree: edited, deleted, or newly arrived.
+
+    The third is the quiet one. A file added after the pass is in no stamp at all,
+    so comparing only the stamped names would never notice it.
+    """
+    return (sorted(rel for rel in was if rel in now and now[rel] != was[rel]),
+            sorted(rel for rel in was if rel not in now),
+            sorted(rel for rel in now if rel not in was))
+
+
+def phrase(label, names, cap=8):
+    if not names:
+        return ""
+    extra = "" if len(names) <= cap else " +%d more" % (len(names) - cap)
+    return "%s %s%s" % (label, ", ".join(names[:cap]), extra)
+
+
+def summary(changed, removed, added):
+    parts = [phrase("changed", changed), phrase("added", added), phrase("deleted", removed)]
+    return "; ".join(part for part in parts if part)
+
+
+def status(root, quiet=False):
     """A pass is a claim about bytes. Once they change, it is history, not proof."""
     entry = recorded(root)
     if entry is None:
-        print("verify: no recorded pass for %s" % root)
+        print("STALE: no recorded pass for %s" % root)
         return 1
-    was = entry["files"]
-    now = tested_files(root, [])
-    changed = sorted(rel for rel in was if rel in now and now[rel] != was[rel])
-    removed = sorted(rel for rel in was if rel not in now)
-    # A file added after the pass is not in the stamp at all, which is the quieter hole.
-    added = sorted(rel for rel in now if rel not in was)
+    changed, removed, added = drift(entry["files"], tested_files(root, []))
     if changed or removed or added:
+        if quiet:
+            print("STALE: %s (pass taken %s)" % (summary(changed, removed, added),
+                                                 entry["utc"]))
+            return 1
         print("STALE: the recorded pass no longer describes this tree.")
-        for rel in changed:
-            print("  changed since the pass: %s" % rel)
-        for rel in removed:
-            print("  deleted since the pass: %s" % rel)
-        for rel in added:
-            print("  added since the pass: %s" % rel)
+        for label, names in (("changed", changed), ("deleted", removed), ("added", added)):
+            for rel in names:
+                print("  %s since the pass: %s" % (label, rel))
         print("It was taken at %s. Re-run the suite before citing it." % entry["utc"])
         return 1
+    if quiet:                                  # a hook has nothing to say when it is happy
+        return 0
     print("VERIFIED at %s | %d source file(s) unchanged since the pass"
-          % (entry["utc"], len(was)))
+          % (entry["utc"], len(entry["files"])))
     return 0
 
 
@@ -151,14 +172,23 @@ def oracle(root, paths):
     return code
 
 
-def twice(root, marker, cmd, files):
+def twice(root, marker, cmd, paths):
     print("test runner: %s -> %s" % (marker, " ".join(cmd)))
+    before = tested_files(root, paths)
     for attempt in (1, 2):
         code, text = run(cmd, root)
         print("[run %d/2] exit %d" % (attempt, code))
         if code != 0:
             print(tail(text, 8))
             return code
+    files = tested_files(root, paths)
+    # A suite that writes into its own tree has already invalidated the stamp it is
+    # about to earn: the bytes at the end are not the bytes that were tested.
+    moved = drift(before, files)
+    if any(moved):
+        print("MUTATED: the suite changed the tree it ran against, so nothing was stamped.")
+        print("  %s" % summary(*moved))
+        return 1
     entry = record(root, marker, files)
     print("2x verification passed: the suite reproduced a clean run twice")
     print("verified %s | %d source file(s) stamped | re-check with verify_edit.py --status"
@@ -167,9 +197,11 @@ def twice(root, marker, cmd, files):
 
 
 def main(argv):
-    args = [a for a in argv[1:] if not a.startswith("-")]
-    if "--status" in argv[1:]:
-        return status(Path(args[0]).resolve() if args else Path.cwd())
+    flags = argv[1:]
+    args = [a for a in flags if not a.startswith("-")]
+    quiet = "--quiet" in flags or "--check-only" in flags
+    if quiet or "--status" in flags:
+        return status(Path(args[0]).resolve() if args else Path.cwd(), quiet)
     root = Path(args[0]).resolve() if args and Path(args[0]).is_dir() else Path.cwd()
     paths = args if args and not Path(args[0]).is_dir() else []
     code = guard(root, paths)
@@ -184,7 +216,7 @@ def main(argv):
     if not cmd:
         print("verify: no test runner found, guard passed")
         return 0
-    return twice(root, marker, cmd, tested_files(root, paths))
+    return twice(root, marker, cmd, paths)
 
 
 if __name__ == "__main__":

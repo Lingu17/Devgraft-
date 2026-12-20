@@ -764,6 +764,18 @@ STALE: the recorded pass no longer describes this tree.
 It was taken at 2026-12-20T14:48:45Z. Re-run the suite before citing it.
 ```
 
+The tree is hashed before the first run and again after the second. If the suite writes into the
+files it is testing, the bytes left behind are not the bytes that passed, so the run reports
+`MUTATED` and no stamp is written at all.
+
+For a pre-commit hook or a CI step, `--quiet` (or `--check-only`) says nothing when the stamp still
+holds and exits 0. When it does not, it prints one line and exits 1:
+
+```text
+STALE: changed app/service.py; added helper.py (pass taken 2026-12-20T15:30:16Z)
+```
+
+
 Without that stamp a green result is a free-floating sentence in the context window. It is also the
 shortest line a test run produces, so context compression keeps it while trimming the output around
 it, and an agent that edits a file afterwards can still cite the pass as proof. Binding the claim to

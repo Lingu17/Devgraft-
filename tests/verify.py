@@ -706,11 +706,56 @@ def same_path(target, book):
     return any(os.path.normcase(os.path.realpath(k)) == want for k in book)
 
 
+def seed_repo(prefix, suite):
+    """A throwaway git repo whose whole test suite is one line we control."""
+    root = os.path.realpath(tempfile.mkdtemp(prefix=prefix))
+    write_file(root, "m.py", "x = 1\n")
+    os.makedirs(os.path.join(root, "tests"), exist_ok=True)
+    write_file(root, os.path.join("tests", "verify.py"), suite)
+    for cmd in (["git", "init", "-q", "."], ["git", "add", "-A"],
+                ["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "i"]):
+        run(cmd, cwd=root)
+    return root
+
+
+def stale_mutation(r, script, home, env):
+    """A suite that writes into its own tree never tested the bytes left behind."""
+    repo = seed_repo("dg-mut-", "open('grown.py', 'w').write('y = 2\\n')\n"
+                                "print('1/1 assertions passed')\n")
+    done = run([sys.executable, script, repo], cwd=repo, env=env)
+    out = (done.stdout or "") + (done.stderr or "")
+    r.check(done.returncode != 0, "verify_edit: a suite that mutates its tree should fail")
+    r.check("MUTATED" in out, "verify_edit: the mutated run was not named as such")
+    r.check("grown.py" in out, "verify_edit: the mutation did not name the new file")
+    ledger = os.path.join(home, "verified.json")
+    book = json.loads(read(ledger)) if os.path.exists(ledger) else {}
+    r.check(not same_path(repo, book), "verify_edit: a mutated run must not be stamped")
+    shutil.rmtree(repo, ignore_errors=True)
+
+
+def stale_quiet(r, script, repo, home, env):
+    """The hook mode speaks only when something is wrong, and on one line."""
+    done = run([sys.executable, script, "--quiet", repo], cwd=repo, env=env)
+    out = ((done.stdout or "") + (done.stderr or "")).strip()
+    r.check(done.returncode == 0, "verify_edit: --quiet should pass a fresh stamp")
+    r.check(out == "", "verify_edit: --quiet should stay silent when valid")
+    write_file(repo, "touched.py", "z = 3\n")
+    done = run([sys.executable, script, "--check-only", repo], cwd=repo, env=env)
+    out = ((done.stdout or "") + (done.stderr or "")).strip()
+    r.check(done.returncode == 1, "verify_edit: --check-only should fail a stale tree")
+    r.check(len(out.splitlines()) == 1, "verify_edit: --check-only should print one line")
+    r.check(out.startswith("STALE:") and "touched.py" in out,
+            "verify_edit: the compact line did not name the added file")
+    os.remove(os.path.join(repo, "touched.py"))
+
+
 def stale_followups(r, script, repo, home, env):
     write_file(repo, "app.py", "def charge(n):\n    return n * 100\n")
     run([sys.executable, script, repo], cwd=repo, env=env)
+    stale_quiet(r, script, repo, home, env)
     stale_untracked(r, script, repo, env)
     stale_pruning(r, script, home, env)
+    stale_mutation(r, script, home, env)
 
 
 def stale_untracked(r, script, repo, env):
@@ -760,8 +805,12 @@ def stale_shape(r):
     r.check('"-z"' in text, "verify_edit.py: a path with a space would split")
     r.check("if Path(k).is_dir()" in text,
             "verify_edit.py: the ledger never prunes a deleted repo")
-    r.check("added since the pass" in text,
+    r.check("rel for rel in now if rel not in was" in text,
             "verify_edit.py: a file added after the pass is not reported")
+    r.check("MUTATED" in text,
+            "verify_edit.py: a suite that rewrites its tree still earns a stamp")
+    r.check('"--check-only"' in text and '"--quiet"' in text,
+            "verify_edit.py: no hook-friendly check mode")
 
 
 def stale_proof(r):
