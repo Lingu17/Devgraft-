@@ -8,13 +8,29 @@ CFG = HOME / "config.json"
 ROOT = Path(__file__).resolve().parent
 SCRIPTS = ROOT / "scripts"
 HOOK_MARK = "devgraft pre-commit firewall"
-HOOK_BODY = ("#!/bin/sh\n# %s\n"
-             "for py in python3 python py; do\n"
-             "  command -v \"$py\" >/dev/null 2>&1 && break\n"
-             "done\n"
-             "\"$py\" \"%s\" --staged || {\n"
-             "  echo 'devgraft guard blocked this commit. Fix the findings or use --no-verify.' >&2\n"
-             "  exit 1\n}\n")
+HOOK_SAVED = "pre-commit.devgraft-saved"
+# A Microsoft Store alias answers command -v and then refuses to run, so the launcher is
+# tried by name and anything under WindowsApps is skipped before it can open the Store.
+HOOK_BODY = """#!/bin/sh
+# %(mark)s
+PY=""
+for cand in python3 python "py -3"; do
+  found=$(command -v ${cand%%%% *} 2>/dev/null) || continue
+  case "$found" in *WindowsApps*) continue;; esac
+  $cand -c "import sys" >/dev/null 2>&1 && { PY="$cand"; break; }
+done
+[ -n "$PY" ] || { echo 'devgraft hook: no working python on PATH' >&2; exit 1; }
+$PY "%(guard)s" --staged || {
+  echo 'devgraft guard blocked this commit. Fix the findings or use --no-verify.' >&2
+  exit 1; }
+$PY "%(oracle)s" || {
+  echo 'devgraft oracle blocked this commit: a staged signature change breaks a caller.' >&2
+  exit 1; }
+$PY "%(verify)s" --quiet || {
+  echo 'Run python3 scripts/verify_edit.py to refresh the verification stamp before committing.' >&2
+  exit 1; }
+%(chain)sexit 0
+"""
 TIMEOUT = 30
 OLLAMA = "http://localhost:11434"
 
@@ -347,16 +363,50 @@ def cmd_hook(args):
         print("not a git repository: run devgraft hook inside one", file=sys.stderr)
         return 1
     if args.action == "uninstall":
-        if path.exists() and HOOK_MARK in path.read_text(encoding="utf-8", errors="replace"):
-            path.unlink()
-            print("removed %s" % path)
-            return 0
-        print("no devgraft hook at %s" % path)
-        return 0
-    path.write_text(HOOK_BODY % (HOOK_MARK, SCRIPTS / "guard.py"), encoding="utf-8")
+        return unhook(path)
+    kept = preserve(path)
+    chain = ('[ -x "%s" ] && { "%s" || exit $?; }\n' % (kept, kept)) if kept else ""
+    path.write_text(HOOK_BODY % {"mark": HOOK_MARK, "guard": SCRIPTS / "guard.py",
+                                 "oracle": SCRIPTS / "diff_oracle.py",
+                                 "verify": SCRIPTS / "verify_edit.py", "chain": chain},
+                    encoding="utf-8")
     if os.name == "posix":
         path.chmod(0o755)
-    print("installed %s\nguard runs on staged files before every commit" % path)
+    print("installed %s" % path)
+    print("guard, signature oracle and verification stamp run before every commit")
+    if kept:
+        print("your previous hook was kept at %s and still runs" % kept)
+    return 0
+
+
+def preserve(path):
+    """A hook already sitting there is someone's work: keep it and chain to it."""
+    kept = path.parent / HOOK_SAVED
+    if not path.exists():
+        return kept if kept.exists() else None
+    body = path.read_text(encoding="utf-8", errors="replace")
+    if HOOK_MARK in body:                      # reinstalling over our own hook saves nothing
+        return kept if kept.exists() else None
+    kept.write_text(body, encoding="utf-8")
+    if os.name == "posix":
+        kept.chmod(0o755)
+    return kept
+
+
+def unhook(path):
+    if not path.exists() or HOOK_MARK not in path.read_text(encoding="utf-8", errors="replace"):
+        print("no devgraft hook at %s" % path)
+        return 0
+    kept = path.parent / HOOK_SAVED
+    if not kept.exists():
+        path.unlink()
+        print("removed %s" % path)
+        return 0
+    path.write_text(kept.read_text(encoding="utf-8", errors="replace"), encoding="utf-8")
+    kept.unlink()
+    if os.name == "posix":
+        path.chmod(0o755)
+    print("restored your previous hook at %s" % path)
     return 0
 
 

@@ -8,6 +8,7 @@ import pathlib
 import xml.etree.ElementTree as ET
 import shutil
 import socket
+import stat
 import sqlite3
 import subprocess
 import sys
@@ -1097,10 +1098,7 @@ def windows_native(r):
     for probe in ("where /q py && (py -3", "where /q python &&", "where /q python3 &&"):
         r.check(probe in ps, "install.ps1: cmd wrapper missing %s" % probe)
     r.check("no python interpreter on PATH" in ps, "install.ps1: no fallback message")
-    cli = read(os.path.join(ROOT, CLI))
-    r.check("for py in python3 python py" in cli, "devgraft.py: hook pins no interpreter probe")
-    r.check('"python3 \\"%s\\" --staged"' not in cli, "devgraft.py: hook still hardcodes python3")
-    r.check("sys.executable" in cli, "devgraft.py: subprocess not pinned to this interpreter")
+    hook_interpreter(r)
     ve = read(os.path.join(ROOT, VERIFY_EDIT))
     r.check("sys.executable" in ve, "verify_edit.py: runner not pinned to this interpreter")
     readme = read(os.path.join(ROOT, "README.md"))
@@ -1768,12 +1766,85 @@ def cli_v51(r, work):
         body = read(hook)
         r.check("devgraft pre-commit firewall" in body, "cli hook: no marker")
         r.check("guard.py" in body and "--staged" in body, "cli hook: does not run the guard")
+        r.check("diff_oracle.py" in body, "cli hook: does not run the signature oracle")
+        r.check("verify_edit.py" in body and "--quiet" in body,
+                "cli hook: does not re-check the verification stamp")
+        r.check("refresh the verification stamp" in body,
+                "cli hook: a blocked commit gets no instruction to fix it")
+        r.check("WindowsApps" in body, "cli hook: a store alias can still answer for python")
         r.check(body.startswith("#!/bin/sh"), "cli hook: no shebang")
         if os.name == "posix":
             r.check(os.access(hook, os.X_OK), "cli hook: not executable")
+            r.check(stat.S_IMODE(os.stat(hook).st_mode) == 0o755,
+                    "cli hook: mode is not 0755")
     off = run([sys.executable, cli, "hook", "uninstall", "--dest", repo], env=env)
     r.check(off.returncode == 0 and not os.path.exists(hook), "cli hook uninstall failed")
+    hook_custom(r, work, env, cli)
+    if os.name == "posix":                     # a commit needs the shell the hook is written for
+        hook_gates(r, work, env, cli)
     cli_dashboard(r, work, env, cli)
+
+
+def hook_interpreter(r):
+    """The hook has to find a python that runs, not one that merely answers command -v."""
+    cli = read(os.path.join(ROOT, CLI))
+    r.check('for cand in python3 python "py -3"' in cli,
+            "devgraft.py: hook pins no interpreter probe")
+    r.check('$cand -c "import sys"' in cli,
+            "devgraft.py: the hook trusts command -v instead of running the interpreter")
+    r.check("WindowsApps" in cli,
+            "devgraft.py: the hook can still wake the Microsoft Store alias")
+    r.check('"python3 \\"%s\\" --staged"' not in cli,
+            "devgraft.py: hook still hardcodes python3")
+    r.check("sys.executable" in cli, "devgraft.py: subprocess not pinned to this interpreter")
+
+
+def hook_custom(r, work, env, cli):
+    """Installing over someone's own hook must keep it, run it, and give it back."""
+    repo = os.path.join(work, "hook_keep")
+    os.makedirs(os.path.join(repo, ".git", "hooks"), exist_ok=True)
+    run(["git", "init", "-q", repo])
+    hook = os.path.join(repo, ".git", "hooks", "pre-commit")
+    mine = "#!/bin/sh\necho MINE\n"
+    write_file(repo, os.path.join(".git", "hooks", "pre-commit"), mine)
+    run([sys.executable, cli, "hook", "install", "--dest", repo], env=env)
+    saved = os.path.join(repo, ".git", "hooks", "pre-commit.devgraft-saved")
+    r.check(os.path.isfile(saved), "cli hook: an existing hook was overwritten, not kept")
+    r.check(read(saved) == mine, "cli hook: the kept copy does not match the original")
+    r.check("devgraft-saved" in read(hook), "cli hook: the kept hook is never called")
+    run([sys.executable, cli, "hook", "install", "--dest", repo], env=env)
+    r.check(read(saved) == mine, "cli hook: reinstalling clobbered the kept hook")
+    run([sys.executable, cli, "hook", "uninstall", "--dest", repo], env=env)
+    r.check(read(hook) == mine, "cli hook: uninstall did not restore the original hook")
+    r.check(not os.path.exists(saved), "cli hook: the backup outlived the uninstall")
+
+
+def hook_gates(r, work, env, cli):
+    """The gates are only real if a commit actually stops. POSIX only: the hook is sh."""
+    repo = os.path.join(work, "hook_gate")
+    os.makedirs(os.path.join(repo, "tests"), exist_ok=True)
+    write_file(repo, "a.py", "x = 1\n")
+    write_file(repo, os.path.join("tests", "verify.py"), "print('1/1 assertions passed')\n")
+    run(["git", "init", "-q", "."], cwd=repo)
+    run([sys.executable, cli, "hook", "install", "--dest", repo], env=env)
+    commit = ["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "c"]
+    run(["git", "add", "-A"], cwd=repo)
+    blocked = run(commit, cwd=repo, env=env)
+    out = (blocked.stdout or "") + (blocked.stderr or "")
+    r.check(blocked.returncode != 0, "cli hook: a stale stamp did not block the commit")
+    r.check("STALE:" in out, "cli hook: the block did not say why")
+    r.check("refresh the verification stamp" in out, "cli hook: no fix was offered")
+    r.check(count_commits(repo) == 0, "cli hook: the blocked commit landed anyway")
+    run([sys.executable, os.path.join(ROOT, "scripts", "verify_edit.py"), repo],
+        cwd=repo, env=env)
+    passed = run(commit, cwd=repo, env=env)
+    r.check(passed.returncode == 0, "cli hook: a valid stamp still blocked the commit")
+    r.check(count_commits(repo) == 1, "cli hook: the allowed commit did not land")
+
+
+def count_commits(repo):
+    done = run(["git", "rev-list", "--count", "HEAD"], cwd=repo)
+    return int(done.stdout.strip()) if done.returncode == 0 else 0
 
 
 def cli_dashboard(r, work, env, cli):

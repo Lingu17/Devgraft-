@@ -103,6 +103,9 @@ def status(root, quiet=False):
     """A pass is a claim about bytes. Once they change, it is history, not proof."""
     entry = recorded(root)
     if entry is None:
+        # A repo with no suite has no pass to go stale, so a hook must not wedge it shut.
+        if quiet and pick_runner(root)[1] is None:
+            return 0
         print("STALE: no recorded pass for %s" % root)
         return 1
     changed, removed, added = drift(entry["files"], tested_files(root, []))
