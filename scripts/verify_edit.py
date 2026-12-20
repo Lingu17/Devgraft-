@@ -28,24 +28,32 @@ SOURCE = {".py", ".js", ".ts", ".tsx", ".jsx", ".go", ".rs", ".java", ".rb", ".s
           ".toml", ".cfg", ".ini", ".json", ".yml", ".yaml", ".sql"}
 
 
+def listing(root, *args):
+    """Null-delimited, so a path with a space in it survives the split."""
+    out = run(["git"] + list(args) + ["-z"], root)[1]
+    return [rel for rel in out.split("\0") if rel]
+
+
 def tested_files(root, paths):
-    """A suite can import anything tracked, so the pass is a claim about all of it.
+    """A suite can import anything in the tree, so the pass is a claim about all of it.
 
     Binding only to the files that happened to be dirty misses the case this exists for: a
-    clean tree, a pass, then an edit to a file the suite covers but nobody had touched yet.
+    clean tree, a pass, then an edit to a file nobody had touched. Untracked files count too,
+    because a new module the suite imports is not yet tracked.
     """
-    tracked = run(["git", "ls-files"], root)[1].split()
     names = {}
-    for rel in tracked:
+    candidates = listing(root, "ls-files") + listing(root, "ls-files", "--others",
+                                                     "--exclude-standard")
+    for rel in candidates:
         if Path(rel).suffix.lower() not in SOURCE:
             continue
-        candidate = root / rel
-        if candidate.is_file():
-            names[rel] = digest(candidate)
+        here = root / rel
+        if here.is_file():                      # a tracked file can be listed after deletion
+            names[rel] = digest(here)
     for rel in paths:
-        candidate = (root / rel)
-        if candidate.is_file():
-            names[str(Path(rel))] = digest(candidate)
+        here = root / rel
+        if here.is_file():
+            names[str(Path(rel))] = digest(here)
     for marker, _ in RUNNERS:
         if (root / marker).is_file():
             names[marker] = digest(root / marker)
@@ -60,6 +68,8 @@ def record(root, marker, files):
             book = json.loads(LEDGER.read_text())
         except ValueError:
             book = {}
+    # A repo that no longer exists cannot go stale, and its entry grows the file forever.
+    book = {k: v for k, v in book.items() if Path(k).is_dir()}
     book[str(root)] = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                        "runner": marker, "files": files}
     LEDGER.write_text(json.dumps(book, indent=2, sort_keys=True) + "\n")
@@ -68,28 +78,38 @@ def record(root, marker, files):
 
 def status(root):
     """A pass is a claim about bytes. Once they change, it is history, not proof."""
-    if not LEDGER.exists():
+    entry = recorded(root)
+    if entry is None:
         print("verify: no recorded pass for %s" % root)
         return 1
-    try:
-        entry = json.loads(LEDGER.read_text()).get(str(root))
-    except ValueError:
-        entry = None
-    if not entry:
-        print("verify: no recorded pass for %s" % root)
-        return 1
-    moved = [rel for rel, was in sorted(entry["files"].items())
-             if digest(root / rel) != was]
-    gone = [rel for rel in moved if not (root / rel).is_file()]
-    if moved:
+    was = entry["files"]
+    now = tested_files(root, [])
+    changed = sorted(rel for rel in was if rel in now and now[rel] != was[rel])
+    removed = sorted(rel for rel in was if rel not in now)
+    # A file added after the pass is not in the stamp at all, which is the quieter hole.
+    added = sorted(rel for rel in now if rel not in was)
+    if changed or removed or added:
         print("STALE: the recorded pass no longer describes this tree.")
-        for rel in moved:
-            print("  %s since the pass: %s" % ("deleted" if rel in gone else "changed", rel))
+        for rel in changed:
+            print("  changed since the pass: %s" % rel)
+        for rel in removed:
+            print("  deleted since the pass: %s" % rel)
+        for rel in added:
+            print("  added since the pass: %s" % rel)
         print("It was taken at %s. Re-run the suite before citing it." % entry["utc"])
         return 1
     print("VERIFIED at %s | %d source file(s) unchanged since the pass"
-          % (entry["utc"], len(entry["files"])))
+          % (entry["utc"], len(was)))
     return 0
+
+
+def recorded(root):
+    if not LEDGER.exists():
+        return None
+    try:
+        return json.loads(LEDGER.read_text()).get(str(root))
+    except ValueError:
+        return None
 
 
 def pick_runner(root):

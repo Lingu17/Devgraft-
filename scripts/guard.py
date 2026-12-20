@@ -6,6 +6,7 @@ from pathlib import Path
 CODE = {".py", ".js", ".ts", ".tsx", ".go", ".rs", ".java", ".sh", ".ps1", ".c", ".cpp"}
 SKIP = {".git", "node_modules", "dist", ".next", "venv", "__pycache__"}
 MAX_LINES = 40
+OPENERS = {"urlopen"}
 
 SECRETS = [
     ("aws access key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
@@ -59,6 +60,12 @@ def long_funcs(path, text):
         return []
     bad = []
     for node in ast.walk(tree):
+        # Pillar 35: an outbound call with no timeout is a production hang waiting to happen.
+        if isinstance(node, ast.Call):
+            name = getattr(node.func, "attr", None) or getattr(node.func, "id", None)
+            if name in OPENERS and not any(k.arg == "timeout" for k in node.keywords):
+                bad.append((node.lineno, "outbound call with no timeout",
+                            "%s() needs timeout=" % name))
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
         end = getattr(node, "end_lineno", node.lineno) or node.lineno

@@ -306,7 +306,7 @@ home_install() {
       PYTHONPATH="$dg_native${PYTHONPATH:+$sep$PYTHONPATH}" \
       "$py" -m devgraft wire --all --quiet >/dev/null 2>&1 || true
   fi
-  printf '%s\n' "Welcome to devgraft" "Created by Lingraj" \
+  printf '%s\n' "Welcome to Devgraft" "Created by Lingraj" \
     "Gateway, dashboard, and MCP server ready on http://localhost:20129" \
     "Run devgraft to open the dashboard. Nothing was written to this folder."
   if [ "$START" = "yes" ] && [ -x "$DG_HOME/bin/devgraft" ]; then
@@ -391,5 +391,5 @@ if [ "$DRY" = "yes" ]; then
   exit 0
 fi
 
-printf '%s\n' "Welcome to devgraft" "Created by Lingraj" \
+printf '%s\n' "Welcome to Devgraft" "Created by Lingraj" \
   "Synced across Gemini, Claude, Cursor, Copilot, Windsurf, Cline, Roo, Codex, and Aider."

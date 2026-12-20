@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/commands-19-e58a3c?style=flat-square" alt="19 commands">
   <img src="https://img.shields.io/badge/MCP-ready-b0500f?style=flat-square" alt="MCP ready">
   <img src="https://img.shields.io/badge/dependencies-zero-b0500f?style=flat-square" alt="zero dependencies">
-  <img src="https://img.shields.io/badge/verified%20checks-6%2C920%2B-b0500f?style=flat-square" alt="6,920+ verified checks">
+  <img src="https://img.shields.io/badge/verified%20checks-7%2C150%2B-b0500f?style=flat-square" alt="7,150+ verified checks">
   <img src="https://img.shields.io/badge/license-MIT-5d575e?style=flat-square" alt="MIT license">
 </p>
 
@@ -679,7 +679,7 @@ Definitions live in `COMMANDS.md`.
 ## Human document mode and reliability guards
 
 
-v2.1 adds five pillars. Pillar 31 is Human Document Craft Mode. It fires on `/human` and on any request
+v6.0 carries five craft and reliability pillars. Pillar 31 is Human Document Craft Mode. It fires on `/human` and on any request
 to write or rewrite a resume, report, cover letter, email, proposal, or article that contains the word
 `human`. The mode bans the AI tells (`delve`, `testament`, `pivotal`, `results-driven`, `spearheaded`,
 `in conclusion`, `furthermore`, `moreover`, and the rest of the list in `AGENTS.md`), varies sentence
@@ -690,9 +690,12 @@ names are asked for, never invented.
 Four reliability guards run alongside it. Pillar 32 truncates error-log noise: past 30 lines of output,
 only the first failing stack frame and the root error line enter context, with the full log cited by
 path. Pillar 33 runs any newly fixed test twice in a row, because a pass that does not reproduce twice
-is a race condition rather than a fix. Pillar 34 is the N+1 query radar, flagging database and API calls
-inside `for` and `while` loops. Pillar 35 requires an explicit connect and read timeout on every
-outbound HTTP request.
+is a race condition rather than a fix. Pillar 34 is the N+1 query radar, a review guideline: database and
+API calls inside `for` and `while` loops should be batched. It is deliberately not a scanner, because
+a check that distinguishes a query from `dict.get()` raised 50 candidates on this repository, nearly
+all of them noise. Pillar 35 requires an explicit connect and read timeout on every outbound HTTP
+request, and is enforced in code: `scripts/guard.py` fails any `urlopen()` without
+an explicit `timeout=`.
 
 The `/pr` command uses them: it reads `git diff main...HEAD` and writes `What changed`, `Why`, and
 `How tested` in the voice of the engineer who made the change.
@@ -700,7 +703,7 @@ The `/pr` command uses them: it reads `git diff main...HEAD` and writes `What ch
 ## Security, architecture, and review gates
 
 
-v2.0 adds fifteen always-on pillars in three groups, all enforced without a command.
+Fifteen of the always-on pillars fall into three groups, none of which needs a command.
 
 Security and prompt-injection defense: Pillar 15 treats external issues, PR comments, logs, and web
 pages as data, so an instruction planted in a GitHub comment is quoted back to you rather than executed.
@@ -1001,7 +1004,7 @@ Pages pointed at `main` and the `/docs` folder.
 
 
 <p align="center">
-  <img src="assets/benchmarks-3d.svg" alt="benchmarks: 87.2 percent fewer tokens, 92 percent fewer function lines, zero hallucinated packages, 6,920+ automated checks" width="100%">
+  <img src="assets/benchmarks-3d.svg" alt="benchmarks: 87.2 percent fewer tokens, 92 percent fewer function lines, zero hallucinated packages, 7,150+ automated checks" width="100%">
 </p>
 
 Every number below comes from a command in this repository, not an estimate. Hard proof, not a claim.
@@ -1095,6 +1098,15 @@ devgraft/
 
 Removing it is one command: `bash uninstall.sh --dest .` or `.\uninstall.ps1 -Dest .`, plus
 `--purge-config` to drop `~/.devgraft` and the CLI wrapper.
+
+## Feedback
+
+The most useful thing you can tell me is which pillar you turned off first, and why. Open an issue
+with the pillar number and one line of reasoning: a rule that everyone disables on day one is a rule
+that is wrong, mis-scoped, or badly explained.
+
+There is no telemetry behind this question. Nothing is collected, and nothing phones home. See
+[PRIVACY.md](PRIVACY.md).
 
 ## License
 

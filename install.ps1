@@ -124,7 +124,7 @@ function Install-Home() {
         $env:PYTHONPATH = "$DgHome;$env:PYTHONPATH"
         & $py -m devgraft wire --all --quiet 2>$null | Out-Null
     }
-    Write-Output "Welcome to devgraft"
+    Write-Output "Welcome to Devgraft"
     Write-Output "Created by Lingraj"
     Write-Output "Gateway, dashboard, and MCP server ready on http://localhost:20129"
     Write-Output "Run devgraft to open the dashboard. Nothing was written to this folder."
@@ -301,5 +301,5 @@ if ($DryRun) {
     exit 0
 }
 
-Write-Output "Welcome to devgraft — Created by Lingraj"
+Write-Output "Welcome to Devgraft — Created by Lingraj"
 Write-Output "Synced across Gemini, Claude, Cursor, Copilot, Windsurf, Cline, Roo, Codex, and Aider."

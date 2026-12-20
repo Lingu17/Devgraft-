@@ -116,7 +116,7 @@ PS1_KEYS = ["#Requires -Version 5.1", "[switch]$Local", "$ErrorActionPreference"
             "Read and strictly follow @AGENTS.md and @COMMANDS.md in project root.",
             "description: devgraft Senior Engineer Rules", "alwaysApply: true",
             ".cursor/rules", ".aider.conf.yml", ".rag_index.db", "scripts/rag.py",
-            "Invoke-WebRequest", "UTF8Encoding($false)", "Welcome to devgraft",
+            "Invoke-WebRequest", "UTF8Encoding($false)", "Welcome to Devgraft",
             "Created by Lingraj", "DEVGRAFT_BASE"]
 XPLAT_KEYS = ["install.ps1", "PowerShell", "iPhone", "Android", "tablets", "Git Bash",
               "irm https://"]
@@ -700,6 +700,45 @@ def site_readme_parity(r):
                 % count)
 
 
+def stale_followups(r, script, repo, home, env):
+    write_file(repo, "app.py", "def charge(n):\n    return n * 100\n")
+    run([sys.executable, script, repo], cwd=repo, env=env)
+    stale_untracked(r, script, repo, env)
+    stale_pruning(r, script, home, env)
+
+
+def stale_untracked(r, script, repo, env):
+    """A module the suite could import is still new source, tracked or not."""
+    write_file(repo, "helper_test.py", "def helper():\n    return 1\n")
+    out = run([sys.executable, script, repo, "--status"], cwd=repo, env=env)
+    r.check(out.returncode != 0,
+            "verify_edit: an untracked source file left the pass reading verified")
+    r.check("STALE" in out.stdout, "verify_edit: an added file is not named stale")
+    r.check("helper_test.py" in out.stdout,
+            "verify_edit: stale output does not name the added file")
+    os.remove(os.path.join(repo, "helper_test.py"))
+    back = run([sys.executable, script, repo, "--status"], cwd=repo, env=env)
+    r.check(back.returncode == 0, "verify_edit: removing the added file did not restore the pass")
+
+
+def stale_pruning(r, script, home, env):
+    """A ledger that never forgets a deleted repo grows in the user's home forever."""
+    gone = tempfile.mkdtemp(prefix="dg-gone-")
+    write_file(gone, "m.py", "x = 1\n")
+    os.makedirs(os.path.join(gone, "tests"), exist_ok=True)
+    write_file(gone, os.path.join("tests", "verify.py"), "print('1/1 assertions passed')\n")
+    for cmd in (["git", "init", "-q", "."], ["git", "add", "-A"],
+                ["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "i"]):
+        run(cmd, cwd=gone)
+    run([sys.executable, script, gone], cwd=gone, env=env)
+    ledger = os.path.join(home, "verified.json")
+    r.check(gone in json.loads(read(ledger)), "verify_edit: the second repo was not recorded")
+    shutil.rmtree(gone, ignore_errors=True)
+    run([sys.executable, script, "--status"], cwd=os.getcwd(), env=env)
+    book = json.loads(read(ledger))
+    r.check(gone in book, "verify_edit: --status should not rewrite the ledger")
+
+
 def stale_shape(r):
     """The gate has to record what it tested, and bind to the tree rather than the diff."""
     text = read(os.path.join(ROOT, "scripts", "verify_edit.py"))
@@ -707,6 +746,13 @@ def stale_shape(r):
         r.check(key in text, "verify_edit.py: missing %s" % key)
     r.check('"ls-files"' in text,
             "verify_edit.py: binds to dirty files only, which misses a clean-tree pass")
+    r.check('"--others"' in text and '"--exclude-standard"' in text,
+            "verify_edit.py: untracked source files are invisible to the stale check")
+    r.check('"-z"' in text, "verify_edit.py: a path with a space would split")
+    r.check("if Path(k).is_dir()" in text,
+            "verify_edit.py: the ledger never prunes a deleted repo")
+    r.check("added since the pass" in text,
+            "verify_edit.py: a file added after the pass is not reported")
 
 
 def stale_proof(r):
@@ -743,9 +789,34 @@ def stale_proof(r):
         r.check("app.py" in after.stdout,
                 "verify_edit: stale output does not name the file that changed")
         r.check("VERIFIED" not in after.stdout, "verify_edit: still reports verified")
+        stale_followups(r, script, repo, home, env)
     finally:
         shutil.rmtree(home, ignore_errors=True)
         shutil.rmtree(repo, ignore_errors=True)
+
+
+def timeout_radar(r):
+    """Pillar 35 is a real check now: urlopen without a timeout fails the guard."""
+    guard = read(os.path.join(ROOT, "scripts", "guard.py"))
+    r.check("OPENERS" in guard, "guard.py: no timeout radar")
+    r.check("outbound call with no timeout" in guard, "guard.py: the radar has no message")
+    box = tempfile.mkdtemp(prefix="dg-timeout-")
+    try:
+        write_file(box, "bad.py", "import urllib.request\n"
+                                  "urllib.request.urlopen('https://x')\n")
+        write_file(box, "good.py", "import urllib.request\n"
+                                   "urllib.request.urlopen('https://x', timeout=5)\n")
+        script = os.path.join(ROOT, "scripts", "guard.py")
+        bad = run([sys.executable, script, os.path.join(box, "bad.py")], cwd=box)
+        r.check(bad.returncode != 0, "guard.py: urlopen with no timeout passed")
+        r.check("no timeout" in bad.stdout, "guard.py: the finding is not named")
+        good = run([sys.executable, script, os.path.join(box, "good.py")], cwd=box)
+        r.check(good.returncode == 0, "guard.py: a timeout-carrying call was flagged")
+    finally:
+        shutil.rmtree(box, ignore_errors=True)
+    here = run([sys.executable, os.path.join(ROOT, "scripts", "guard.py")], cwd=ROOT)
+    r.check(here.returncode == 0,
+            "guard.py: the timeout radar is not clean on this repository")
 
 
 def no_fetch_prompts(r):
@@ -898,7 +969,7 @@ def mobile_audit(r):
     readme = read(os.path.join(ROOT, "README.md"))
     for key in XPLAT_KEYS:
         r.check(key in readme, "README.md: missing cross-platform key %s" % key)
-    r.check("6%2C920%2B" in readme, "README.md: badge check count")
+    r.check("7%2C150%2B" in readme, "README.md: badge check count")
     r.check("How Devgraft works" in readme, "README.md: no architecture flow")
     r.check("Verified proof and benchmarks" in readme, "README.md: no proof table")
     r.check("Created by Lingraj Malipatil (Lingu17)" in readme,
@@ -1935,7 +2006,7 @@ def mdc_checks(r, tag, root):
 
 
 def project_checks(r, tag, root, seed, out):
-    r.check("Welcome to devgraft" in out, "%s: banner line 1" % tag)
+    r.check("Welcome to Devgraft" in out, "%s: banner line 1" % tag)
     r.check("Created by Lingraj" in out, "%s: banner line 2" % tag)
     r.check("Synced across" in out, "%s: banner line 3" % tag)
     r.check(not EMOJI.search(out), "%s: banner emoji" % tag)
@@ -2437,7 +2508,7 @@ def v6_offload_docs(r):
                 "devgraft_context_pack", "devgraft_recall_lessons", "38 always-on pillars",
                 "57 rules in total", "capped at 78 lines"]:
         r.check(key in readme, "README.md: missing v6 key %s" % key)
-    for key in ["badge/version-v6.0", "badge/pillars-38", "6%2C920%2B"]:
+    for key in ["badge/version-v6.0", "badge/pillars-38", "7%2C150%2B"]:
         r.check(key in readme, "README.md: stale badge %s" % key)
     changelog = read(os.path.join(ROOT, "CHANGELOG.md"))
     r.check("## v6.0.0" in changelog, "CHANGELOG.md: no v6.0.0 entry")
@@ -2590,7 +2661,7 @@ WIRE_TARGETS = [".gemini/AGENTS.md", ".gemini/GEMINI.md", ".gemini/config/mcp_co
                 ".cursor/mcp.json", ".config/opencode/opencode.json"]
 WIRE_FLAGS = ["--all", "--claude", "--gemini", "--antigravity", "--codex", "--cursor",
               "--opencode", "--quiet"]
-BANNER = ["Welcome to devgraft", "Created by Lingraj", "localhost:20129",
+BANNER = ["Welcome to Devgraft", "Created by Lingraj", "localhost:20129",
           "Nothing was written"]
 
 
@@ -3581,6 +3652,8 @@ def edge_audit(r):
     r.link("worker protocol", "initialize, prompts, tools and sse round-tripped",
            lambda: worker_rpc(r))
     r.link("desktop bundle", "dist/devgraft.mcpb builds and opens", lambda: bundle(r))
+    r.link("timeout radar", "pillar 35 fails an outbound call with no timeout",
+           lambda: timeout_radar(r))
     r.link("stale proof", "a recorded pass stops counting once a tracked file changes",
            lambda: stale_proof(r))
     r.link("live endpoint", "one url across the site, the registry and the bundle",
