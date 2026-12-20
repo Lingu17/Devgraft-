@@ -31,6 +31,15 @@ TOOLS = [
      "inputSchema": {"type": "object",
                      "properties": {"paths": {"type": "array", "items": {"type": "string"}},
                                     "staged": {"type": "boolean"}}}},
+    {"name": "devgraft_breaker",
+     "description": "Count a failed strategy. A second identical failure is banned and triggers "
+                    "a research pivot instead of a third guess (Pillar 7).",
+     "inputSchema": {"type": "object", "required": ["action"],
+                     "properties": {"action": {"type": "string",
+                                               "enum": ["record", "clear", "status"]},
+                                    "command": {"type": "string"},
+                                    "error": {"type": "string"},
+                                    "file": {"type": "string"}}}},
     {"name": "devgraft_verify",
      "description": "Run the guard, then the repository test suite twice in a row (Pillar 33).",
      "inputSchema": {"type": "object",
@@ -96,6 +105,19 @@ def tool_guard(args):
     else:
         cmd += [str(p) for p in (args.get("paths") or [])]
     return run(cmd)
+
+
+def tool_breaker(args):
+    script = ROOT / "scripts" / "breaker.py"
+    if not script.exists():
+        return "scripts/breaker.py is not installed"
+    action = (args.get("action") or "status").strip()
+    cmd = [sys.executable, str(script), action]
+    for flag, key in (("--cmd", "command"), ("--error", "error"), ("--file", "file")):
+        if args.get(key):
+            cmd += [flag, str(args[key])]
+    done = subprocess.run(cmd, capture_output=True, text=True)
+    return ((done.stdout or "") + (done.stderr or "")).strip() or "no output"
 
 
 def tool_verify(args):
@@ -169,6 +191,7 @@ def tool_save_state(args):
 
 HANDLERS = {"devgraft_rag_search": tool_rag_search, "devgraft_rag_refs": tool_rag_refs,
             "devgraft_guard": tool_guard, "devgraft_verify": tool_verify,
+            "devgraft_breaker": tool_breaker,
             "devgraft_research": tool_research, "devgraft_doctor": tool_doctor,
             "devgraft_get_rules": tool_get_rules, "devgraft_save_state": tool_save_state,
             "devgraft_context_pack": tool_context_pack,

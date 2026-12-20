@@ -697,6 +697,27 @@ all of them noise. Pillar 35 requires an explicit connect and read timeout on ev
 request, and is enforced in code: `scripts/guard.py` fails any `urlopen()` without
 an explicit `timeout=`.
 
+Pillar 7 is enforced in code as well. `scripts/breaker.py` keeps a strike per strategy in a SQLite
+ledger at `~/.devgraft/strikes.db`, mode `0600`, keyed on the repository and a SHA-256 of the command,
+the file, and the error class. The class is used rather than the message because a message carries
+line numbers and identifiers that drift between attempts, so the same failure would otherwise look new
+each time:
+
+```bash
+python3 scripts/breaker.py record --cmd "npm test" --file app.py --error "ValueError: bad"
+STRIKE 1/2: one corrected retry allowed
+
+python3 scripts/breaker.py record --cmd "npm test" --file app.py --error "ValueError: other, line 9"
+STRIKE 2/2: BLOCKED - identical strategy banned. Triggering research pivot.
+```
+
+The second strike exits 2 and calls `scripts/research.py` for evidence, falling back to written pivot
+steps when the network is unavailable. A different error class starts its own count, and
+`breaker.py clear --cmd "npm test"` forgives a strategy once it has been corrected. Keeping the count
+in a file rather than in the conversation is the point: the ban survives a compaction, a new session,
+or an agent that has forgotten it already tried. A ledger that cannot be read is reported rather than
+reset, because a silent reset forgets every ban it held.
+
 The `/pr` command uses them: it reads `git diff main...HEAD` and writes `What changed`, `Why`, and
 `How tested` in the voice of the engineer who made the change.
 
@@ -1072,10 +1093,11 @@ devgraft/
 |-- install.ps1                native Windows PowerShell installer
 |-- uninstall.sh               POSIX uninstaller
 |-- uninstall.ps1              Windows uninstaller
-|-- mcp/server.py              stdio MCP server, JSON-RPC 2.0, 10 tools
+|-- mcp/server.py              stdio MCP server, JSON-RPC 2.0, 11 tools
 |-- scripts/rag.py             AST-chunked SQLite FTS5 RAG with a call-graph tracer
 |-- scripts/guard.py           post-edit guard: secrets, stubs, AI tells, long functions
 |-- scripts/verify_edit.py     guard plus the test suite twice (Pillar 33)
+|-- scripts/breaker.py         two strikes on one strategy, then pivot (Pillar 7)
 |-- scripts/research.py        evidence gathering for Pillar 37
 |-- scripts/context_pack.py    turn-1 bundle: chunks, callers, matching test file
 |-- scripts/diff_oracle.py     AST signature diff that blocks a break with live callers

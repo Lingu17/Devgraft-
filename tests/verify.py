@@ -66,7 +66,7 @@ CLI_CMDS = ["setup", "run", "trim", "human", "doctor", "status", "help", "pack",
 CLI_PROVIDERS = ["ollama", "gemini", "groq", "openrouter", "anthropic", "openai"]
 MCP_TOOLS = ["devgraft_rag_search", "devgraft_doctor", "devgraft_get_rules", "devgraft_save_state",
              "devgraft_rag_refs", "devgraft_guard", "devgraft_verify", "devgraft_research",
-             "devgraft_context_pack", "devgraft_recall_lessons"]
+             "devgraft_context_pack", "devgraft_recall_lessons", "devgraft_breaker"]
 COMMUNITY = {"FAQ.md": "# devgraft FAQ", "CHANGELOG.md": "# Changelog",
              "CONTRIBUTING.md": "# Contributing to devgraft", "SECURITY.md": "# Security Policy"}
 TEMPLATES = [".github/ISSUE_TEMPLATE/bug_report.md", ".github/ISSUE_TEMPLATE/feature_request.md"]
@@ -1847,6 +1847,86 @@ def count_commits(repo):
     return int(done.stdout.strip()) if done.returncode == 0 else 0
 
 
+def breaker_strikes(r):
+    """Two identical failures ban the strategy. The ban lives in a file, not in a context."""
+    script = os.path.join(ROOT, "scripts", "breaker.py")
+    if not r.check(os.path.isfile(script), "scripts/breaker.py is missing"):
+        return
+    repo = os.path.realpath(tempfile.mkdtemp(prefix="dg-brk-"))
+    home = os.path.realpath(tempfile.mkdtemp(prefix="dg-brkhome-"))
+    env = {"DEVGRAFT_HOME": home}
+    hit = ["--cmd", "npm test", "--file", "app.py"]
+    one = run([sys.executable, script, "record"] + hit + ["--error", "ValueError: bad"],
+              cwd=repo, env=env)
+    r.check(one.returncode == 0, "breaker: a first strike should allow a corrected retry")
+    r.check("STRIKE 1/2" in one.stdout, "breaker: the first strike was not announced")
+    # The same class with a different message is the same strategy failing the same way.
+    two = run([sys.executable, script, "record"] + hit + ["--error", "ValueError: other, line 9"],
+              cwd=repo, env=env)
+    r.check(two.returncode == 2, "breaker: a second identical strike must exit 2, got %d"
+            % two.returncode)
+    r.check("BLOCKED" in two.stdout, "breaker: the ban was not stated")
+    r.check("STRIKE 2/2" in two.stdout, "breaker: the second strike was not counted")
+    breaker_escapes(r, script, repo, home, env, hit)
+    breaker_prunes(r, script, home, env)
+    shutil.rmtree(repo, ignore_errors=True)
+    shutil.rmtree(home, ignore_errors=True)
+
+
+def breaker_escapes(r, script, repo, home, env, hit):
+    """A ban is on one strategy, so a different error or a fix has to free the caller."""
+    other = run([sys.executable, script, "record"] + hit + ["--error", "KeyError: k"],
+                cwd=repo, env=env)
+    r.check(other.returncode == 0, "breaker: a different error class inherited the ban")
+    r.check("STRIKE 1/2" in other.stdout, "breaker: a new error class did not start at one")
+    done = run([sys.executable, script, "clear", "--cmd", "npm test", "--file", "app.py"],
+               cwd=repo, env=env)
+    r.check(done.returncode == 0, "breaker: clear failed")
+    r.check("cleared 2 strike record(s)" in done.stdout,
+            "breaker: clear by command did not reach every error class")
+    back = run([sys.executable, script, "record"] + hit + ["--error", "ValueError: bad"],
+               cwd=repo, env=env)
+    r.check(back.returncode == 0, "breaker: a cleared strategy is still banned")
+    if os.name == "posix":
+        mode = stat.S_IMODE(os.stat(os.path.join(home, "strikes.db")).st_mode)
+        r.check(mode == 0o600, "breaker: strikes.db is mode %o, not 0600" % mode)
+
+
+def breaker_prunes(r, script, home, env):
+    """A repo that no longer exists cannot fail again, and its rows would grow forever."""
+    gone = os.path.realpath(tempfile.mkdtemp(prefix="dg-brkdead-"))
+    run([sys.executable, script, "record", "--cmd", "x", "--error", "OSError: o"],
+        cwd=gone, env=env)
+    db = os.path.join(home, "strikes.db")
+    cx = sqlite3.connect(db)
+    before = cx.execute("SELECT COUNT(*) FROM strikes WHERE repo_root = ?", (gone,)).fetchone()
+    cx.close()
+    r.check(before[0] == 1, "breaker: the second repo was never recorded")
+    shutil.rmtree(gone, ignore_errors=True)
+    live = os.path.realpath(tempfile.mkdtemp(prefix="dg-brklive-"))
+    run([sys.executable, script, "record", "--cmd", "y", "--error", "OSError: o"],
+        cwd=live, env=env)
+    cx = sqlite3.connect(db)
+    after = cx.execute("SELECT COUNT(*) FROM strikes WHERE repo_root = ?", (gone,)).fetchone()
+    cx.close()
+    r.check(after[0] == 0, "breaker: a dead repo kept its rows through a write")
+    shutil.rmtree(live, ignore_errors=True)
+
+
+def breaker_corrupt(r):
+    """A ledger that cannot be read is reported: a silent reset would forget every ban."""
+    script = os.path.join(ROOT, "scripts", "breaker.py")
+    home = os.path.realpath(tempfile.mkdtemp(prefix="dg-brkbad-"))
+    with open(os.path.join(home, "strikes.db"), "w") as handle:
+        handle.write("this is not a database")
+    done = run([sys.executable, script, "status"], cwd=ROOT, env={"DEVGRAFT_HOME": home})
+    out = (done.stdout or "") + (done.stderr or "")
+    r.check(done.returncode != 0, "breaker: a corrupt ledger was silently accepted")
+    r.check("unreadable" in out, "breaker: the corrupt ledger was not named")
+    r.check("STRIKE" not in out, "breaker: a corrupt ledger still answered about strikes")
+    shutil.rmtree(home, ignore_errors=True)
+
+
 def cli_dashboard(r, work, env, cli):
     root = os.path.join(work, "dash")
     os.makedirs(root, exist_ok=True)
@@ -3153,7 +3233,8 @@ def gw_mcp(r, port):
             "mcp initialize: no protocol version")
     code, _, body = http(port, "/mcp", {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
     tools = (body.get("result") or {}).get("tools") or []
-    r.check(code == 200 and len(tools) == 10, "mcp tools/list: %d tools" % len(tools))
+    r.check(code == 200 and len(tools) == len(MCP_TOOLS),
+            "mcp tools/list: %d tools" % len(tools))
     r.check(all(t.get("inputSchema") for t in tools), "mcp: a tool has no input schema")
     code, _, body = http(port, "/mcp", {"jsonrpc": "2.0", "method": "notifications/initialized"})
     r.check(code == 202, "mcp notification: %d, expected 202" % code)
@@ -3785,6 +3866,10 @@ def edge_audit(r):
            lambda: timeout_radar(r))
     r.link("stale proof", "a recorded pass stops counting once a tracked file changes",
            lambda: stale_proof(r))
+    r.link("circuit breaker", "a second identical failure bans the strategy and pivots",
+           lambda: breaker_strikes(r))
+    r.link("breaker ledger", "a corrupt strike ledger is reported, never reset",
+           lambda: breaker_corrupt(r))
     r.link("live endpoint", "one url across the site, the registry and the bundle",
            lambda: endpoint(r))
     r.link("directory files", "server.json, privacy, terms and wrangler", lambda: policies(r))

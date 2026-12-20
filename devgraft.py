@@ -324,6 +324,14 @@ def cmd_guard(args):
     return script("guard.py", *(["--staged"] if args.staged else list(args.paths)))
 
 
+def cmd_breaker(args):
+    rest = [args.action]
+    for flag, value in (("--cmd", args.cmd_text), ("--error", args.error), ("--file", args.file)):
+        if value:
+            rest += [flag, value]
+    return script("breaker.py", *(rest + (["--all"] if args.all else [])))
+
+
 def cmd_verify(args):
     return script("verify_edit.py", args.dest)
 
@@ -459,6 +467,15 @@ def cmd_status(args):
     return 0
 
 
+def add_breaker(sub):
+    b = sub.add_parser("breaker", help="two strikes on one strategy, then pivot")
+    b.add_argument("action", choices=["record", "clear", "status"])
+    b.add_argument("--cmd", dest="cmd_text", default="")
+    b.add_argument("--error", default="")
+    b.add_argument("--file", default="")
+    b.add_argument("--all", action="store_true")
+
+
 def build_parser():
     ap = argparse.ArgumentParser(prog="devgraft", description="devgraft CLI, created by Lingraj")
     ap.add_argument("--model", default="")
@@ -479,6 +496,7 @@ def build_parser():
     g = sub.add_parser("guard", help="scan files or staged changes for findings")
     g.add_argument("paths", nargs="*")
     g.add_argument("--staged", action="store_true")
+    add_breaker(sub)
     v = sub.add_parser("verify", help="guard, then run the test suite twice")
     v.add_argument("--dest", default="")
     rs = sub.add_parser("research", help="gather evidence before acting")
@@ -518,6 +536,8 @@ def main(argv=None):
         return cmd_guard(args)
     if args.cmd == "verify":
         return cmd_verify(args)
+    if args.cmd == "breaker":
+        return cmd_breaker(args)
     if args.cmd == "research":
         return cmd_research(args)
     if args.cmd == "pack":
