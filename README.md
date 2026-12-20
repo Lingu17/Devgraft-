@@ -718,6 +718,24 @@ in a file rather than in the conversation is the point: the ban survives a compa
 or an agent that has forgotten it already tried. A ledger that cannot be read is reported rather than
 reset, because a silent reset forgets every ban it held.
 
+Edits can also be made somewhere else entirely. `devgraft tx -- <command>` copies `HEAD` into a
+detached git worktree, runs the command there, and puts the result back only once the guard, the
+signature oracle and the verification suite have all passed:
+
+```bash
+devgraft tx -- sh -c "sed -i 's/retries=3/retries=5/' client.py"
+TX COMMITTED: 2 files updated, gates green
+
+devgraft tx -- sh -c "echo 'KEY = \"...\"' > leak.py"
+tx: BLOCKED by the guard gate. Main tree untouched.
+```
+
+Tracked edits return as one patch and new non-ignored files are copied across, so a change that adds
+a module is not silently dropped. A failed gate, a command that exits non-zero, or a dirty starting
+tree all stop before anything is written, and the worktree is removed in a `finally` block either
+way. The difference from editing in place is that a failure costs nothing to abandon: there is no
+half-applied change to reason about, and no second guess about how to undo it.
+
 The `/pr` command uses them: it reads `git diff main...HEAD` and writes `What changed`, `Why`, and
 `How tested` in the voice of the engineer who made the change.
 
@@ -1098,6 +1116,7 @@ devgraft/
 |-- scripts/guard.py           post-edit guard: secrets, stubs, AI tells, long functions
 |-- scripts/verify_edit.py     guard plus the test suite twice (Pillar 33)
 |-- scripts/breaker.py         two strikes on one strategy, then pivot (Pillar 7)
+|-- scripts/tx.py              run a command in a worktree, keep it only if gates pass
 |-- scripts/research.py        evidence gathering for Pillar 37
 |-- scripts/context_pack.py    turn-1 bundle: chunks, callers, matching test file
 |-- scripts/diff_oracle.py     AST signature diff that blocks a break with live callers

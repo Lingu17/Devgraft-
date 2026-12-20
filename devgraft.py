@@ -324,6 +324,16 @@ def cmd_guard(args):
     return script("guard.py", *(["--staged"] if args.staged else list(args.paths)))
 
 
+def cmd_tx(args):
+    rest = list(args.command)
+    if rest and rest[0] == "--":
+        rest = rest[1:]
+    if not rest:
+        print("usage: devgraft tx [--allow-dirty] -- <command...>", file=sys.stderr)
+        return 1
+    return script("tx.py", *((["--allow-dirty"] if args.allow_dirty else []) + ["--"] + rest))
+
+
 def cmd_breaker(args):
     rest = [args.action]
     for flag, value in (("--cmd", args.cmd_text), ("--error", args.error), ("--file", args.file)):
@@ -476,6 +486,18 @@ def add_breaker(sub):
     b.add_argument("--all", action="store_true")
 
 
+def add_guard(sub):
+    g = sub.add_parser("guard", help="scan files or staged changes for findings")
+    g.add_argument("paths", nargs="*")
+    g.add_argument("--staged", action="store_true")
+
+
+def add_tx(sub):
+    x = sub.add_parser("tx", help="run a command in a worktree, keep it only if gates pass")
+    x.add_argument("--allow-dirty", action="store_true")
+    x.add_argument("command", nargs=argparse.REMAINDER)
+
+
 def build_parser():
     ap = argparse.ArgumentParser(prog="devgraft", description="devgraft CLI, created by Lingraj")
     ap.add_argument("--model", default="")
@@ -493,10 +515,9 @@ def build_parser():
     h.add_argument("text")
     d = sub.add_parser("doctor", help="audit agent configs in this directory")
     d.add_argument("--dest", default="")
-    g = sub.add_parser("guard", help="scan files or staged changes for findings")
-    g.add_argument("paths", nargs="*")
-    g.add_argument("--staged", action="store_true")
+    add_guard(sub)
     add_breaker(sub)
+    add_tx(sub)
     v = sub.add_parser("verify", help="guard, then run the test suite twice")
     v.add_argument("--dest", default="")
     rs = sub.add_parser("research", help="gather evidence before acting")
@@ -538,6 +559,8 @@ def main(argv=None):
         return cmd_verify(args)
     if args.cmd == "breaker":
         return cmd_breaker(args)
+    if args.cmd == "tx":
+        return cmd_tx(args)
     if args.cmd == "research":
         return cmd_research(args)
     if args.cmd == "pack":

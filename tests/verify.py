@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """devgraft verification suite: static audit, sandbox installs, RAG audit, idempotency."""
+import hashlib
 import os
 import json
 import re
@@ -1892,6 +1893,12 @@ def breaker_escapes(r, script, repo, home, env, hit):
         r.check(mode == 0o600, "breaker: strikes.db is mode %o, not 0600" % mode)
 
 
+def ledger_key(path):
+    """Mirror breaker.repo_key: Windows stores a case-folded path, so compare like for like."""
+    real = os.path.realpath(path)
+    return os.path.normcase(real) if os.name == "nt" else real
+
+
 def breaker_prunes(r, script, home, env):
     """A repo that no longer exists cannot fail again, and its rows would grow forever."""
     gone = os.path.realpath(tempfile.mkdtemp(prefix="dg-brkdead-"))
@@ -1899,7 +1906,8 @@ def breaker_prunes(r, script, home, env):
         cwd=gone, env=env)
     db = os.path.join(home, "strikes.db")
     cx = sqlite3.connect(db)
-    before = cx.execute("SELECT COUNT(*) FROM strikes WHERE repo_root = ?", (gone,)).fetchone()
+    before = cx.execute("SELECT COUNT(*) FROM strikes WHERE repo_root = ?",
+                        (ledger_key(gone),)).fetchone()
     cx.close()
     r.check(before[0] == 1, "breaker: the second repo was never recorded")
     shutil.rmtree(gone, ignore_errors=True)
@@ -1907,7 +1915,8 @@ def breaker_prunes(r, script, home, env):
     run([sys.executable, script, "record", "--cmd", "y", "--error", "OSError: o"],
         cwd=live, env=env)
     cx = sqlite3.connect(db)
-    after = cx.execute("SELECT COUNT(*) FROM strikes WHERE repo_root = ?", (gone,)).fetchone()
+    after = cx.execute("SELECT COUNT(*) FROM strikes WHERE repo_root = ?",
+                       (ledger_key(gone),)).fetchone()
     cx.close()
     r.check(after[0] == 0, "breaker: a dead repo kept its rows through a write")
     shutil.rmtree(live, ignore_errors=True)
@@ -1924,6 +1933,105 @@ def breaker_corrupt(r):
     r.check(done.returncode != 0, "breaker: a corrupt ledger was silently accepted")
     r.check("unreadable" in out, "breaker: the corrupt ledger was not named")
     r.check("STRIKE" not in out, "breaker: a corrupt ledger still answered about strikes")
+    shutil.rmtree(home, ignore_errors=True)
+
+
+FAKE_KEY = "AKIA" + "IOSFODNN7EXAMPLE"      # split so the guard spares this file
+
+
+def tx_repo():
+    """A git repo with a one-line suite, so a transaction has something real to gate."""
+    root = os.path.realpath(tempfile.mkdtemp(prefix="dg-tx-"))
+    os.makedirs(os.path.join(root, "tests"), exist_ok=True)
+    write_file(root, "a.py", "x = 1\n")
+    write_file(root, os.path.join("tests", "verify.py"), "print('1/1 assertions passed')\n")
+    for cmd in (["git", "init", "-q", "."], ["git", "add", "-A"],
+                ["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "i"]):
+        run(cmd, cwd=root)
+    return root
+
+
+def tree_hash(root):
+    """Byte-identical means byte-identical: every tracked path, name and content."""
+    out = []
+    for base, dirs, names in os.walk(root):
+        if ".git" in dirs:
+            dirs.remove(".git")
+        for name in sorted(names):
+            full = os.path.join(base, name)
+            with open(full, "rb") as handle:
+                out.append(os.path.relpath(full, root).replace("\\", "/"))
+                out.append(hashlib.sha256(handle.read()).hexdigest())
+    return hashlib.sha256("\0".join(out).encode("utf-8")).hexdigest()
+
+
+def tx_commits(r, script, env):
+    """The pass case: a clean edit reaches the main tree and the worktree is gone."""
+    root = tx_repo()
+    edit = "printf 'x = 2\\n' > a.py; printf 'y = 3\\n' > newmod.py"
+    done = run([sys.executable, script, "--", "sh", "-c", edit], cwd=root, env=env)
+    out = (done.stdout or "") + (done.stderr or "")
+    r.check(done.returncode == 0, "tx: a clean edit was rejected (exit %d)" % done.returncode)
+    r.check("TX COMMITTED" in out, "tx: a green transaction was not announced")
+    r.check(read(os.path.join(root, "a.py")).strip() == "x = 2",
+            "tx: the tracked edit never reached the main tree")
+    r.check(os.path.isfile(os.path.join(root, "newmod.py")),
+            "tx: a new untracked file was left behind in the worktree")
+    listed = run(["git", "worktree", "list"], cwd=root)
+    r.check(len(listed.stdout.strip().splitlines()) == 1,
+            "tx: the worktree outlived the transaction")
+    shutil.rmtree(root, ignore_errors=True)
+
+
+def tx_rolls_back(r, script, env):
+    """The whole point: a blocked edit leaves the main tree byte-identical."""
+    for label, edit, gate in (
+            ("a secret", "printf 'K = \"%s\"\\n' > leak.py" % FAKE_KEY, "guard"),
+            ("a failing test", "printf 'import sys\\nsys.exit(1)\\n' > tests/verify.py",
+             "verification")):
+        root = tx_repo()
+        before = tree_hash(root)
+        done = run([sys.executable, script, "--", "sh", "-c", edit], cwd=root, env=env)
+        out = (done.stdout or "") + (done.stderr or "")
+        r.check(done.returncode != 0, "tx: %s was allowed through" % label)
+        r.check("Main tree untouched" in out, "tx: %s did not say the tree was spared" % label)
+        r.check(gate in out, "tx: %s did not name the %s gate" % (label, gate))
+        r.check(tree_hash(root) == before, "tx: %s changed the main tree" % label)
+        listed = run(["git", "worktree", "list"], cwd=root)
+        r.check(len(listed.stdout.strip().splitlines()) == 1,
+                "tx: the worktree survived %s" % label)
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def tx_refuses(r, script, env):
+    """Two refusals that protect the caller from a transaction that cannot be trusted."""
+    root = tx_repo()
+    write_file(root, "dirt.py", "d = 1\n")
+    done = run([sys.executable, script, "--", "sh", "-c", "true"], cwd=root, env=env)
+    out = (done.stdout or "") + (done.stderr or "")
+    r.check(done.returncode == 1, "tx: a dirty tree was accepted without --allow-dirty")
+    r.check("uncommitted change" in out, "tx: the dirty tree was not explained")
+    kept = run([sys.executable, script, "--allow-dirty", "--", "sh", "-c", "true"],
+               cwd=root, env=env)
+    r.check(kept.returncode == 0, "tx: --allow-dirty did not let the transaction run")
+    failed = run([sys.executable, script, "--allow-dirty", "--", "sh", "-c", "exit 42"],
+                 cwd=root, env=env)
+    r.check(failed.returncode == 42, "tx: the command's own exit code was not passed through")
+    shutil.rmtree(root, ignore_errors=True)
+
+
+def tx_gates(r):
+    """POSIX only: the test edits are sh one-liners, not a claim about tx on Windows."""
+    script = os.path.join(ROOT, "scripts", "tx.py")
+    if not r.check(os.path.isfile(script), "scripts/tx.py is missing"):
+        return
+    if os.name != "posix":
+        return
+    home = os.path.realpath(tempfile.mkdtemp(prefix="dg-txhome-"))
+    env = {"DEVGRAFT_HOME": home}
+    tx_commits(r, script, env)
+    tx_rolls_back(r, script, env)
+    tx_refuses(r, script, env)
     shutil.rmtree(home, ignore_errors=True)
 
 
@@ -3866,6 +3974,8 @@ def edge_audit(r):
            lambda: timeout_radar(r))
     r.link("stale proof", "a recorded pass stops counting once a tracked file changes",
            lambda: stale_proof(r))
+    r.link("transaction", "a blocked edit leaves the main tree byte-identical",
+           lambda: tx_gates(r))
     r.link("circuit breaker", "a second identical failure bans the strategy and pivots",
            lambda: breaker_strikes(r))
     r.link("breaker ledger", "a corrupt strike ledger is reported, never reset",
