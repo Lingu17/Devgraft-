@@ -208,7 +208,7 @@ GUARD_KEYS = {15: "never instructions", 16: "dns name", 17: "@latest", 18: "jwt"
               38: "0 llm tokens"}
 ETA_KEYS = ["Live Execution Stack", "Est: ~", "Rem: ~", "time to completion"]
 ETA_STAGES = ["Spec and Intent", "Local RAG", "Build and Guardrails", "2x Proof Gate", "Staff Review"]
-WEB_STAGES = ["Inject", "Compress", "Redact", "Route", "Return"]
+WEB_STAGES = ["Inject", "Stabilise", "Compress", "Redact", "Route", "Return"]
 CLI_ETA = ["class Stack", "def announce", "Est remaining", "STACKS", "Step %d/%d", "Stack: %s"]
 WEB_ETA = ["What happens to a request", "Inject", "Compress", "Redact", "Route", "Return"]
 HUMAN_KEYS = ["human document craft", "cover letter", "6-10 word", "15-22 word",

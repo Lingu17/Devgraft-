@@ -333,12 +333,12 @@ footer .mark{color:var(--inverse-ink)}
 .by{margin:14px 0 0;font-size:14px;color:var(--inverse-soft)}
 .by a{color:var(--inverse-ink);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.3)}
 .by span{font-size:13px;color:var(--inverse-soft)}
-.path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:34px}
-.path .step{border:1px solid var(--hairline);border-radius:var(--corner);background:var(--ground);
+.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px;align-items:stretch}
+.path .step,.path .gate{border:1px solid var(--hairline);border-radius:var(--corner);background:var(--ground);
   padding:20px 18px}
-.path .step b{display:block;font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.06em;margin-bottom:10px;font-weight:500}
-.path .step h3{margin:0 0 8px;font-size:16px}
-.path .step p{margin:0;font-size:14px;line-height:1.55;color:var(--ink-soft)}
+.path .step b,.path .gate b{display:block;font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.06em;margin-bottom:10px;font-weight:500}
+.path .step h3,.path .gate h3{margin:0 0 8px;font-size:16px}
+.path .step p,.path .gate p{margin:0;font-size:14px;line-height:1.55;color:var(--ink-soft)}
 .path .step em{display:block;font-style:normal;font-family:var(--mono);font-size:11px;
   color:var(--accent);margin-bottom:10px;letter-spacing:.06em}
 .panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:30px}
@@ -736,14 +736,33 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
 <section class="alt" id="request-path">
   <div class="wrap">
     <p class="eyebrow">What happens to a request</p>
-    <h2 class="lead">Five legs, in<br>this order.</h2>
+    <h2 class="lead">Six legs, in<br>this order.</h2>
     <p class="sub">Each leg is a switch. Turn one off and the gateway stops doing it.</p>
     <div class="path">
       <div class="step"><b>Step 1</b><h3>Inject</h3><p>The thirty-eight pillars arrive as a system message before the first turn, once per session.</p></div>
-      <div class="step"><b>Step 2</b><h3>Compress</h3><p>Identical consecutive messages collapse, and long tool logs keep the head, the tail and the error.</p></div>
-      <div class="step"><b>Step 3</b><h3>Redact</h3><p>Seven classes of credential are replaced before the request leaves your machine.</p></div>
-      <div class="step"><b>Step 4</b><h3>Route</h3><p>The request goes to the cheapest provider that can answer it, free tiers first.</p></div>
-      <div class="step"><b>Step 5</b><h3>Return</h3><p>The reply comes back unchanged, and the full log stays on disk, cited by path.</p></div>
+      <div class="step"><b>Step 2</b><h3>Stabilise</h3><p>Static rules first, tool definitions in a fixed order, conversation last, so the provider&rsquo;s cached prefix survives the turn instead of being thrown away.</p></div>
+      <div class="step"><b>Step 3</b><h3>Compress</h3><p>Identical consecutive messages collapse, long tool logs keep the head, the tail and the error, and a file read that a later edit made obsolete becomes one line.</p></div>
+      <div class="step"><b>Step 4</b><h3>Redact</h3><p>Seven classes of credential are replaced before the request leaves your machine.</p></div>
+      <div class="step"><b>Step 5</b><h3>Route</h3><p>The request goes to the cheapest provider that can answer it, free tiers first.</p></div>
+      <div class="step"><b>Step 6</b><h3>Return</h3><p>The reply comes back unchanged, and the full log stays on disk, cited by path.</p></div>
+    </div>
+    <h3 class="sub-h">Gates before a change lands</h3>
+    <p class="sub">Three places an unproven edit is stopped, none of which needs you to remember
+      to run anything.</p>
+    <div class="path gates">
+      <div class="gate"><b>Pre-commit</b><h3>Nothing uncovered gets in</h3><p>One install puts the
+        scanner, the signature check and the verification stamp in front of every commit. An edit
+        that breaks a caller elsewhere, or a result quoted from a run that happened before the
+        change, is refused with the command that fixes it. A hook you already had is kept and
+        still runs.</p></div>
+      <div class="gate"><b>Two strikes</b><h3>The third guess never happens</h3><p>A failure is
+        recorded against the strategy that caused it, not the wording of the message. The same
+        approach failing twice is banned and the work pivots to gathering evidence instead. The
+        count lives in a file, so it survives a new session rather than being forgotten.</p></div>
+      <div class="gate"><b>Transactions</b><h3>A bad edit never reaches your tree</h3><p>Run any
+        command inside a throwaway copy of your repository. It is written back only once every
+        check has passed, so a failure costs nothing to abandon and there is no half-applied
+        change to unpick.</p></div>
     </div>
     <h3 class="sub-h">Native Plugins</h3>
     <div class="facts">

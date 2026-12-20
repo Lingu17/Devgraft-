@@ -718,6 +718,21 @@ in a file rather than in the conversation is the point: the ban survives a compa
 or an agent that has forgotten it already tried. A ledger that cannot be read is reported rather than
 reset, because a silent reset forgets every ban it held.
 
+`devgraft hook install` puts all three gates in front of every commit: the guard on staged files,
+the signature oracle, and the verification stamp. A commit made after the pass it would be citing is
+refused, with the command that fixes it:
+
+```text
+STALE: changed app/service.py (pass taken 2026-12-20T15:30:16Z)
+Run python3 scripts/verify_edit.py to refresh the verification stamp before committing.
+```
+
+A pre-commit hook you already had is copied to `pre-commit.devgraft-saved`, called from the end of
+ours, and restored on uninstall, so installing never costs you work. The interpreter is chosen by
+running each candidate rather than by asking `command -v`, because on Windows a Microsoft Store alias
+answers that question and then refuses to run. A repository with no test suite can hold no stamp, so
+the check passes there rather than wedging every commit shut.
+
 Two passes in `devgraft/proxy.py` cut what reaches the provider at all.
 
 The first keeps the prompt cacheable. A provider caches a prompt only as far as its first
