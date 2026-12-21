@@ -733,6 +733,40 @@ running each candidate rather than by asking `command -v`, because on Windows a 
 answers that question and then refuses to run. A repository with no test suite can hold no stamp, so
 the check passes there rather than wedging every commit shut.
 
+Some files decide whether a change is accepted, and others prove it was checked: `tests/`,
+`scripts/guard.py`, `scripts/verify_edit.py`, `scripts/protect.py`, `.github/workflows/`,
+`.cursor/mcp.json`, `.vscode/tasks.json` and `.claude/`. Widening a test or relaxing the guard turns
+a red run green without fixing anything, which is the cheapest way for an agent to appear successful.
+Both `devgraft tx` and the pre-commit hook refuse a change to any of them:
+
+```text
+BLOCKED (protected path): tests/verify.py
+These files decide whether a change passes, so changing them is deliberate.
+Pass --allow-protected, or set DEVGRAFT_ALLOW_PROTECTED=1, if you mean it.
+```
+
+Changing them is normal work, so the gate is a speed bump rather than a wall: pass
+`--allow-protected` to `tx`, or set `DEVGRAFT_ALLOW_PROTECTED=1` for a commit. The variable is
+opt-in only, and `0` or `false` are not consent.
+
+Every one of these decisions leaves a line in `~/.devgraft/audit.jsonl`, mode `0600`, append-only and
+outside the repository it describes:
+
+```json
+{"action": "tx", "details": "tests/verify.py", "repo": "/home/you/app", "status": "blocked-protected", "ts": "2026-12-21T08:31:04Z"}
+```
+
+A record kept inside the workspace is a record the same edit can rewrite. This one is written by
+`verify_edit.py`, `breaker.py` and `tx`, so a pass, a stale block, a banned strategy and every
+transaction leave a trace that the work being audited cannot reach. Writing it is best effort: an
+unwritable log never stops the check that called it.
+
+The guard also reads code for two things no project wants by accident. A symlink inside the tree that
+resolves outside it is reported, because such a link carries edits, or secrets, across the boundary.
+And `eval()`, `exec()`, `pickle.loads()` and `subprocess(..., shell=True)` are reported as calls,
+matched through the syntax tree rather than by text, so a rule table or a test that merely names one
+of them is not a finding. That distinction is why this repository still scans at zero.
+
 Two passes in `devgraft/proxy.py` cut what reaches the provider at all.
 
 The first keeps the prompt cacheable. A provider caches a prompt only as far as its first
@@ -1154,6 +1188,8 @@ devgraft/
 |-- scripts/rag.py             AST-chunked SQLite FTS5 RAG with a call-graph tracer
 |-- scripts/guard.py           post-edit guard: secrets, stubs, AI tells, long functions
 |-- scripts/verify_edit.py     guard plus the test suite twice (Pillar 33)
+|-- scripts/audit.py           append-only event log, kept outside the repo
+|-- scripts/protect.py         files that decide a pass, changed only on purpose
 |-- scripts/breaker.py         two strikes on one strategy, then pivot (Pillar 7)
 |-- scripts/tx.py              run a command in a worktree, keep it only if gates pass
 |-- scripts/research.py        evidence gathering for Pillar 37

@@ -7,6 +7,11 @@ CODE = {".py", ".js", ".ts", ".tsx", ".go", ".rs", ".java", ".sh", ".ps1", ".c",
 SKIP = {".git", "node_modules", "dist", ".next", "venv", "__pycache__"}
 MAX_LINES = 40
 OPENERS = {"urlopen"}
+# Matched as calls through the AST, never as text, so a rule table or a test fixture that
+# merely names one of these is not a finding. That is what keeps the rate at zero.
+BUILTIN_EVAL = {"eval", "exec"}
+UNPICKLE = {"loads", "load"}
+UNSAFE_MODULES = {"pickle", "cPickle", "dill", "shelve"}
 
 SECRETS = [
     ("aws access key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
@@ -43,6 +48,18 @@ def targets(args):
     return walk(Path("."))
 
 
+def link_targets(root):
+    """Symlinks are checked whatever they point at, so extension filters cannot hide one."""
+    out = []
+    for base, dirs, names in os.walk(str(root)):
+        dirs[:] = [d for d in dirs if d not in SKIP]
+        for name in dirs + names:
+            here = Path(base) / name
+            if here.is_symlink():
+                out.append(here)
+    return out
+
+
 def walk(root):
     out = []
     for base, dirs, names in os.walk(root):
@@ -76,6 +93,59 @@ def long_funcs(path, text):
     return bad
 
 
+def call_name(node):
+    return getattr(node.func, "attr", None) or getattr(node.func, "id", None)
+
+
+def dotted(node):
+    """pickle.loads and marshal.loads differ only by the name in front of the dot."""
+    owner = getattr(node.func, "value", None)
+    return getattr(owner, "id", None) or getattr(owner, "attr", None)
+
+
+def dangerous(path, text):
+    """Four calls that turn data into code or hand a string to a shell."""
+    if path.suffix != ".py":
+        return []
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return []
+    bad = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        name = call_name(node)
+        if name in BUILTIN_EVAL and not getattr(node.func, "attr", None):
+            bad.append((node.lineno, "code from data",
+                        "%s() runs whatever it is given" % name))
+        if name in UNPICKLE and dotted(node) in UNSAFE_MODULES:
+            bad.append((node.lineno, "code from data",
+                        "%s.%s() executes the payload it loads" % (dotted(node), name)))
+        for key in node.keywords:
+            if key.arg == "shell" and isinstance(key.value, ast.Constant) \
+                    and key.value.value is True:
+                bad.append((node.lineno, "shell injection",
+                            "shell=True passes the string to a shell"))
+    return bad
+
+
+def escapes(path, root):
+    """A symlink pointing out of the tree carries edits, or secrets, across the boundary."""
+    try:
+        if not path.is_symlink():
+            return []
+        here = path.resolve()
+        base = root.resolve()
+    except OSError as err:
+        return [(0, "unreadable link", str(err))]
+    try:
+        here.relative_to(base)
+    except ValueError:
+        return [(0, "symlink escape", "resolves outside the repository to %s" % here)]
+    return []
+
+
 def swallowed(text):
     hits = []
     for rx in SWALLOW:
@@ -100,7 +170,12 @@ def scan_line(i, line, bare):
     return hits
 
 
-def check(path):
+def check(path, root=None):
+    links = escapes(path, root or Path("."))
+    if links:
+        return links
+    if not path.is_file():                     # a link inside the tree, pointing at a directory
+        return []
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError as err:
@@ -116,17 +191,19 @@ def check(path):
             found += scan_line(i, line, SPAN.sub("", line))
     found += swallowed(text)
     found += long_funcs(path, text)
+    found += dangerous(path, text)
     return sorted(found)
 
 
 def main(argv):
-    paths = targets(argv[1:])
+    root = Path(".")
+    paths = sorted(set(targets(argv[1:]) + link_targets(root)))
     if not paths:
         print("guard: nothing to scan")
         return 0
     bad = 0
-    for path in sorted(paths):
-        for line, kind, detail in check(path):
+    for path in paths:
+        for line, kind, detail in check(path, root):
             print("%s:%d - %s - %s" % (path.as_posix(), line, kind, detail))
             bad += 1
     print("guard: %d file(s) scanned, %d finding(s)" % (len(paths), bad))

@@ -5,6 +5,7 @@ unlucky. Counting strikes in a file rather than in the conversation is what make
 ban survive a compaction, a new session, or an agent that has forgotten it already tried.
 """
 import argparse
+import audit
 import hashlib
 import os
 import re
@@ -122,6 +123,8 @@ def record(args):
         return 0
     print("STRIKE %d/%d: BLOCKED - identical strategy banned. Triggering research pivot."
           % (count, LIMIT))
+    audit.log_event("breaker", root, "blocked",
+                    "%s / %s" % (target(args.cmd), error_class(args.error)))
     pivot(args.cmd, args.error)
     return 2
 

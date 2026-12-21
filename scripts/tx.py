@@ -4,7 +4,9 @@ An agent that edits in place has already damaged the repository by the time a te
 and "undo it" is then another guess. Here the edit happens somewhere else: the main tree
 is only ever written to after the gates are green, so a failure costs nothing to abandon.
 """
+import audit
 import os
+import protect
 import shutil
 import subprocess
 import sys
@@ -49,6 +51,13 @@ def untracked(wt):
     return [rel for rel in text.split("\0") if rel] if code == 0 else []
 
 
+def changed(wt):
+    """Everything the command touched: edits to tracked files plus any new ones."""
+    code, names = git(["diff", "--name-only", "HEAD"], wt)
+    tracked = [rel for rel in names.split("\n") if rel.strip()] if code == 0 else []
+    return tracked + untracked(wt)
+
+
 def harvest(wt, root):
     """Tracked edits come back as one patch; new files are copied, since a patch skips them."""
     touched = set()
@@ -84,7 +93,7 @@ def stamp(root):
     return done.returncode
 
 
-def attempt(root, cmd, wt):
+def attempt(root, cmd, wt, allow=False):
     code, text = git(["worktree", "add", "--detach", str(wt), "HEAD"], root)
     if code != 0:
         print("tx: could not create a worktree:\n%s" % text.strip(), file=sys.stderr)
@@ -92,25 +101,36 @@ def attempt(root, cmd, wt):
     done = subprocess.run(cmd, cwd=str(wt))
     if done.returncode != 0:
         print("tx: the command failed (exit %d). Main tree untouched." % done.returncode)
+        audit.log_event("tx", root, "command-failed", "exit %d" % done.returncode)
         return done.returncode
+    hits = protect.offenders(changed(wt))
+    if hits and not (allow or protect.allowed()):
+        protect.report(hits)
+        print("tx: main tree untouched.")
+        audit.log_event("tx", root, "blocked-protected", ", ".join(hits))
+        return 1
     name, text = gates(wt)
     if name:
         print("tx: BLOCKED by the %s gate. Main tree untouched." % name)
         print(text[-1200:] if text else "(no output)")
+        audit.log_event("tx", root, "blocked-gate", name)
         return 1
     count = harvest(wt, root)
     print("TX COMMITTED: %d files updated, gates green" % count)
+    audit.log_event("tx", root, "committed", "%d file(s): %s" % (count, ", ".join(hits) or "none protected"))
     return 0
 
 
 def main(argv):
     args = argv[1:]
     allow = "--allow-dirty" in args
-    args = [a for a in args if a != "--allow-dirty"]
+    guarded = "--allow-protected" in args
+    args = [a for a in args if a not in ("--allow-dirty", "--allow-protected")]
     if args and args[0] == "--":
         args = args[1:]
     if not args:
-        print("usage: tx.py [--allow-dirty] -- <command...>", file=sys.stderr)
+        print("usage: tx.py [--allow-dirty] [--allow-protected] -- <command...>",
+              file=sys.stderr)
         return 1
     root = Path.cwd().resolve()
     if not inside(root):
@@ -124,7 +144,7 @@ def main(argv):
     wt = tempfile.mkdtemp(prefix="devgraft_tx_")
     shutil.rmtree(wt, ignore_errors=True)      # git wants to create the directory itself
     try:
-        code = attempt(root, args, wt)
+        code = attempt(root, args, wt, guarded)
     finally:
         teardown(root, wt)
     return stamp(root) if code == 0 else code

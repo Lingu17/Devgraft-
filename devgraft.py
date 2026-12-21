@@ -20,6 +20,9 @@ for cand in python3 python "py -3"; do
   $cand -c "import sys" >/dev/null 2>&1 && { PY="$cand"; break; }
 done
 [ -n "$PY" ] || { echo 'devgraft hook: no working python on PATH' >&2; exit 1; }
+$PY "%(protect)s" --staged || {
+  echo 'Set DEVGRAFT_ALLOW_PROTECTED=1 for this commit if the change is deliberate.' >&2
+  exit 1; }
 $PY "%(guard)s" --staged || {
   echo 'devgraft guard blocked this commit. Fix the findings or use --no-verify.' >&2
   exit 1; }
@@ -386,12 +389,13 @@ def cmd_hook(args):
     chain = ('[ -x "%s" ] && { "%s" || exit $?; }\n' % (kept, kept)) if kept else ""
     path.write_text(HOOK_BODY % {"mark": HOOK_MARK, "guard": SCRIPTS / "guard.py",
                                  "oracle": SCRIPTS / "diff_oracle.py",
+                                 "protect": SCRIPTS / "protect.py",
                                  "verify": SCRIPTS / "verify_edit.py", "chain": chain},
                     encoding="utf-8")
     if os.name == "posix":
         path.chmod(0o755)
     print("installed %s" % path)
-    print("guard, signature oracle and verification stamp run before every commit")
+    print("protected paths, guard, signature oracle and stamp run before every commit")
     if kept:
         print("your previous hook was kept at %s and still runs" % kept)
     return 0

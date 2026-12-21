@@ -747,7 +747,7 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
       <div class="step"><b>Step 6</b><h3>Return</h3><p>The reply comes back unchanged, and the full log stays on disk, cited by path.</p></div>
     </div>
     <h3 class="sub-h">Gates before a change lands</h3>
-    <p class="sub">Three places an unproven edit is stopped, none of which needs you to remember
+    <p class="sub">Six places an unproven edit is stopped, none of which needs you to remember
       to run anything.</p>
     <div class="path gates">
       <div class="gate"><b>Pre-commit</b><h3>Nothing uncovered gets in</h3><p>One install puts the
@@ -755,6 +755,18 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
         that breaks a caller elsewhere, or a result quoted from a run that happened before the
         change, is refused with the command that fixes it. A hook you already had is kept and
         still runs.</p></div>
+      <div class="gate"><b>Protected files</b><h3>The scoreboard is not editable</h3><p>Your tests,
+        the checks themselves and your CI workflow decide whether a change is accepted. Quietly
+        widening one turns a failing run green without fixing anything, so changing them takes a
+        deliberate flag rather than happening as a side effect.</p></div>
+      <div class="gate"><b>Audit log</b><h3>A record the work cannot reach</h3><p>Every pass, block
+        and rollback appends one line to a file in your home directory, never inside the project.
+        A log kept beside the code is a log the same change can rewrite, so this one sits where
+        the work being recorded cannot touch it.</p></div>
+      <div class="gate"><b>Read for danger</b><h3>Code built from data</h3><p>A link that points
+        out of your project, and the handful of calls that turn input into running code, are
+        reported by reading the syntax rather than matching text, so a rule list that merely names
+        one of them is not mistaken for using it.</p></div>
       <div class="gate"><b>Two strikes</b><h3>The third guess never happens</h3><p>A failure is
         recorded against the strategy that caused it, not the wording of the message. The same
         approach failing twice is banned and the work pivots to gathering evidence instead. The

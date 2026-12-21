@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Guard, signature oracle, then the repo's own suite twice in a row. Pillar 33 in executable form."""
+import audit
 import hashlib, json, os, subprocess, sys, time
 from pathlib import Path
 
@@ -72,6 +73,7 @@ def record(root, marker, files):
     book = {k: v for k, v in book.items() if Path(k).is_dir()}
     book[str(root)] = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                        "runner": marker, "files": files}
+    audit.log_event("verify", root, "passed", "%d file(s) bound via %s" % (len(files), marker))
     LEDGER.write_text(json.dumps(book, indent=2, sort_keys=True) + "\n")
     return book[str(root)]
 
@@ -110,6 +112,7 @@ def status(root, quiet=False):
         return 1
     changed, removed, added = drift(entry["files"], tested_files(root, []))
     if changed or removed or added:
+        note_stale(root, changed, removed, added, entry)
         if quiet:
             print("STALE: %s (pass taken %s)" % (summary(changed, removed, added),
                                                  entry["utc"]))
@@ -125,6 +128,12 @@ def status(root, quiet=False):
     print("VERIFIED at %s | %d source file(s) unchanged since the pass"
           % (entry["utc"], len(entry["files"])))
     return 0
+
+
+def note_stale(root, changed, removed, added, entry):
+    audit.log_event("verify", root, "stale",
+                    "%d changed, %d added, %d deleted since %s"
+                    % (len(changed), len(added), len(removed), entry["utc"]))
 
 
 def recorded(root):

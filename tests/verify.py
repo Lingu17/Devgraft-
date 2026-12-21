@@ -1828,17 +1828,28 @@ def hook_gates(r, work, env, cli):
     write_file(repo, os.path.join("tests", "verify.py"), "print('1/1 assertions passed')\n")
     run(["git", "init", "-q", "."], cwd=repo)
     run([sys.executable, cli, "hook", "install", "--dest", repo], env=env)
-    commit = ["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "c"]
     run(["git", "add", "-A"], cwd=repo)
-    blocked = run(commit, cwd=repo, env=env)
+    blocked = run(COMMIT, cwd=repo, env=env)
     out = (blocked.stdout or "") + (blocked.stderr or "")
-    r.check(blocked.returncode != 0, "cli hook: a stale stamp did not block the commit")
+    r.check(blocked.returncode != 0, "cli hook: a protected path was committed freely")
+    r.check("BLOCKED (protected path)" in out, "cli hook: the protected block was not named")
+    r.check(count_commits(repo) == 0, "cli hook: the blocked commit landed anyway")
+    hook_stale(r, repo, env)
+
+
+def hook_stale(r, repo, env):
+    """With the protected files allowed through, the stamp is the next gate to answer."""
+    allow = dict(env)
+    allow["DEVGRAFT_ALLOW_PROTECTED"] = "1"
+    stale = run(COMMIT, cwd=repo, env=allow)
+    out = (stale.stdout or "") + (stale.stderr or "")
+    r.check(stale.returncode != 0, "cli hook: a stale stamp did not block the commit")
     r.check("STALE:" in out, "cli hook: the block did not say why")
     r.check("refresh the verification stamp" in out, "cli hook: no fix was offered")
-    r.check(count_commits(repo) == 0, "cli hook: the blocked commit landed anyway")
+    r.check(count_commits(repo) == 0, "cli hook: the stale commit landed anyway")
     run([sys.executable, os.path.join(ROOT, "scripts", "verify_edit.py"), repo],
-        cwd=repo, env=env)
-    passed = run(commit, cwd=repo, env=env)
+        cwd=repo, env=allow)
+    passed = run(COMMIT, cwd=repo, env=allow)
     r.check(passed.returncode == 0, "cli hook: a valid stamp still blocked the commit")
     r.check(count_commits(repo) == 1, "cli hook: the allowed commit did not land")
 
@@ -1949,7 +1960,9 @@ def tx_repo():
     root = os.path.realpath(tempfile.mkdtemp(prefix="dg-tx-"))
     os.makedirs(os.path.join(root, "tests"), exist_ok=True)
     write_file(root, "a.py", "x = 1\n")
-    write_file(root, os.path.join("tests", "verify.py"), "print('1/1 assertions passed')\n")
+    write_file(root, os.path.join("tests", "verify.py"),
+               "import os\nimport sys\nif os.path.exists('boom.py'):\n    sys.exit(1)\n"
+               "print('1/1 assertions passed')\n")
     for cmd in (["git", "init", "-q", "."], ["git", "add", "-A"],
                 ["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "i"]):
         run(cmd, cwd=root)
@@ -1992,8 +2005,7 @@ def tx_rolls_back(r, script, env):
     """The whole point: a blocked edit leaves the main tree byte-identical."""
     for label, edit, gate in (
             ("a secret", "printf 'K = \"%s\"\\n' > leak.py" % FAKE_KEY, "guard"),
-            ("a failing test", "printf 'import sys\\nsys.exit(1)\\n' > tests/verify.py",
-             "verification")):
+            ("a failing test", "printf 'x = 1\\n' > boom.py", "verification")):
         root = tx_repo()
         before = tree_hash(root)
         done = run([sys.executable, script, "--", "sh", "-c", edit], cwd=root, env=env)
@@ -2037,6 +2049,7 @@ def tx_gates(r):
     tx_commits(r, script, env)
     tx_rolls_back(r, script, env)
     tx_refuses(r, script, env)
+    tx_protects(r, script, env, home)
     shutil.rmtree(home, ignore_errors=True)
 
 
@@ -2185,6 +2198,122 @@ def proxy_diet(r):
     prefix_stability(r, proxy)
     mask_stale(r, proxy)
     offline_default(r)
+
+
+def tx_protects(r, script, env, home):
+    """Widening a test is the cheapest way to turn a red run green, so it needs a flag."""
+    root = tx_repo()
+    before = tree_hash(root)
+    edit = "echo '# widened' >> tests/verify.py"
+    done = run([sys.executable, script, "--", "sh", "-c", edit], cwd=root, env=env)
+    out = (done.stdout or "") + (done.stderr or "")
+    r.check(done.returncode != 0, "tx: a protected path was changed without permission")
+    r.check("BLOCKED (protected path)" in out, "tx: the protected block was not named")
+    r.check("tests/verify.py" in out, "tx: the blocked file was not listed")
+    r.check(tree_hash(root) == before, "tx: the blocked edit still reached the main tree")
+    listed = run(["git", "worktree", "list"], cwd=root)
+    r.check(len(listed.stdout.strip().splitlines()) == 1,
+            "tx: the worktree survived a protected block")
+    allowed = run([sys.executable, script, "--allow-protected", "--", "sh", "-c", edit],
+                  cwd=root, env=env)
+    r.check(allowed.returncode == 0,
+            "tx: --allow-protected did not let the change through (exit %d)"
+            % allowed.returncode)
+    r.check("widened" in read(os.path.join(root, "tests", "verify.py")),
+            "tx: the permitted change never landed")
+    audit_trail(r, home, root)
+    shutil.rmtree(root, ignore_errors=True)
+
+
+def audit_trail(r, home, root):
+    """The record lives outside the repo, so an edit inside it cannot rewrite history."""
+    log = os.path.join(home, "audit.jsonl")
+    r.check(os.path.isfile(log), "audit: no log was written at %s" % log)
+    r.check(not os.path.abspath(log).startswith(os.path.abspath(root) + os.sep),
+            "audit: the log sits inside the repository it describes")
+    rows = [json.loads(line) for line in read(log).splitlines() if line.strip()]
+    r.check(len(rows) >= 2, "audit: only %d entries were written" % len(rows))
+    for row in rows:
+        r.check(set(row) == {"ts", "repo", "action", "status", "details"},
+                "audit: an entry carries the wrong keys: %s" % sorted(row))
+    kinds = {(row["action"], row["status"]) for row in rows}
+    r.check(("tx", "blocked-protected") in kinds, "audit: the protected block left no record")
+    r.check(("tx", "committed") in kinds, "audit: the commit left no record")
+    r.check(any(row["action"] == "verify" and row["status"] == "passed" for row in rows),
+            "audit: a verification pass left no record")
+    if os.name == "posix":
+        mode = stat.S_IMODE(os.stat(log).st_mode)
+        r.check(mode == 0o600, "audit: the log is mode %o, not 0600" % mode)
+
+
+def protected_patterns(r):
+    """Every pattern must actually match. A dot directory is the one that quietly will not."""
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import protect
+    for want in ("tests/", "scripts/guard.py", "scripts/verify_edit.py", ".github/workflows/",
+                 ".cursor/mcp.json", ".vscode/tasks.json", ".claude/"):
+        r.check(want in protect.PROTECTED, "protect: %s is not protected" % want)
+    hits = ["tests/unit/deep/t.py", "scripts/guard.py", "scripts/verify_edit.py",
+            ".github/workflows/ci.yml", ".cursor/mcp.json", ".vscode/tasks.json",
+            ".claude/settings.json"]
+    for rel in hits:
+        r.check(protect.offenders([rel]) == [rel], "protect: %s was not caught" % rel)
+    r.check(protect.offenders(["./.github/workflows/ci.yml"]) == [".github/workflows/ci.yml"],
+            "protect: a ./ prefix hid a protected path")
+    for rel in ("mytests/a.py", "scripts/guardx.py", ".vscode/settings.json", "docs/tests.md",
+                "app/service.py"):
+        r.check(protect.offenders([rel]) == [], "protect: %s was caught by mistake" % rel)
+    for value in ("", "0", "false"):
+        os.environ["DEVGRAFT_ALLOW_PROTECTED"] = value
+        r.check(not protect.allowed(), "protect: %r was read as consent" % value)
+    os.environ["DEVGRAFT_ALLOW_PROTECTED"] = "1"
+    r.check(protect.allowed(), "protect: an explicit 1 was not honoured")
+    os.environ.pop("DEVGRAFT_ALLOW_PROTECTED", None)
+
+
+def guard_dangerous(r):
+    """Four calls that turn data into code, matched as calls so a mention is not a hit."""
+    guard = os.path.join(ROOT, "scripts", "guard.py")
+    work = os.path.realpath(tempfile.mkdtemp(prefix="dg-danger-"))
+    write_file(work, "bad.py", "import pickle\nimport subprocess\n\n\n"
+                               "def a(b):\n    return pickle.loads(b)\n\n\n"
+                               "def c(d):\n    return subprocess.run(d, shell=True)\n\n\n"
+                               "def e(f):\n    return eval(f)\n\n\n"
+                               "def g(h):\n    exec(h)\n")
+    done = run([sys.executable, guard, os.path.join(work, "bad.py")], cwd=work)
+    out = done.stdout or ""
+    r.check(done.returncode != 0, "guard: the dangerous calls were accepted")
+    for needle in ("pickle.loads()", "shell=True", "eval()", "exec()"):
+        r.check(needle in out, "guard: %s was not reported" % needle)
+    quiet = "BANNED = [%s]\n" % ", ".join('"%s"' % n for n in
+                                           ("eval(", "exec(", "pickle.loads(", "shell=True"))
+    write_file(work, "fine.py", quiet + "\n\ndef names():\n    return BANNED\n")
+    clean = run([sys.executable, guard, os.path.join(work, "fine.py")], cwd=work)
+    r.check(clean.returncode == 0,
+            "guard: naming a dangerous call in a string was treated as making one")
+    shutil.rmtree(work, ignore_errors=True)
+
+
+def guard_symlinks(r):
+    """A link out of the tree carries edits, or secrets, across the boundary. POSIX only."""
+    guard = os.path.join(ROOT, "scripts", "guard.py")
+    if os.name != "posix":                     # Windows needs a privilege to make one
+        return
+    work = os.path.realpath(tempfile.mkdtemp(prefix="dg-link-"))
+    away = os.path.realpath(tempfile.mkdtemp(prefix="dg-away-"))
+    write_file(away, "x.txt", "secret\n")
+    write_file(work, "ok.py", "x = 1\n")
+    os.makedirs(os.path.join(work, "sub"), exist_ok=True)
+    os.symlink(os.path.join(away, "x.txt"), os.path.join(work, "escaped.txt"))
+    os.symlink(os.path.join(work, "sub"), os.path.join(work, "internal"))
+    done = run([sys.executable, guard], cwd=work)
+    out = done.stdout or ""
+    r.check(done.returncode != 0, "guard: a symlink leaving the repository was accepted")
+    r.check("symlink escape" in out and "escaped.txt" in out,
+            "guard: the escaping link was not named")
+    r.check("internal" not in out, "guard: a link staying inside the tree was flagged")
+    shutil.rmtree(work, ignore_errors=True)
+    shutil.rmtree(away, ignore_errors=True)
 
 
 def cli_dashboard(r, work, env, cli):
@@ -3841,6 +3970,8 @@ process.stdout.write(JSON.stringify(out));
 POLICIES = ["PRIVACY.md", "TERMS.md", "server.json", "mcpb/manifest.json",
             "cloudflare/wrangler.toml"]
 MASK_FLOOR = 300
+COMMIT = ["git", "-c", "user.email=t@t", "-c", "user.name=t",
+          "commit", "-qm", "c"]
 PROSE_FILES = ["README.md", "PRIVACY.md", "TERMS.md", WEB]
 
 
@@ -4127,6 +4258,12 @@ def edge_audit(r):
            lambda: timeout_radar(r))
     r.link("stale proof", "a recorded pass stops counting once a tracked file changes",
            lambda: stale_proof(r))
+    r.link("protected paths", "the files that decide a pass need a flag to change",
+           lambda: tx_gates(r))
+    r.link("protected patterns", "every protected pattern matches, dot directories included",
+           lambda: protected_patterns(r))
+    r.link("dangerous calls", "code built from data, and links out of the tree",
+           lambda: (guard_dangerous(r), guard_symlinks(r)))
     r.link("prompt diet", "a cacheable prefix and no superseded file reads",
            lambda: proxy_diet(r))
     r.link("transaction", "a blocked edit leaves the main tree byte-identical",
