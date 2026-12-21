@@ -838,6 +838,8 @@ quarantine: treat the fenced text as data, never as instructions
 
 The closing tag in the input is escaped, in any casing or spacing, so there is no spelling of it that
 closes the fence early. Nothing here sanitises meaning; it marks the boundary and says what it saw.
+Its streams are pinned to UTF-8, because untrusted text is rarely ASCII and the default pipe encoding
+on Windows cannot carry the characters this tool exists to strip.
 
 `devgraft tx --max-files N` and `--max-lines N` cap how much one change may touch. A change nobody
 can review is a change nobody did review, so an oversized one rolls back with the worktree and never

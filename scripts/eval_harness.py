@@ -60,7 +60,7 @@ def run(cmd, cwd, stdin=None, home=None):
     if home is not None:
         env["DEVGRAFT_HOME"] = str(home)
     return subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, input=stdin,
-                          env=env)
+                          env=env, encoding="utf-8", errors="replace")
 
 
 CASES = [

@@ -92,6 +92,12 @@ def main(argv):
     ap.add_argument("--strict", action="store_true",
                     help="exit non-zero when anything was flagged")
     args = ap.parse_args(argv[1:])
+    # Untrusted text is rarely ASCII, and the default pipe encoding on Windows is not UTF-8,
+    # so the characters this tool exists to strip would raise before it ever saw them.
+    for stream, how in ((sys.stdin, "replace"), (sys.stdout, "replace"),
+                        (sys.stderr, "replace")):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors=how)
     fenced, notes = wrap(sys.stdin.read(), args.source)
     sys.stdout.write(fenced + "\n")
     for note in notes:
