@@ -3,7 +3,6 @@
 import audit
 import ast, hashlib, json, os, re, receipt, shutil, subprocess, sys, tempfile
 import time
-import tx
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -307,7 +306,16 @@ def apply_flip(path, number):
 
 
 def mutate_check(root, cmd):
-    """A suite that still passes on deliberately broken code is not testing that code."""
+    """A suite that still passes on deliberately broken code is not testing that code.
+
+    tx is imported here rather than at the top: a repository that installed only the core
+    scripts still verifies, and only the spot-check needs the worktree helper.
+    """
+    try:
+        import tx
+    except ImportError:
+        print("verify: scripts/tx.py is not installed, spot-check skipped")
+        return 0
     rel, number = pick_mutation(root)
     if not rel:
         print("verify: nothing safe to mutate, spot-check skipped")

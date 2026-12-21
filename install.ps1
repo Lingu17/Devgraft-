@@ -22,7 +22,9 @@ $QuotaPtr = 'Zero-Quota Local Offload (devgraft Pillar 38): run scripts/context_
 $Base = if ($env:DEVGRAFT_BASE) { $env:DEVGRAFT_BASE } else { "https://raw.githubusercontent.com/Lingu17/Devgraft-/main" }
 $Payload = @("AGENTS.md", "COMMANDS.md", "scripts/rag.py", "scripts/guard.py",
              "scripts/verify_edit.py", "scripts/research.py", "scripts/context_pack.py",
-             "scripts/diff_oracle.py", "scripts/lessons.py", "devgraft.py",
+             "scripts/diff_oracle.py", "scripts/lessons.py", "scripts/audit.py",
+             "scripts/receipt.py", "scripts/protect.py", "scripts/failure_memory.py",
+             "scripts/quarantine.py", "scripts/breaker.py", "devgraft.py",
              "mcp/server.py")
 $Targets = @("GEMINI.md", "CLAUDE.md", ".cursorrules", ".github/copilot-instructions.md",
              ".windsurfrules", ".clinerules", ".roorules")

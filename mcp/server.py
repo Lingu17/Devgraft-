@@ -37,6 +37,12 @@ TOOLS = [
      "inputSchema": {"type": "object",
                      "properties": {"paths": {"type": "array", "items": {"type": "string"}},
                                     "staged": {"type": "boolean"}}}},
+    {"name": "devgraft_lessons",
+     "description": "Recall what has gone wrong in these files before: error class, how "
+                    "often, and the fix that worked. Returns nothing when there is nothing.",
+     "inputSchema": {"type": "object",
+                     "properties": {"paths": {"type": "array",
+                                              "items": {"type": "string"}}}}},
     {"name": "devgraft_read_blob",
      "description": "Return the exact bytes of a tool output that was offloaded to disk, "
                     "given the 12-character id from an [offloaded: ...] marker.",
@@ -116,6 +122,17 @@ def tool_guard(args):
     else:
         cmd += [str(p) for p in (args.get("paths") or [])]
     return run(cmd)
+
+
+def tool_lessons(args):
+    """Reading past failures changes nothing, so it stays available in read-only mode."""
+    script = ROOT / "scripts" / "failure_memory.py"
+    if not script.exists():
+        return "scripts/failure_memory.py is not installed"
+    paths = [str(p) for p in (args.get("paths") or []) if str(p).strip()]
+    done = subprocess.run([sys.executable, str(script)] + paths,
+                          capture_output=True, text=True)
+    return ((done.stdout or "") + (done.stderr or "")).strip() or "no lessons recorded"
 
 
 def tool_read_blob(args):
@@ -216,6 +233,7 @@ def tool_save_state(args):
 HANDLERS = {"devgraft_rag_search": tool_rag_search, "devgraft_rag_refs": tool_rag_refs,
             "devgraft_guard": tool_guard, "devgraft_verify": tool_verify,
             "devgraft_breaker": tool_breaker, "devgraft_read_blob": tool_read_blob,
+            "devgraft_lessons": tool_lessons,
             "devgraft_research": tool_research, "devgraft_doctor": tool_doctor,
             "devgraft_get_rules": tool_get_rules, "devgraft_save_state": tool_save_state,
             "devgraft_context_pack": tool_context_pack,

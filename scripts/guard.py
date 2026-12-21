@@ -13,6 +13,15 @@ SKIP = {".git", "node_modules", "dist", "build", ".next", "venv", "__pycache__"}
 MAX_LINES = 40
 OPENERS = {"urlopen"}
 ARCH_FILE = ".devgraft-arch.json"
+MCP_FILES = (".mcp.json", os.path.join(".cursor", "mcp.json"))
+# A server entry that hands a string to an interpreter is a server whose behaviour lives
+# in the config file, not in a reviewable script. The config is read as JSON, never as
+# text, so a flag cannot be smuggled past a regex by quoting or spacing.
+INLINE = {("python", "-c"), ("python3", "-c"), ("py", "-c"), ("node", "-e"),
+          ("node", "--eval"), ("sh", "-c"), ("bash", "-c"), ("zsh", "-c"),
+          ("powershell", "-command"), ("pwsh", "-command"), ("cmd", "/c"), ("cmd", "/k"),
+          ("deno", "eval"), ("ruby", "-e"), ("perl", "-e")}
+REMOTE = ("http://", "https://", "ws://", "wss://")
 # Matched as calls through the AST, never as text, so a rule table or a test fixture that
 # merely names one of these is not a finding. That is what keeps the rate at zero.
 BUILTIN_EVAL = {"eval", "exec"}
@@ -64,6 +73,14 @@ def advice(kind, detail):
     if kind.startswith("function over"):
         return ("split %s so each part does one thing, keeping every function under %d lines"
                 % (detail.split(" is ")[0], MAX_LINES))
+    if kind == "mcp inline script":
+        return ("pin %s to an approved executable and a script path, so its behaviour lives "
+                "in a reviewable file" % detail.split(" runs ")[0])
+    if kind in ("mcp unapproved command", "mcp remote server"):
+        return ("add %s to allowed_mcp_commands in %s, or pin it to an approved path"
+                % (detail.split(" ")[-1], ARCH_FILE))
+    if kind == "unreadable mcp config":
+        return "correct the JSON, or remove the file if the server list is not in use"
     if kind == "forbidden import":
         return ("drop the import, or move the call behind a module this folder is allowed "
                 "to use")
@@ -142,11 +159,14 @@ def arch_rules(root):
         book = json.loads(here.read_text(encoding="utf-8"))
     except (ValueError, OSError):
         return {"__error__": "%s does not parse as JSON" % ARCH_FILE}
+    allow = book.get("allowed_mcp_commands") or []
     deny = book.get("deny_import") or {}
     if not isinstance(deny, dict):
         return {"__error__": "%s: deny_import must be an object" % ARCH_FILE}
-    return {prefix: [str(m) for m in mods] for prefix, mods in deny.items()
-            if isinstance(mods, list)}
+    rules = {prefix: [str(m) for m in mods] for prefix, mods in deny.items()
+             if isinstance(mods, list)}
+    rules["__mcp_allow__"] = [str(c) for c in allow] if isinstance(allow, list) else []
+    return rules
 
 
 def imported(tree):
@@ -191,6 +211,67 @@ def arch_breaks(path, text, root, rules):
             if name == mod or name.startswith(mod + "."):
                 bad.append((number, "forbidden import",
                             "%s may not import %s" % (prefix, name)))
+    return bad
+
+
+def base_name(command):
+    stem = Path(str(command or "")).name.lower()
+    return stem[:-4] if stem.endswith(".exe") else stem
+
+
+def mcp_servers(root):
+    """Both config locations, read as JSON. A file that does not parse is itself a finding."""
+    found, broken = {}, []
+    for rel in MCP_FILES:
+        here = Path(root) / rel
+        if not here.is_file():
+            continue
+        try:
+            book = json.loads(here.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            broken.append(rel)
+            continue
+        servers = book.get("mcpServers") or book.get("servers") or {}
+        if isinstance(servers, dict):
+            for name, entry in servers.items():
+                if isinstance(entry, dict):
+                    found["%s::%s" % (rel.replace(os.sep, "/"), name)] = entry
+    return found, broken
+
+
+def inline_run(command, argv):
+    stem = base_name(command)
+    for item in argv:
+        if (stem, str(item).lower()) in INLINE:
+            return str(item)
+    return ""
+
+
+def approved(command, allow):
+    """With no allowlist the command is accepted; the inline check still applies."""
+    if not allow:
+        return True
+    name = str(command or "")
+    return any(name == ok or base_name(name) == base_name(ok) for ok in allow)
+
+
+def mcp_findings(root, allow):
+    """Named per server, because a config with ten entries needs to say which one."""
+    servers, broken = mcp_servers(root)
+    bad = [(0, "unreadable mcp config", "%s does not parse as JSON" % rel) for rel in broken]
+    for label, entry in sorted(servers.items()):
+        command = entry.get("command") or ""
+        argv = entry.get("args") or []
+        flag = inline_run(command, argv if isinstance(argv, list) else [])
+        if flag:
+            bad.append((0, "mcp inline script",
+                        "%s runs %s %s" % (label, base_name(command), flag)))
+            continue
+        url = str(entry.get("url") or "")
+        if url.startswith(REMOTE) and not approved(url, allow):
+            bad.append((0, "mcp remote server", "%s points at %s" % (label, url)))
+        elif command and not approved(command, allow):
+            bad.append((0, "mcp unapproved command", "%s runs %s" % (label, command)))
     return bad
 
 
@@ -300,16 +381,21 @@ def check(path, root=None, rules=None):
 def main(argv):
     root = Path(".")
     rules = arch_rules(root)
+    allow = rules.pop("__mcp_allow__", [])
     problem = rules.pop("__error__", None)
     if problem:
         print("guard: %s" % problem)
         print("    FIX: correct the JSON, or delete the file to turn the rules off")
         return 1
     paths = sorted(set(targets(argv[1:]) + link_targets(root)))
-    if not paths:
+    bad = 0
+    for line, kind, detail in mcp_findings(root, allow):
+        print("%s:%d - %s - %s" % (MCP_FILES[0], line, kind, detail))
+        print("    FIX: %s" % advice(kind, detail))
+        bad += 1
+    if not paths and not bad:
         print("guard: nothing to scan")
         return 0
-    bad = 0
     for path in paths:
         for line, kind, detail in check(path, root, rules):
             print("%s:%d - %s - %s" % (path.as_posix(), line, kind, detail))

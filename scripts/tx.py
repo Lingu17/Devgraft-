@@ -5,6 +5,8 @@ and "undo it" is then another guess. Here the edit happens somewhere else: the m
 is only ever written to after the gates are green, so a failure costs nothing to abandon.
 """
 import audit
+import env_scrub
+import failure_memory
 import os
 import signal
 import protect
@@ -131,7 +133,25 @@ def strip_pairs(args, flags):
     return out
 
 
-def timed(cmd, wt, money):
+def size_caps(args):
+    out = {}
+    for flag, key in (("--max-files", "files"), ("--max-lines", "lines")):
+        if flag in args:
+            spot = args.index(flag)
+            if spot + 1 < len(args):
+                out[key] = int(args[spot + 1])
+    return out
+
+
+def child_env(passing):
+    """Built once per run: the command never sees a credential it has no use for."""
+    clean, dropped = env_scrub.scrub_env(pass_env=passing)
+    if dropped:
+        print("tx: withheld %d credential variable(s) from the command" % len(dropped))
+    return clean
+
+
+def timed(cmd, wt, money, env=None):
     """A deadline that only reports afterwards is not a deadline: the command is killed.
 
     The whole process group goes, not just the command. A shell one-liner leaves its
@@ -139,11 +159,11 @@ def timed(cmd, wt, money):
     so the runaway keeps running and the caller keeps waiting.
     """
     if money.max_seconds is None:
-        done = subprocess.run(cmd, cwd=str(wt))
+        done = subprocess.run(cmd, cwd=str(wt), env=env)
         money.step()
         return done
     group = os.name == "posix"
-    child = subprocess.Popen(cmd, cwd=str(wt), start_new_session=group)
+    child = subprocess.Popen(cmd, cwd=str(wt), start_new_session=group, env=env)
     try:
         child.wait(timeout=money.max_seconds)
     except subprocess.TimeoutExpired:
@@ -167,6 +187,12 @@ def reap(child, group):
         print("tx: the command did not die within 5s of being killed", file=sys.stderr)
 
 
+def first_file(wt):
+    """One representative path: a lesson about everything is a lesson about nothing."""
+    names = changed(wt)
+    return names[0] if names else ""
+
+
 def too_big(root, wt, limits):
     """A change nobody can review is a change nobody did review."""
     kind, actual, cap = blast(wt, limits)
@@ -176,17 +202,19 @@ def too_big(root, wt, limits):
     print("    FIX: split the change into smaller scoped commits or pass --max-%s <N>" % kind)
     print("tx: main tree untouched.")
     audit.log_event("tx", root, "blast-radius-exceeded", "%s %d > %d" % (kind, actual, cap))
+    failure_memory.record_lesson("blast radius (%s)" % kind, first_file(wt),
+                                 "split the change into smaller scoped commits")
     return True
 
 
-def attempt(root, cmd, wt, allow=False, caps=None, limits=None):
+def attempt(root, cmd, wt, allow=False, caps=None, limits=None, clean=None):
     code, text = git(["worktree", "add", "--detach", str(wt), "HEAD"], root)
     if code != 0:
         print("tx: could not create a worktree:\n%s" % text.strip(), file=sys.stderr)
         return 1
     money = budget.Budget(**(caps or {}))
     try:
-        done = timed(cmd, wt, money)
+        done = timed(cmd, wt, money, clean)
     except budget.Exceeded as err:
         print(str(err))
         print("tx: main tree untouched.")
@@ -210,6 +238,9 @@ def attempt(root, cmd, wt, allow=False, caps=None, limits=None):
         print("tx: BLOCKED by the %s gate. Main tree untouched." % name)
         print(text[-1200:] if text else "(no output)")
         audit.log_event("tx", root, "blocked-gate", name)
+        failure_memory.record_lesson("%s gate" % name, first_file(wt),
+                                     "the %s gate refused this change, read its output first"
+                                     % name)
         return 1
     count = harvest(wt, root)
     print("TX COMMITTED: %d files updated, gates green" % count)
@@ -221,12 +252,9 @@ def main(argv):
     args = argv[1:]
     allow = "--allow-dirty" in args
     guarded = "--allow-protected" in args
-    limits = {}
-    for flag, key in (("--max-files", "files"), ("--max-lines", "lines")):
-        if flag in args:
-            spot = args.index(flag)
-            if spot + 1 < len(args):
-                limits[key] = int(args[spot + 1])
+    args = env_scrub.strip_pass_env(args)
+    clean = child_env(env_scrub.pass_list(argv[1:]))
+    limits = size_caps(args)
     args = strip_pairs(args, ("--max-files", "--max-lines"))
     caps = budget.from_args(args)
     if caps.pop("tokens", None) is not None:
@@ -238,8 +266,8 @@ def main(argv):
         args = args[1:]
     if not args:
         print("usage: tx.py [--allow-dirty] [--allow-protected] [--max-steps N] "
-          "[--max-seconds S] [--max-files N] [--max-lines N] -- <command...>",
-          file=sys.stderr)
+          "[--max-seconds S] [--max-files N] [--max-lines N] [--pass-env KEY] "
+          "-- <command...>", file=sys.stderr)
         return 1
     root = Path.cwd().resolve()
     if not inside(root):
@@ -253,7 +281,7 @@ def main(argv):
     wt = tempfile.mkdtemp(prefix="devgraft_tx_")
     shutil.rmtree(wt, ignore_errors=True)      # git wants to create the directory itself
     try:
-        code = attempt(root, args, wt, guarded, caps, limits)
+        code = attempt(root, args, wt, guarded, caps, limits, clean)
     finally:
         teardown(root, wt)
     return stamp(root) if code == 0 else code

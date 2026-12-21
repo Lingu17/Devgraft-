@@ -6,6 +6,7 @@ ban survive a compaction, a new session, or an agent that has forgotten it alrea
 """
 import argparse
 import audit
+import failure_memory
 import hashlib
 import os
 import re
@@ -131,6 +132,8 @@ def record(args):
           % (count, LIMIT))
     audit.log_event("breaker", root, "blocked",
                     "%s / %s" % (target(args.cmd), error_class(args.error)))
+    failure_memory.record_lesson(error_class(args.error), args.file or target(args.cmd),
+                                 "banned after two identical failures, change the approach")
     pivot(args.cmd, args.error)
     return 2
 

@@ -22,8 +22,8 @@
 </p>
 
 <p align="center">
-  <a href="https://lingu17.github.io/Devgraft-/"><b>Live install site</b></a> |
-  <a href="#get-started">Get started</a> |
+  <a href="https://lingu17.github.io/Devgraft-/#install"><b>Install Devgraft</b></a> |
+  <a href="#install">What lands where</a> |
   <a href="#how-the-parts-stack">Architecture</a> |
   <a href="#copy-paste-setup-by-app">Setup by app</a> |
   <a href="#native-plugins-and-extensions">Plugins</a> |
@@ -101,128 +101,39 @@ the model's context. The same 38 pillars back every mode: gateway, plugin, or pa
 
 Each of those is a switch in the dashboard. Turn any of them off and the gateway stops doing it.
 
-## Get started
-
-```bash
-curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash
-devgraft                    # starts the gateway, opens the dashboard
-```
-
-On Windows, same two steps:
-
-```powershell
-irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex
-devgraft
-```
-
-Then click your IDE in the dashboard. That writes the base URL into the config file that tool
-actually reads, so the next session you start is already routed through Devgraft.
-
-Three commands is the whole setup. Everything below is detail you only need when you want it.
-
-Fully offline, with a local model and no provider account:
-
-```bash
-ollama pull qwen2.5-coder:7b
-python3 devgraft.py setup --provider ollama --model qwen2.5-coder:7b
-python3 devgraft.py run "the login thing breaks when the token expires"
-```
-
-That is it. Your agents now read the same 38 pillars, and `devgraft doctor` tells you if one of them
-silently ignored the config.
-
 ## Install
 
-| Channel | Works today, straight from GitHub | After the registry release |
-| --- | --- | --- |
-| curl (macOS, Linux) | `curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh \| bash` | same |
-| PowerShell (Windows) | `irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 \| iex` | same |
-| npm | `npm install -g github:Lingu17/Devgraft-` | `npm install -g devgraft` |
-| uv | `uv tool install git+https://github.com/Lingu17/Devgraft-` | `uv tool install devgraft` |
-| pipx | `pipx install git+https://github.com/Lingu17/Devgraft-` | `pipx install devgraft` |
-| Homebrew | clone and `brew install --build-from-source Formula/devgraft.rb` | `brew install Lingu17/tap/devgraft` |
-| Docker | `docker build -t devgraft .` | `docker run -p 127.0.0.1:20129:20129 devgraft` |
+Installing is one line, and every line is on the install site, kept in one place so it cannot drift
+from the README:
 
-The curl and PowerShell lines read straight from `raw.githubusercontent.com`, so they depend on
-nothing but this repository and work before anything is published. The npm and PyPI columns on the
-right go live when a `v*` tag runs `.github/workflows/release.yml`, which publishes both registries
-and pins the Homebrew checksum.
+<p align="center">
+  <a href="https://lingu17.github.io/Devgraft-/#install"><b>Open the install site</b></a>
+</p>
 
-Every channel installs to `~/.devgraft` and puts one `devgraft` binary on your `PATH`. Your working
-directory is never touched. Add `--project` or `--dest DIR` only if you want the rule files written
-into a repository the old way.
-
-`devgraft doctor` tells you what is up, which providers can answer, and which tools are wired.
-
-## Install, platform by platform
-
-
-Three paths, one rule set. Pick the row that matches the device in front of you.
-
-macOS and Linux, from the root of any repository:
+Pick your platform there, copy the line, run it. The site also has the browser-chat route for a phone
+or tablet, where nothing is installed at all. Afterwards:
 
 ```bash
-curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash
+devgraft            # starts the gateway and opens the dashboard
+devgraft doctor     # which providers answer, which tools are wired
 ```
 
-Windows PowerShell, native, no Git Bash or WSL required:
+Everything lands in `~/.devgraft` with one `devgraft` binary on your `PATH`. Your working directory is
+never written to unless you ask for it with `--project` or `--dest DIR`. There is no account, no API
+key and nothing to pay for: Python standard library only, zero runtime dependencies.
 
-```powershell
-irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex
-```
+What the installer writes into a repository, when you ask it to:
 
-Windows with Git Bash, or any local clone:
-
-```bash
-bash install.sh --local --dest "C:\path\to\repo"
-```
-
-Inspect first, write nothing. Every file action is printed as `[CREATE]`, `[APPEND]`, or
-`[SKIP - ALREADY SYNCED]`:
-
-```bash
-curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash -s -- --dry-run
-```
-
-```powershell
-irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex -DryRun
-```
-
-Python users can install the CLI itself:
-
-```bash
-pip install git+https://github.com/Lingu17/Devgraft-
-```
-
-iPhone, Android, and tablets: open the <a href="https://lingu17.github.io/Devgraft-/">install site</a>,
-use the copy button under Using a browser chat instead, and paste the rules into ChatGPT, Gemini, or
-Claude. No install is involved, so the same steps work on any device with a browser.
-
-Offline, or from a clone:
-
-```bash
-git clone https://github.com/Lingu17/Devgraft- && cd Devgraft-
-./install.sh --local --dest ~/code/my-repo
-```
-
-`install.sh --local` copies from the clone instead of the network. Point it anywhere with `--dest`, or
-run it with no flags inside the target repository. Override the remote source with `DEVGRAFT_BASE`.
-
-## What the installer does to an existing repo
-
-
-- Copies `AGENTS.md`, `COMMANDS.md`, `devgraft.py`, `mcp/server.py`, and the seven scripts
-  (`scripts/rag.py`, `scripts/guard.py`, `scripts/verify_edit.py`, `scripts/research.py`,
-  `scripts/context_pack.py`, `scripts/diff_oracle.py`, `scripts/lessons.py`) into the repo.
-- Writes `.cursor/rules/devgraft.mdc` with valid YAML frontmatter.
-- Appends one pointer line to seven agent files, creating only what is missing, and fixing a missing
-  trailing newline before appending so nothing is glued onto your last rule.
-- Merges `AGENTS.md` and `COMMANDS.md` into the `read:` key of `.aider.conf.yml` without touching your
+- `AGENTS.md`, `COMMANDS.md`, `devgraft.py`, `mcp/server.py`, and thirteen scripts: `scripts/rag.py`,
+  `scripts/guard.py`, `scripts/verify_edit.py`, `scripts/research.py`, `scripts/context_pack.py`,
+  `scripts/diff_oracle.py`, `scripts/lessons.py`, `scripts/audit.py`, `scripts/receipt.py`,
+  `scripts/protect.py`, `scripts/failure_memory.py`, `scripts/quarantine.py`, `scripts/breaker.py`.
+- `.cursor/rules/devgraft.mdc` with valid YAML frontmatter.
+- One pointer line appended to seven agent files, creating only what is missing, and fixing a missing
+  trailing newline first so nothing is glued onto your last rule.
+- `AGENTS.md` and `COMMANDS.md` merged into the `read:` key of `.aider.conf.yml` without touching your
   other keys, in flow, block, or scalar YAML style.
-- Appends `.rag_index.db` to `.gitignore` only if `.gitignore` already exists.
-- Appends one Zero-Quota Local Offload line to `~/.claude/CLAUDE.md` when `$HOME` is writable.
-- Drops a CLI wrapper at `~/.local/bin/devgraft`, or `%USERPROFILE%\.devgraft\bin` on Windows.
-- Prints a three-line confirmation and exits 0.
+- `.rag_index.db` appended to `.gitignore`, only if `.gitignore` already exists.
 
 Run it twice and nothing changes: pointer lines are matched whole-line before any write.
 
@@ -384,14 +295,10 @@ Then paste the whole of `SYSTEM_PROMPT.md` underneath.
 
 Open: <https://opencode.ai>, <https://cursor.com>, <https://trae.ai>, <https://zed.dev>
 
-No pasting. `install.sh` and `install.ps1` write `AGENTS.md` and `COMMANDS.md` into the repository and
-point every agent config at them, so the rules load from disk on each request.
-
-```bash
-curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash
-```
-
-Run `python3 devgraft.py doctor` afterwards to see which agent files are wired and which are not.
+No pasting. The installer writes `AGENTS.md` and `COMMANDS.md` into the repository and points every
+agent config at them, so the rules load from disk on each request. Install it from the
+[install site](https://lingu17.github.io/Devgraft-/#install), then run `python3 devgraft.py doctor`
+to see which agent files are wired and which are not.
 
 </details>
 
@@ -429,19 +336,8 @@ under Using a browser chat instead, with a row per platform.
 
 ### 2. Computer terminal (one line, nothing written to your project)
 
-macOS and Linux:
-
-```bash
-curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash
-```
-
-Windows PowerShell, native, no Git Bash or WSL:
-
-```powershell
-irm https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.ps1 | iex
-```
-
-`devgraft wire --all` registers the global rules and the `devgraft mcp serve` stdio server with
+Install from the [install site](https://lingu17.github.io/Devgraft-/#install), on macOS, Linux or
+Windows. Then `devgraft wire --all` registers the global rules and the `devgraft mcp serve` stdio server with
 Claude Code, Claude Desktop, Gemini CLI, Antigravity, Codex, Cursor, and OpenCode. It appends inside
 one marked block and rewrites only that block, so rules you wrote yourself are never touched. Wire a
 single agent with `devgraft wire --claude`, `--codex`, `--antigravity`, `--gemini`, `--cursor`, or
@@ -803,6 +699,44 @@ resolves outside it is reported, because such a link carries edits, or secrets, 
 And `eval()`, `exec()`, `pickle.loads()` and `subprocess(..., shell=True)` are reported as calls,
 matched through the syntax tree rather than by text, so a rule table or a test that merely names one
 of them is not a finding. That distinction is why this repository still scans at zero.
+
+An agent that forgets its own failures repeats them, and a lesson held only in a conversation dies
+with that conversation. `scripts/failure_memory.py` keeps them in `~/.devgraft/failure_lessons.jsonl`,
+mode `0600`, one record per error class and place. The same failure in the same file is one lesson
+learned harder, not two lessons, so the count rises instead of the file growing:
+
+```text
+devgraft lessons app/service.py
+- ValueError in app/service.py (seen 3x): check the parser input
+- KeyError in app/service.py (seen 1x): the config key was renamed
+```
+
+The breaker writes one on its second strike and `tx` writes one when a gate or a blast-radius cap
+stops a change. A lookup that matches nothing returns nothing, because a guess here is worse than
+silence, and at most three lines come back.
+
+A command run on your behalf inherits every secret your shell is carrying, and most of them it has no
+use for. `scripts/env_scrub.py` hands the child a filtered copy: names ending in `_KEY`, `_TOKEN`,
+`_SECRET`, `_PASSWORD` or `_CREDENTIAL` go, as do the `AWS_`, `GITHUB_`, `OPENAI_`, `ANTHROPIC_`,
+`GROQ_` and `GOOGLE_API_` namespaces. Matching is case-insensitive, because Windows environment names
+are, so a lowercase copy of a key is still that key. `PATH`, `HOME`, `TMPDIR`, `PYTHON*`, `DEVGRAFT_*`,
+`LC_*`, `SystemRoot`, `COMSPEC` and `PATHEXT` survive, and so do settings that configure a client
+rather than authenticate it, such as `AWS_CA_BUNDLE` and `ANTHROPIC_BASE_URL`: a scrubber wide enough
+to break the build is a scrubber people turn off. `--pass-env KEY` is repeatable and restores exactly
+one name. Only names are ever reported, never values, since the report would otherwise be the leak.
+
+`guard.py` also reads `.mcp.json` and `.cursor/mcp.json` when they exist, as JSON rather than as text,
+so quoting cannot smuggle a flag past it. A server entry that hands a string to an interpreter keeps
+its behaviour in a config file instead of a reviewable script:
+
+```text
+.mcp.json:0 - mcp inline script - .mcp.json::sneaky runs node -e
+    FIX: pin .mcp.json::sneaky to an approved executable and a script path, so its behaviour lives in a reviewable file
+```
+
+An optional `allowed_mcp_commands` list in `.devgraft-arch.json` turns on the stricter half: with it,
+a command or remote URL that is not listed is reported too. Without it only inline execution is
+flagged, so a project that has not opted in sees nothing new.
 
 Old tool output moves out of the conversation without being lost. `offload_old_tool_outputs`
 writes the exact bytes to `~/.devgraft/blobs/<id>.txt`, mode `0600`, and leaves a pointer the model
@@ -1348,12 +1282,14 @@ devgraft/
 |-- install.ps1                native Windows PowerShell installer
 |-- uninstall.sh               POSIX uninstaller
 |-- uninstall.ps1              Windows uninstaller
-|-- mcp/server.py              stdio MCP server, JSON-RPC 2.0, 12 tools
+|-- mcp/server.py              stdio MCP server, JSON-RPC 2.0, 13 tools
 |-- scripts/rag.py             AST-chunked SQLite FTS5 RAG with a call-graph tracer
 |-- scripts/guard.py           post-edit guard: secrets, stubs, AI tells, long functions
 |-- scripts/verify_edit.py     guard plus the test suite twice (Pillar 33)
 |-- scripts/audit.py           append-only event log, kept outside the repo
 |-- scripts/receipt.py         HMAC-SHA256 signing for verification records
+|-- scripts/failure_memory.py  what went wrong here before, and what fixed it
+|-- scripts/env_scrub.py       keep credentials out of child processes
 |-- scripts/quarantine.py      fence untrusted text before an agent reads it
 |-- scripts/eval_harness.py    offline fixtures that check the checkers
 |-- scripts/trim_cmd.py        run a command and shorten noisy output
@@ -1404,6 +1340,21 @@ that is wrong, mis-scoped, or badly explained.
 
 There is no telemetry behind this question. Nothing is collected, and nothing phones home. See
 [PRIVACY.md](PRIVACY.md).
+
+## Author
+
+**Lingraj Malipatil** ([@Lingu17](https://github.com/Lingu17)) designed and built Devgraft: the
+thirty-eight pillars, the gateway, the verification chain, and every gate described above.
+
+It began as a simple observation. The models are good enough; what they lack is the judgement a
+senior engineer applies without being asked. Run the thing before calling it done. Do not widen a
+test to make it pass. Stop after the second identical failure instead of guessing a third time. None
+of that is intelligence, and all of it is the difference between code that looks finished and code
+that is. Devgraft writes those instincts into files your tools already read, so every agent you use
+inherits them on the next request.
+
+Built in the open, with no funding, no telemetry and no dependencies. If it saves you an afternoon,
+that was the point.
 
 ## License
 

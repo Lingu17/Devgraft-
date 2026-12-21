@@ -5,9 +5,13 @@ failure are what a reader needs, and the rest costs attention, or context, for n
 Anything this script does not recognise is passed through byte for byte, because guessing
 at an unfamiliar format and dropping the one line that mattered is the worse mistake.
 """
+import os
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import env_scrub                                # noqa: E402  (path must be set first)
 
 LINE_LIMIT = 80
 CHAR_LIMIT = 4000
@@ -87,13 +91,19 @@ def trim(text, cmd):
 
 def main(argv):
     args = argv[1:]
+    passing = env_scrub.pass_list(args)
+    args = env_scrub.strip_pass_env(args)
     if args and args[0] == "--":
         args = args[1:]
     if not args:
-        print("usage: trim_cmd.py -- <command...>", file=sys.stderr)
+        print("usage: trim_cmd.py [--pass-env KEY] -- <command...>", file=sys.stderr)
         return 1
+    clean, dropped = env_scrub.scrub_env(pass_env=passing)
+    if dropped:
+        sys.stderr.write("trim: withheld %d credential variable(s) from the command\n"
+                         % len(dropped))
     try:
-        done = subprocess.run(args, capture_output=True, text=True)
+        done = subprocess.run(args, capture_output=True, text=True, env=clean)
     except OSError as err:
         print("trim: could not run %s (%s)" % (args[0], err.strerror or err), file=sys.stderr)
         return 127
