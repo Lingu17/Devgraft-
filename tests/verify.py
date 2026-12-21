@@ -720,6 +720,25 @@ def seed_repo(prefix, suite):
     return root
 
 
+def stale_unwritable(r, script, env):
+    """A home that cannot hold the ledger: one clear line, no traceback, no false stamp."""
+    repo = seed_repo("dg-nohome-", "print('1/1 assertions passed')\n")
+    holder = os.path.realpath(tempfile.mkdtemp(prefix="dg-holder-"))
+    write_file(holder, "blocker", "not a directory\n")
+    blocked = dict(env)
+    blocked["DEVGRAFT_HOME"] = os.path.join(holder, "blocker", "sub")
+    done = run([sys.executable, script, repo], cwd=repo, env=blocked)
+    out = (done.stdout or "") + (done.stderr or "")
+    r.check(done.returncode != 0, "verify_edit: an unwritable ledger still exited 0")
+    r.check("no stamp could be written" in out, "verify_edit: the failure was not explained")
+    r.check("blocker" in out, "verify_edit: the failure did not name the path")
+    r.check("Traceback" not in out, "verify_edit: an unwritable ledger raised a traceback")
+    r.check("2x verification passed" not in out,
+            "verify_edit: it announced a pass it could not record")
+    shutil.rmtree(repo, ignore_errors=True)
+    shutil.rmtree(holder, ignore_errors=True)
+
+
 def stale_mutation(r, script, home, env):
     """A suite that writes into its own tree never tested the bytes left behind."""
     repo = seed_repo("dg-mut-", "open('grown.py', 'w').write('y = 2\\n')\n"
@@ -758,6 +777,7 @@ def stale_followups(r, script, repo, home, env):
     stale_untracked(r, script, repo, env)
     stale_pruning(r, script, home, env)
     stale_mutation(r, script, home, env)
+    stale_unwritable(r, script, env)
 
 
 def stale_untracked(r, script, repo, env):

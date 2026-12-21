@@ -756,6 +756,14 @@ outside the repository it describes:
 {"action": "tx", "details": "tests/verify.py", "repo": "/home/you/app", "status": "blocked-protected", "ts": "2026-12-21T08:31:04Z"}
 ```
 
+If the ledger itself cannot be written, because `DEVGRAFT_HOME` points somewhere that is not a
+directory, the run says so in one line and exits non-zero rather than announcing a pass nothing can
+cite later:
+
+```text
+verify: the suite passed twice, but no stamp could be written to /tmp/afile/sub/verified.json (Not a directory)
+```
+
 A record kept inside the workspace is a record the same edit can rewrite. This one is written by
 `verify_edit.py`, `breaker.py` and `tx`, so a pass, a stale block, a banned strategy and every
 transaction leave a trace that the work being audited cannot reach. Writing it is best effort: an

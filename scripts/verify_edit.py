@@ -61,21 +61,36 @@ def tested_files(root, paths):
     return names
 
 
+def read_book():
+    if not LEDGER.exists():
+        return {}
+    try:
+        return json.loads(LEDGER.read_text())
+    except (ValueError, OSError):
+        return {}
+
+
 def record(root, marker, files):
-    HOME.mkdir(parents=True, exist_ok=True)
-    book = {}
-    if LEDGER.exists():
-        try:
-            book = json.loads(LEDGER.read_text())
-        except ValueError:
-            book = {}
-    # A repo that no longer exists cannot go stale, and its entry grows the file forever.
-    book = {k: v for k, v in book.items() if Path(k).is_dir()}
-    book[str(root)] = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                       "runner": marker, "files": files}
+    """None means no stamp was written, so the caller must not report one.
+
+    A pass that cannot be recorded is still a pass, but nothing may cite it later, and
+    saying so quietly would be worse than the traceback this replaces.
+    """
+    entry = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+             "runner": marker, "files": files}
+    try:
+        HOME.mkdir(parents=True, exist_ok=True)
+        # A repo that no longer exists cannot go stale, and its entry grows the file forever.
+        book = {k: v for k, v in read_book().items() if Path(k).is_dir()}
+        book[str(root)] = entry
+        LEDGER.write_text(json.dumps(book, indent=2, sort_keys=True) + "\n")
+    except OSError as err:
+        print("verify: the suite passed twice, but no stamp could be written to %s (%s)"
+              % (LEDGER, err.strerror or err), file=sys.stderr)
+        audit.log_event("verify", root, "record-failed", str(LEDGER))
+        return None
     audit.log_event("verify", root, "passed", "%d file(s) bound via %s" % (len(files), marker))
-    LEDGER.write_text(json.dumps(book, indent=2, sort_keys=True) + "\n")
-    return book[str(root)]
+    return entry
 
 
 def drift(was, now):
@@ -202,6 +217,8 @@ def twice(root, marker, cmd, paths):
         print("  %s" % summary(*moved))
         return 1
     entry = record(root, marker, files)
+    if entry is None:
+        return 1
     print("2x verification passed: the suite reproduced a clean run twice")
     print("verified %s | %d source file(s) stamped | re-check with verify_edit.py --status"
           % (entry["utc"], len(files)))
