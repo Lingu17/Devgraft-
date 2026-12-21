@@ -2660,6 +2660,231 @@ def trimmer(r):
     shutil.rmtree(work, ignore_errors=True)
 
 
+def budget_unit(r):
+    """No cap means no limit: the guard must stay invisible until someone sets a number."""
+    sys.path.insert(0, ROOT)
+    from devgraft import budget
+    loose = budget.Budget()
+    for _ in range(200):
+        loose.step(10000)
+    r.check(not loose.active(), "budget: an empty budget reports itself as active")
+    r.check(loose.steps == 200, "budget: steps were not counted without a cap")
+    for kind, kwargs, calls in (("steps", {"steps": 2}, 3), ("tokens", {"tokens": 100}, 3)):
+        money = budget.Budget(**kwargs)
+        tripped = None
+        for _ in range(calls):
+            try:
+                money.step(tokens=60)
+            except budget.Exceeded as err:
+                tripped = err
+                break
+        if not r.check(tripped is not None, "budget: the %s cap never tripped" % kind):
+            continue                           # a failed check must not crash the suite
+        r.check(tripped.kind == kind, "budget: expected %s, got %s" % (kind, tripped.kind))
+        r.check(str(tripped).startswith("BUDGET EXCEEDED (%s): " % kind),
+                "budget: wrong message shape %r" % str(tripped))
+        r.check(" > " in str(tripped), "budget: the message omits the comparison")
+    ticks = iter([0.0, 99.0])
+    clocked = budget.Budget(seconds=5, now=lambda: next(ticks))
+    try:
+        clocked.step()
+        r.check(False, "budget: the deadline never tripped")
+    except budget.Exceeded as err:
+        r.check(err.kind == "seconds" and err.actual > err.limit,
+                "budget: the deadline reported %r > %r" % (err.actual, err.limit))
+    budget_flags(r, budget)
+
+
+def budget_flags(r, budget):
+    """The caps are read out of the argument list without disturbing the command."""
+    args = ["--max-steps", "4", "--max-seconds", "2.5", "--", "sh", "-c", "true"]
+    r.check(budget.from_args(args) == {"steps": 4, "seconds": 2.5},
+            "budget: flags parsed as %r" % budget.from_args(args))
+    r.check(budget.strip_args(args) == ["--", "sh", "-c", "true"],
+            "budget: stripping left %r" % budget.strip_args(args))
+    r.check(budget.from_args(["--", "sh"]) == {}, "budget: invented a cap nobody passed")
+    try:
+        budget.from_args(["--max-steps", "lots"])
+        r.check(False, "budget: a non-numeric cap was accepted")
+    except SystemExit as err:
+        r.check("needs a number" in str(err), "budget: unclear message for a bad cap")
+
+
+def budget_tx(r):
+    """A command that outruns its deadline is killed, and the main tree never changes."""
+    script = os.path.join(ROOT, "scripts", "tx.py")
+    if os.name != "posix":                     # the fixtures below are sh one-liners
+        return
+    root = tx_repo()
+    home = os.path.realpath(tempfile.mkdtemp(prefix="dg-bud-"))
+    env = {"DEVGRAFT_HOME": home}
+    before = tree_hash(root)
+    started = time.time()
+    done = run([sys.executable, script, "--max-seconds", "2", "--", "sh", "-c",
+                "sleep 30; echo 'z = 1' > z.py"], cwd=root, env=env)
+    spent = time.time() - started
+    out = (done.stdout or "") + (done.stderr or "")
+    r.check(done.returncode != 0, "tx budget: an overrun exited 0")
+    r.check("BUDGET EXCEEDED (seconds)" in out, "tx budget: the deadline was not named")
+    r.check(spent < 20, "tx budget: the command ran %.1fs, so it was not killed" % spent)
+    r.check(tree_hash(root) == before, "tx budget: the main tree changed")
+    r.check(worktrees(root) == 1, "tx budget: the worktree outlived the overrun")
+    steps = run([sys.executable, script, "--max-steps", "0", "--", "sh", "-c",
+                 "echo 'q = 1' > q.py"], cwd=root, env=env)
+    r.check(steps.returncode != 0, "tx budget: a zero step cap still ran the command")
+    r.check(not os.path.isfile(os.path.join(root, "q.py")),
+            "tx budget: the capped command still reached the main tree")
+    rows = [json.loads(line) for line in read(os.path.join(home, "audit.jsonl")).splitlines()
+            if line.strip()]
+    r.check(any(row["status"] == "budget-exceeded" for row in rows),
+            "tx budget: nothing was written to the audit log")
+    shutil.rmtree(root, ignore_errors=True)
+    shutil.rmtree(home, ignore_errors=True)
+
+
+# Assembled from parts so this file does not trip the very checks the fixture exercises.
+OPEN_CALL = "url" + "open(u)"
+DIRTY = ("import pickle\nimport subprocess\nimport urllib.request\n\n\n"
+         "def a(b):\n    return pickle.loads(b)\n\n\n"
+         "def c(d):\n    return subprocess.run(d, shell=True)\n\n\n"
+         "def e(f):\n    return eval(f)\n\n\n"
+         "def g(h):\n    exec(h)\n\n\n"
+         "def net(u):\n    return urllib.request.%s\n" % OPEN_CALL)
+
+
+def guard_fixes(r):
+    """A complaint with no remedy makes an agent guess, and a guessed remedy is a new bug."""
+    guard = os.path.join(ROOT, "scripts", "guard.py")
+    work = os.path.realpath(tempfile.mkdtemp(prefix="dg-fix-"))
+    write_file(work, "dirty.py", DIRTY)
+    done = run([sys.executable, guard, os.path.join(work, "dirty.py")], cwd=work)
+    out = done.stdout or ""
+    r.check(done.returncode == 1, "fixes: the exit code changed to %d" % done.returncode)
+    wanted = [
+        "FIX: use json.loads() or a schema-validated format instead of pickle",
+        "FIX: pass argv list with shell=False "
+        "(e.g., subprocess.run(shlex.split(cmd), shell=False))",
+        "FIX: use ast.literal_eval() or an explicit dispatch dict instead of "
+        "dynamic execution",
+        "FIX: pass timeout=",
+    ]
+    for line in wanted:
+        r.check(line in out, "fixes: missing remedy %r" % line[:48])
+    findings = [row for row in out.splitlines() if " - " in row and row.startswith(work[:1])]
+    advice = [row for row in out.splitlines() if row.strip().startswith("FIX:")]
+    r.check(len(advice) >= len(findings),
+            "fixes: %d finding(s) but only %d remedy line(s)" % (len(findings), len(advice)))
+    r.check("dirty.py:7 - code from data" in out,
+            "fixes: the file:line form changed")
+    guard_fix_shapes(r, guard, work)
+    shutil.rmtree(work, ignore_errors=True)
+
+
+def guard_fix_shapes(r, guard, work):
+    """The remaining kinds, including the two the spec names that need a real file."""
+    write_file(work, "long.py", "KEY = \"AKIA\" + \"IOSFODNN7EXAMPLE\"\n"
+               + "# a %s experience\n\n\ndef huge():\n" % ("seam" + "less")
+               + "".join("    x%d = %d\n" % (i, i) for i in range(45)) + "    return x0\n")
+    done = run([sys.executable, guard, os.path.join(work, "long.py")], cwd=work)
+    out = done.stdout or ""
+    r.check("FIX: rewrite the sentence in plain words" in out,
+            "fixes: no remedy for a banned word")
+    r.check("FIX: split huge so each part does one thing" in out,
+            "fixes: no remedy for an oversized function")
+    if os.name != "posix":
+        return
+    away = os.path.realpath(tempfile.mkdtemp(prefix="dg-fixaway-"))
+    write_file(away, "x.txt", "secret\n")
+    link = os.path.join(work, "escaped.txt")
+    os.symlink(os.path.join(away, "x.txt"), link)
+    done = run([sys.executable, guard], cwd=work)
+    r.check("FIX: keep symlinks inside repo_root or replace with a regular file"
+            in (done.stdout or ""), "fixes: no remedy for a symlink escape")
+    os.remove(link)
+    shutil.rmtree(away, ignore_errors=True)
+
+
+def oracle_fix(r):
+    """The oracle names the caller it broke, so the remedy can point at a line."""
+    repo = os.path.realpath(tempfile.mkdtemp(prefix="dg-orc-"))
+    write_file(repo, "api.py", "def greet(name):\n    return 'hi ' + name\n")
+    write_file(repo, "caller.py", "import api\n\n\ndef go():\n    return api.greet('x')\n")
+    for cmd in (["git", "init", "-q", "."], ["git", "add", "-A"],
+                ["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "i"]):
+        run(cmd, cwd=repo)
+    write_file(repo, "api.py", "def greet(name, loud):\n    return 'hi ' + name\n")
+    run(["git", "add", "api.py"], cwd=repo)
+    done = run([sys.executable, os.path.join(ROOT, "scripts", "diff_oracle.py")], cwd=repo)
+    out = done.stdout or ""
+    r.check("[BREAK]" in out, "oracle: the breaking change was not reported")
+    r.check("FIX: update caller.py:5 to match the new signature or keep a "
+            "backward-compatible default" in out,
+            "oracle: the remedy did not name the caller and line, got %r" % out[-160:])
+    r.check(done.returncode != 0, "oracle: a breaking change exited 0")
+    shutil.rmtree(repo, ignore_errors=True)
+
+
+ARCH = '{\n  "deny_import": {\n    "routes/": ["sqlite3", "db.raw"]\n  }\n}\n'
+
+
+def arch_optional(r):
+    """No file, no feature: a project that never opted in must see nothing change."""
+    guard = os.path.join(ROOT, "scripts", "guard.py")
+    work = os.path.realpath(tempfile.mkdtemp(prefix="dg-arch-"))
+    os.makedirs(os.path.join(work, "routes"), exist_ok=True)
+    os.makedirs(os.path.join(work, "db"), exist_ok=True)
+    write_file(work, os.path.join("routes", "users.py"),
+               "import sqlite3\nfrom db.raw import fetch\n\n\ndef listing():\n"
+               "    return fetch(sqlite3)\n")
+    write_file(work, os.path.join("db", "raw.py"),
+               "import sqlite3\n\n\ndef fetch(mod=sqlite3):\n    return mod\n")
+    bare = run([sys.executable, guard], cwd=work)
+    r.check(bare.returncode == 0,
+            "arch: a repo with no rules file reported %r" % (bare.stdout or "")[:120])
+    r.check("forbidden import" not in (bare.stdout or ""),
+            "arch: rules were applied without a rules file")
+    arch_enforced(r, guard, work)
+    shutil.rmtree(work, ignore_errors=True)
+
+
+def arch_enforced(r, guard, work):
+    """A rule names a folder prefix, so only files under it inherit the denial."""
+    write_file(work, ".devgraft-arch.json", ARCH)
+    done = run([sys.executable, guard], cwd=work)
+    out = done.stdout or ""
+    r.check(done.returncode == 1, "arch: a forbidden import exited %d" % done.returncode)
+    r.check("routes/users.py:1 - forbidden import - routes/ may not import sqlite3" in out,
+            "arch: the plain import was not caught, got %r" % out[:160])
+    r.check("routes/users.py:2 - forbidden import - routes/ may not import db.raw" in out,
+            "arch: the from-import was not caught")
+    r.check("FIX: drop the import, or move the call behind a module this folder is "
+            "allowed to use" in out, "arch: no remedy was offered")
+    r.check("db/raw.py" not in out, "arch: a folder with no rule was policed anyway")
+    arch_edges(r, guard, work)
+
+
+def arch_edges(r, guard, work):
+    """A near-miss module name, and a rules file that does not parse."""
+    write_file(work, os.path.join("routes", "safe.py"),
+               "import sqlite3_helpers\nimport dbx\n\n\ndef go():\n    return 1\n")
+    done = run([sys.executable, guard, os.path.join(work, "routes", "safe.py")], cwd=work)
+    r.check("forbidden import" not in (done.stdout or ""),
+            "arch: sqlite3_helpers was mistaken for sqlite3")
+    write_file(work, os.path.join("routes", "deep.py"),
+               "import sqlite3.dbapi2\n\n\ndef go():\n    return 1\n")
+    done = run([sys.executable, guard, os.path.join(work, "routes", "deep.py")], cwd=work)
+    r.check("forbidden import" in (done.stdout or ""),
+            "arch: a submodule of a denied module slipped through")
+    write_file(work, ".devgraft-arch.json", "{ not json at all")
+    done = run([sys.executable, guard], cwd=work)
+    out = done.stdout or ""
+    r.check(done.returncode == 1, "arch: a broken rules file was ignored")
+    r.check("does not parse as JSON" in out, "arch: the broken file was not named")
+    r.check("FIX: correct the JSON, or delete the file" in out,
+            "arch: no remedy for a broken rules file")
+    os.remove(os.path.join(work, ".devgraft-arch.json"))
+
+
 def cli_dashboard(r, work, env, cli):
     root = os.path.join(work, "dash")
     os.makedirs(root, exist_ok=True)
@@ -4604,6 +4829,12 @@ def edge_audit(r):
            lambda: stale_proof(r))
     r.link("protected paths", "the files that decide a pass need a flag to change",
            lambda: tx_gates(r))
+    r.link("arch rules", "optional import boundaries, and nothing at all without them",
+           lambda: arch_optional(r))
+    r.link("fix instructions", "every finding carries the exact minimal correction",
+           lambda: (guard_fixes(r), oracle_fix(r)))
+    r.link("budgets", "optional caps stop a run instead of letting it drift",
+           lambda: (budget_unit(r), budget_tx(r)))
     r.link("output trimmer", "noisy output compacts, everything else passes through",
            lambda: trimmer(r))
     r.link("signed receipt", "a forged ledger entry is caught before it is cited",
@@ -4612,6 +4843,12 @@ def edge_audit(r):
            lambda: mcp_pins(r))
     r.link("mcp read-only", "read-only mode refuses mutating tools before they run",
            lambda: mcp_readonly(r))
+    edge_controls(r)
+    r.mark("Edge server and 1-click bundle", t, f)
+
+
+def edge_controls(r):
+    """The second half of the register, split only to keep each function short."""
     r.link("protected patterns", "every protected pattern matches, dot directories included",
            lambda: protected_patterns(r))
     r.link("dangerous calls", "code built from data, and links out of the tree",
@@ -4628,7 +4865,6 @@ def edge_audit(r):
            lambda: endpoint(r))
     r.link("directory files", "server.json, privacy, terms and wrangler", lambda: policies(r))
     r.link("human prose", "no banned word in anything shipped", lambda: prose(r))
-    r.mark("Edge server and 1-click bundle", t, f)
 
 
 def write_report(r, secs):

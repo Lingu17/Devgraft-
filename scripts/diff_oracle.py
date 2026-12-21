@@ -3,7 +3,7 @@
 import ast, subprocess, sys
 from pathlib import Path
 
-SKIP = {".git", "node_modules", "dist", ".next", "venv", "__pycache__"}
+SKIP = {".git", "node_modules", "dist", "build", ".next", "venv", "__pycache__"}
 FUNC = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
@@ -108,6 +108,8 @@ def inspect(rel, touched):
             print("[SAFE] %s::%s %s, no caller outside this change" % (rel, name, why))
             continue
         print("[BREAK] %s::%s %s; callers: %s" % (rel, name, why, ", ".join(left)))
+        print("    FIX: update %s to match the new signature or keep a "
+              "backward-compatible default" % left[0])
         bad += 1
     return bad
 

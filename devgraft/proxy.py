@@ -2,16 +2,27 @@
 import hashlib
 import json
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
+from devgraft import budget
 from devgraft import store
+
+# The audit log lives beside the other scripts rather than in this package, and the proxy
+# is the one package module that writes to it.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import audit                                    # noqa: E402  (path must be set first)
 
 TIMEOUT = 120
 KEEP_HEAD = 1200
 KEEP_TAIL = 600
 LOG_LINES = 15
+# One budget per process. A gateway serving a session counts that session's spend, and a
+# limit nobody set stays None, so nothing is enforced until someone asks for it.
+RUN = budget.Budget()
 MIN_MASK = 300
 MASK = "[masked: stale read of %s - file was edited later in this session]"
 EDIT_VERBS = ("edit", "write", "replace", "patch", "create_file", "str_replace", "apply_diff")
@@ -358,6 +369,27 @@ def send(name, payload, inbound):
         return json.loads(res.read().decode("utf-8")), style
 
 
+def set_budget(steps=None, seconds=None, tokens=None):
+    """Called once by whoever starts the gateway. Unset caps leave the proxy unchanged."""
+    global RUN
+    RUN = budget.Budget(steps=steps, seconds=seconds, tokens=tokens)
+    return RUN
+
+
+def spend(payload, chars):
+    """Charged before the request leaves, so an over-budget call is never forwarded."""
+    if not RUN.active():
+        return None
+    try:
+        RUN.step(tokens=chars // 4)
+    except budget.Exceeded as err:
+        audit.log_event("proxy", payload.get("provider") or "gateway", "budget-exceeded",
+                        "%s %s > %s" % (err.kind, budget.fmt(err.actual),
+                                        budget.fmt(err.limit)))
+        return err
+    return None
+
+
 def relay(payload, inbound):
     """Forward with fallback. Returns body, the provider used, and the upstream style."""
     cfg = store.config()
@@ -373,6 +405,9 @@ def relay(payload, inbound):
     if rails.get("redact"):
         payload, blocked = scrub(payload)
     chars = len(json.dumps(payload, default=str))
+    stop = spend(payload, chars)
+    if stop is not None:
+        raise stop
     store.bump(requests=1, tokens_in=chars // 4, tokens_saved=saved // 4,
                blocked_secrets=blocked)
     order = candidates(cfg, payload.get("provider", ""))

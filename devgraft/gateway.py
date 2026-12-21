@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-from devgraft import __version__, connectors, proxy, store
+from devgraft import __version__, budget, connectors, proxy, store
 
 # Loopback by default: this server runs shell-backed MCP tools. A container has no other
 # interface to reach, so DEVGRAFT_HOST exists for that case and is documented as deliberate.
@@ -271,6 +271,13 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             body, name, style = proxy.relay(payload, inbound)
+        except budget.Exceeded as err:
+            # 429: the request was refused for spending, not for anything about its content.
+            self.send_json(429, {"error": {"message": str(err), "type": "budget_exceeded",
+                                           "budget": {"kind": err.kind,
+                                                      "observed": err.actual,
+                                                      "limit": err.limit}}})
+            return
         except LookupError as err:
             self.send_json(503, {"error": {"message": str(err), "type": "no_provider"}})
             return

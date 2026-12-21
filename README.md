@@ -804,6 +804,45 @@ And `eval()`, `exec()`, `pickle.loads()` and `subprocess(..., shell=True)` are r
 matched through the syntax tree rather than by text, so a rule table or a test that merely names one
 of them is not a finding. That distinction is why this repository still scans at zero.
 
+Every finding now carries its own remedy. An agent reading a complaint with no fix guesses, and a
+guessed fix is how a secret becomes a slightly different secret, so `guard.py` and `diff_oracle.py`
+append one deterministic `FIX:` line under each finding while leaving the `file:line`, the wording and
+the exit code exactly as they were:
+
+```text
+app.py:11 - shell injection - shell=True passes the string to a shell
+    FIX: pass argv list with shell=False (e.g., subprocess.run(shlex.split(cmd), shell=False))
+[BREAK] api.py::greet required args ['name'] -> ['name', 'loud']; callers: caller.py:5
+    FIX: update caller.py:5 to match the new signature or keep a backward-compatible default
+```
+
+An optional `.devgraft-arch.json` at the repository root adds import boundaries. With no such file
+nothing is parsed and nothing is walked, so a project that never opted in sees no change at all:
+
+```json
+{
+  "deny_import": {
+    "routes/": ["sqlite3", "db.raw"]
+  }
+}
+```
+
+A rule names a folder prefix, and a denied module covers its submodules but not a name that merely
+starts the same way: `sqlite3.dbapi2` is caught under a `sqlite3` rule, `sqlite3_helpers` is not.
+
+Runs can also be given a ceiling. `--max-steps`, `--max-seconds` and `--max-tokens` are unset by
+default, because a limit nobody asked for is its own kind of surprise:
+
+```text
+BUDGET EXCEEDED (seconds): 2.002s > 2.000s
+tx: main tree untouched.
+```
+
+`devgraft tx` kills the whole process group at the deadline rather than reporting the overrun after
+the fact, then rolls the worktree back as usual. In the gateway, `devgraft serve --max-tokens N`
+refuses an over-budget request with HTTP 429 before it is forwarded to any provider. Every trip is
+written to the audit log as `budget-exceeded`.
+
 The MCP server pins what it offers. A tool is its name, its description and its input schema
 together, and changing any of them asks the model to do something it never agreed to, so all three
 are hashed as one unit into `~/.devgraft/mcp_pins.json`, mode `0600`. The first run records the pins;
@@ -1264,6 +1303,7 @@ devgraft/
 |-- scripts/audit.py           append-only event log, kept outside the repo
 |-- scripts/receipt.py         HMAC-SHA256 signing for verification records
 |-- scripts/trim_cmd.py        run a command and shorten noisy output
+|-- devgraft/budget.py         optional step, time and token caps
 |-- scripts/protect.py         files that decide a pass, changed only on purpose
 |-- scripts/breaker.py         two strikes on one strategy, then pivot (Pillar 7)
 |-- scripts/tx.py              run a command in a worktree, keep it only if gates pass

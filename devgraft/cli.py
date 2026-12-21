@@ -235,6 +235,9 @@ def build_parser():
     sv.add_argument("--port", type=int, default=0)
     sv.add_argument("--headless", action="store_true")
     sv.add_argument("--tray", action="store_true")
+    sv.add_argument("--max-steps", type=int, default=None)
+    sv.add_argument("--max-seconds", type=float, default=None)
+    sv.add_argument("--max-tokens", type=int, default=None)
     cf = sub.add_parser("configure", help="write the gateway into a tool's own config")
     cf.add_argument("tool")
     rn = sub.add_parser("run", help="launch a tool pointed at the gateway")
@@ -258,7 +261,12 @@ def build_parser():
 
 
 def cmd_serve(args):
-    from devgraft import gateway
+    from devgraft import gateway, proxy
+    caps = proxy.set_budget(steps=args.max_steps, seconds=args.max_seconds,
+                            tokens=args.max_tokens)
+    if caps.active():
+        print("budget: steps=%s seconds=%s tokens=%s"
+              % (args.max_steps, args.max_seconds, args.max_tokens))
     srv = gateway.serve(port=args.port or None, headless=args.headless, use_tray=args.tray)
     return 0 if srv else 1
 

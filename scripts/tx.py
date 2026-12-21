@@ -6,6 +6,7 @@ is only ever written to after the gates are green, so a failure costs nothing to
 """
 import audit
 import os
+import signal
 import protect
 import shutil
 import subprocess
@@ -14,6 +15,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from devgraft import budget                     # noqa: E402  (ROOT must be on the path first)
 GATES = [("guard", ["guard.py"]), ("oracle", ["diff_oracle.py"]),
          ("verification", ["verify_edit.py"])]
 
@@ -93,12 +96,56 @@ def stamp(root):
     return done.returncode
 
 
-def attempt(root, cmd, wt, allow=False):
+def timed(cmd, wt, money):
+    """A deadline that only reports afterwards is not a deadline: the command is killed.
+
+    The whole process group goes, not just the command. A shell one-liner leaves its
+    children behind otherwise, and they hold the output pipe open long after the kill,
+    so the runaway keeps running and the caller keeps waiting.
+    """
+    if money.max_seconds is None:
+        done = subprocess.run(cmd, cwd=str(wt))
+        money.step()
+        return done
+    group = os.name == "posix"
+    child = subprocess.Popen(cmd, cwd=str(wt), start_new_session=group)
+    try:
+        child.wait(timeout=money.max_seconds)
+    except subprocess.TimeoutExpired:
+        reap(child, group)
+        raise budget.Exceeded("seconds", float(money.elapsed()), float(money.max_seconds))
+    money.step()
+    return subprocess.CompletedProcess(cmd, child.returncode)
+
+
+def reap(child, group):
+    """Signal the group, then the child. A race where it exits first is the wanted end."""
+    if group and child.poll() is None:
+        try:
+            os.killpg(os.getpgid(child.pid), signal.SIGKILL)
+        except OSError as err:                 # it exited between the poll and the signal
+            print("tx: process group already gone (%s)" % (err.strerror or err))
+    child.kill()
+    try:
+        child.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        print("tx: the command did not die within 5s of being killed", file=sys.stderr)
+
+
+def attempt(root, cmd, wt, allow=False, caps=None):
     code, text = git(["worktree", "add", "--detach", str(wt), "HEAD"], root)
     if code != 0:
         print("tx: could not create a worktree:\n%s" % text.strip(), file=sys.stderr)
         return 1
-    done = subprocess.run(cmd, cwd=str(wt))
+    money = budget.Budget(**(caps or {}))
+    try:
+        done = timed(cmd, wt, money)
+    except budget.Exceeded as err:
+        print(str(err))
+        print("tx: main tree untouched.")
+        audit.log_event("tx", root, "budget-exceeded", "%s %s > %s"
+                        % (err.kind, budget.fmt(err.actual), budget.fmt(err.limit)))
+        return 1
     if done.returncode != 0:
         print("tx: the command failed (exit %d). Main tree untouched." % done.returncode)
         audit.log_event("tx", root, "command-failed", "exit %d" % done.returncode)
@@ -125,12 +172,17 @@ def main(argv):
     args = argv[1:]
     allow = "--allow-dirty" in args
     guarded = "--allow-protected" in args
-    args = [a for a in args if a not in ("--allow-dirty", "--allow-protected")]
+    caps = budget.from_args(args)
+    if caps.pop("tokens", None) is not None:
+        print("tx: --max-tokens applies to the proxy, not to a command run here",
+              file=sys.stderr)
+    args = budget.strip_args([a for a in args
+                              if a not in ("--allow-dirty", "--allow-protected")])
     if args and args[0] == "--":
         args = args[1:]
     if not args:
-        print("usage: tx.py [--allow-dirty] [--allow-protected] -- <command...>",
-              file=sys.stderr)
+        print("usage: tx.py [--allow-dirty] [--allow-protected] [--max-steps N] "
+          "[--max-seconds S] [--max-tokens T] -- <command...>", file=sys.stderr)
         return 1
     root = Path.cwd().resolve()
     if not inside(root):
@@ -144,7 +196,7 @@ def main(argv):
     wt = tempfile.mkdtemp(prefix="devgraft_tx_")
     shutil.rmtree(wt, ignore_errors=True)      # git wants to create the directory itself
     try:
-        code = attempt(root, args, wt, guarded)
+        code = attempt(root, args, wt, guarded, caps)
     finally:
         teardown(root, wt)
     return stamp(root) if code == 0 else code

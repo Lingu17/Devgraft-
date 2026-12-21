@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
 """Post-edit guard: secrets, swallowed errors, leftover stubs, AI tells, oversized functions."""
-import ast, os, re, subprocess, sys
+import ast
+import json
+import os
+import re
+import subprocess
+import sys
 from pathlib import Path
 
 CODE = {".py", ".js", ".ts", ".tsx", ".go", ".rs", ".java", ".sh", ".ps1", ".c", ".cpp"}
-SKIP = {".git", "node_modules", "dist", ".next", "venv", "__pycache__"}
+SKIP = {".git", "node_modules", "dist", "build", ".next", "venv", "__pycache__"}
 MAX_LINES = 40
 OPENERS = {"urlopen"}
+ARCH_FILE = ".devgraft-arch.json"
 # Matched as calls through the AST, never as text, so a rule table or a test fixture that
 # merely names one of these is not a finding. That is what keeps the rate at zero.
 BUILTIN_EVAL = {"eval", "exec"}
@@ -28,6 +34,40 @@ STUBS = ["TO" + "DO", "FIX" + "ME", "XX" + "X"]
 TELLS = ["del" + "ve", "seam" + "less", "rob" + "ust", "lever" + "age", "tape" + "stry",
          "game-" + "changer", "piv" + "otal", "unle" + "ash"]
 SPAN = re.compile(r"`[^`]*`|\"[^\"]*\"|'[^']*'")
+
+
+# One deterministic correction per finding. An agent reading a complaint with no remedy
+# guesses, and a guessed remedy is how a secret becomes a slightly different secret.
+FIXES = {
+    "shell injection": "pass argv list with shell=False "
+                       "(e.g., subprocess.run(shlex.split(cmd), shell=False))",
+    "symlink escape": "keep symlinks inside repo_root or replace with a regular file",
+    "unreadable link": "repair or remove the broken link",
+    "hardcoded secret": "move it to an environment variable and read it with os.environ, "
+                        "then rotate the exposed value",
+    "leftover stub": "finish the work or delete the marker before committing",
+    "swallowed error": "log it and re-raise, or handle the specific exception you expect",
+    "banned AI word": "rewrite the sentence in plain words a reviewer would use",
+    "outbound call with no timeout": "pass timeout=<seconds> so a hung peer cannot stall "
+                                     "the caller forever",
+    "unreadable": "check the path and its permissions, then re-run",
+}
+
+
+def advice(kind, detail):
+    """Deterministic: the same finding always prints the same remedy."""
+    if kind == "code from data":
+        if detail.startswith(("eval", "exec")):
+            return ("use ast.literal_eval() or an explicit dispatch dict instead of "
+                    "dynamic execution")
+        return "use json.loads() or a schema-validated format instead of pickle"
+    if kind.startswith("function over"):
+        return ("split %s so each part does one thing, keeping every function under %d lines"
+                % (detail.split(" is ")[0], MAX_LINES))
+    if kind == "forbidden import":
+        return ("drop the import, or move the call behind a module this folder is allowed "
+                "to use")
+    return FIXES.get(kind, "correct the finding above before committing")
 
 
 def targets(args):
@@ -90,6 +130,67 @@ def long_funcs(path, text):
         if span > MAX_LINES:
             bad.append((node.lineno, "function over %d lines" % MAX_LINES,
                         "%s is %d lines" % (node.name, span)))
+    return bad
+
+
+def arch_rules(root):
+    """Absent file, absent feature: no parse, no walk, no cost when nobody opted in."""
+    here = Path(root) / ARCH_FILE
+    if not here.is_file():
+        return {}
+    try:
+        book = json.loads(here.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return {"__error__": "%s does not parse as JSON" % ARCH_FILE}
+    deny = book.get("deny_import") or {}
+    if not isinstance(deny, dict):
+        return {"__error__": "%s: deny_import must be an object" % ARCH_FILE}
+    return {prefix: [str(m) for m in mods] for prefix, mods in deny.items()
+            if isinstance(mods, list)}
+
+
+def imported(tree):
+    """Both import forms, with the line each one sits on."""
+    out = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            out += [(alias.name, node.lineno) for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            out.append((node.module, node.lineno))
+    return out
+
+
+def banned_here(rel, rules):
+    """A rule names a folder prefix; a file under it inherits every module it forbids."""
+    text = str(rel).replace("\\", "/")
+    out = []
+    for prefix, mods in rules.items():
+        if prefix and text.startswith(prefix.replace("\\", "/")):
+            out += [(m, prefix) for m in mods]
+    return out
+
+
+def arch_breaks(path, text, root, rules):
+    """A dotted rule matches the module and anything under it, not a name that starts alike."""
+    if path.suffix != ".py" or not rules:
+        return []
+    try:
+        rel = path.resolve().relative_to(Path(root).resolve()).as_posix()
+    except ValueError:
+        return []
+    forbidden = banned_here(rel, rules)
+    if not forbidden:
+        return []
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return []
+    bad = []
+    for name, number in imported(tree):
+        for mod, prefix in forbidden:
+            if name == mod or name.startswith(mod + "."):
+                bad.append((number, "forbidden import",
+                            "%s may not import %s" % (prefix, name)))
     return bad
 
 
@@ -170,7 +271,7 @@ def scan_line(i, line, bare):
     return hits
 
 
-def check(path, root=None):
+def check(path, root=None, rules=None):
     links = escapes(path, root or Path("."))
     if links:
         return links
@@ -192,19 +293,27 @@ def check(path, root=None):
     found += swallowed(text)
     found += long_funcs(path, text)
     found += dangerous(path, text)
+    found += arch_breaks(path, text, root or Path("."), rules or {})
     return sorted(found)
 
 
 def main(argv):
     root = Path(".")
+    rules = arch_rules(root)
+    problem = rules.pop("__error__", None)
+    if problem:
+        print("guard: %s" % problem)
+        print("    FIX: correct the JSON, or delete the file to turn the rules off")
+        return 1
     paths = sorted(set(targets(argv[1:]) + link_targets(root)))
     if not paths:
         print("guard: nothing to scan")
         return 0
     bad = 0
     for path in paths:
-        for line, kind, detail in check(path, root):
+        for line, kind, detail in check(path, root, rules):
             print("%s:%d - %s - %s" % (path.as_posix(), line, kind, detail))
+            print("    FIX: %s" % advice(kind, detail))
             bad += 1
     print("guard: %d file(s) scanned, %d finding(s)" % (len(paths), bad))
     return 1 if bad else 0
