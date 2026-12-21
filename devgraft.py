@@ -327,6 +327,28 @@ def cmd_guard(args):
     return script("guard.py", *(["--staged"] if args.staged else list(args.paths)))
 
 
+def cmd_run(args):
+    """run -- <command> trims noisy output; run <text> still writes a spec, as before."""
+    rest = list(args.text or [])
+    if not rest or rest == ["--"]:
+        print("usage: devgraft run <text> | devgraft run -- <command...>", file=sys.stderr)
+        return 1
+    if rest[0] != "--":
+        return pipeline(args, "run", " ".join(rest))
+    return script("trim_cmd.py", *rest)
+
+
+def cmd_pin(args):
+    server = ROOT / "mcp" / "server.py"
+    if not server.exists():
+        print("mcp/server.py is not installed", file=sys.stderr)
+        return 1
+    if not args.refresh:
+        print("usage: devgraft pin --refresh", file=sys.stderr)
+        return 1
+    return subprocess.call([sys.executable, str(server), "--repin"])
+
+
 def cmd_tx(args):
     rest = list(args.command)
     if rest and rest[0] == "--":
@@ -496,6 +518,11 @@ def add_guard(sub):
     g.add_argument("--staged", action="store_true")
 
 
+def add_pin(sub):
+    pn = sub.add_parser("pin", help="re-pin the MCP tool definitions after a deliberate change")
+    pn.add_argument("--refresh", action="store_true")
+
+
 def add_tx(sub):
     x = sub.add_parser("tx", help="run a command in a worktree, keep it only if gates pass")
     x.add_argument("--allow-dirty", action="store_true")
@@ -510,8 +537,8 @@ def build_parser():
     s.add_argument("--provider", choices=sorted(PROVIDERS), default="")
     s.add_argument("--key", default="")
     s.add_argument("--model", default="")
-    r = sub.add_parser("run", help="turn a messy thought into a spec")
-    r.add_argument("text")
+    r = sub.add_parser("run", help="turn a messy thought into a spec, or run -- <command>")
+    r.add_argument("text", nargs=argparse.REMAINDER)
     t = sub.add_parser("trim", help="code diet pass on a file")
     t.add_argument("file")
     t.add_argument("--offline", action="store_true")
@@ -522,6 +549,7 @@ def build_parser():
     add_guard(sub)
     add_breaker(sub)
     add_tx(sub)
+    add_pin(sub)
     v = sub.add_parser("verify", help="guard, then run the test suite twice")
     v.add_argument("--dest", default="")
     rs = sub.add_parser("research", help="gather evidence before acting")
@@ -565,6 +593,9 @@ def main(argv=None):
         return cmd_breaker(args)
     if args.cmd == "tx":
         return cmd_tx(args)
+    if args.cmd == "pin":
+        return cmd_pin(args)
+
     if args.cmd == "research":
         return cmd_research(args)
     if args.cmd == "pack":
@@ -577,6 +608,8 @@ def main(argv=None):
         return cmd_hook(args)
     if args.cmd == "dashboard":
         return cmd_dashboard(args)
+    if args.cmd == "run":
+        return cmd_run(args)
     return pipeline(args, args.cmd, args.text)
 
 

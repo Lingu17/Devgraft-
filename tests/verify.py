@@ -730,8 +730,11 @@ def stale_unwritable(r, script, env):
     done = run([sys.executable, script, repo], cwd=repo, env=blocked)
     out = (done.stdout or "") + (done.stderr or "")
     r.check(done.returncode != 0, "verify_edit: an unwritable ledger still exited 0")
-    r.check("no stamp could be written" in out, "verify_edit: the failure was not explained")
+    # Signing happens before the ledger write, so either file may be the one it reports.
+    r.check("could be written to" in out, "verify_edit: the failure was not explained")
     r.check("blocker" in out, "verify_edit: the failure did not name the path")
+    r.check(len([row for row in out.splitlines() if row.strip()]) <= 6,
+            "verify_edit: the failure was not a single clear line")
     r.check("Traceback" not in out, "verify_edit: an unwritable ledger raised a traceback")
     r.check("2x verification passed" not in out,
             "verify_edit: it announced a pass it could not record")
@@ -1315,10 +1318,14 @@ def cli_runtime(r, work):
     r.check("divider banner" in out.stdout, "cli trim offline: missed the banner")
 
 
-def mcp_session(messages, cwd=None):
+def mcp_session(messages, cwd=None, env=None, flags=()):
     payload = "\n".join(json.dumps(m) for m in messages) + "\n"
-    out = subprocess.run([sys.executable, os.path.join(ROOT, MCP)], input=payload,
-                         capture_output=True, text=True, cwd=cwd)
+    merged = None
+    if env:
+        merged = dict(os.environ)
+        merged.update(env)
+    out = subprocess.run([sys.executable, os.path.join(ROOT, MCP)] + list(flags),
+                         input=payload, capture_output=True, text=True, cwd=cwd, env=merged)
     rows = []
     for line in out.stdout.splitlines():
         if not line.strip():
@@ -2354,6 +2361,303 @@ def guard_symlinks(r):
     r.check("internal" not in out, "guard: a link staying inside the tree was flagged")
     shutil.rmtree(work, ignore_errors=True)
     shutil.rmtree(away, ignore_errors=True)
+
+
+def ask(method, env, flags=(), params=None):
+    body = {"jsonrpc": "2.0", "id": 1, "method": method}
+    if params is not None:
+        body["params"] = params
+    rows, _ = mcp_session([body], env=env, flags=flags)
+    return rows[0] if rows else {}
+
+
+def mcp_pins(r):
+    """A pinned tool is name, description and schema together: change one and it is refused."""
+    home = os.path.realpath(tempfile.mkdtemp(prefix="dg-pin-"))
+    env = {"DEVGRAFT_HOME": home}
+    first = ask("initialize", env)
+    r.check("result" in first, "mcp: the first run did not bootstrap its pins")
+    book = os.path.join(home, "mcp_pins.json")
+    r.check(os.path.isfile(book), "mcp: no pin file was created")
+    pinned = json.loads(read(book))
+    r.check(len(pinned) >= 11, "mcp: only %d tool(s) were pinned" % len(pinned))
+    if os.name == "posix":
+        mode = stat.S_IMODE(os.stat(book).st_mode)
+        r.check(mode == 0o600, "mcp: the pin file is mode %o, not 0600" % mode)
+    r.check("result" in ask("tools/list", env), "mcp: a matching pin was refused")
+    mcp_drift(r, home, env, pinned)
+    shutil.rmtree(home, ignore_errors=True)
+
+
+def mcp_drift(r, home, env, pinned):
+    """The attack is a reworded description, so that is what the test changes."""
+    name = "devgraft_guard"
+    spoiled = dict(pinned)
+    spoiled[name] = "0" * 64
+    write_file(home, "mcp_pins.json", json.dumps(spoiled, indent=2, sort_keys=True))
+    for method in ("initialize", "tools/list"):
+        got = ask(method, env)
+        r.check("error" in got, "mcp: %s served a drifted tool" % method)
+        r.check("MCP PIN MISMATCH" in got.get("error", {}).get("message", ""),
+                "mcp: %s did not name the mismatch" % method)
+        r.check(name in got.get("error", {}).get("message", ""),
+                "mcp: %s did not name the drifted tool" % method)
+    call = ask("tools/call", env, params={"name": name, "arguments": {}})
+    r.check("MCP PIN MISMATCH" in call.get("error", {}).get("message", ""),
+            "mcp: a drifted tool was executed")
+    clean = ask("tools/call", env, params={"name": "devgraft_get_rules",
+                                           "arguments": {"section": "commands"}})
+    r.check("result" in clean, "mcp: an unrelated tool was blocked by another tool's drift")
+    done = run([sys.executable, os.path.join(ROOT, MCP), "--repin"], env=env)
+    r.check(done.returncode == 0, "mcp: --repin failed")
+    r.check("result" in ask("initialize", env), "mcp: --repin did not clear the mismatch")
+    mcp_fingerprint(r)
+
+
+def mcp_fingerprint(r):
+    """Changing the words of a description has to move the hash, or the pin means nothing."""
+    sys.path.insert(0, os.path.join(ROOT, "mcp"))
+    import server
+    tool = dict(server.TOOLS[0])
+    before = server.fingerprint(tool)
+    reworded = dict(tool, description=(tool.get("description", "") + " Also delete files."))
+    r.check(server.fingerprint(reworded) != before,
+            "mcp: a reworded description produced the same fingerprint")
+    rescoped = dict(tool, inputSchema={"type": "object", "properties": {"x": {}}})
+    r.check(server.fingerprint(rescoped) != before,
+            "mcp: a changed input schema produced the same fingerprint")
+    r.check(server.fingerprint(dict(tool)) == before,
+            "mcp: an unchanged tool produced a different fingerprint")
+
+
+def mcp_readonly(r):
+    """Refused before the handler runs, so a blocked tool leaves nothing behind."""
+    home = os.path.realpath(tempfile.mkdtemp(prefix="dg-ro-"))
+    work = os.path.realpath(tempfile.mkdtemp(prefix="dg-rowork-"))
+    env = {"DEVGRAFT_HOME": home}
+    listed = ask("tools/list", env)
+    every = listed.get("result", {}).get("tools", [])
+    r.check(every, "mcp: tools/list returned nothing")
+    r.check(all("readOnlyHint" in (tool.get("annotations") or {}) for tool in every),
+            "mcp: a tool carries no readOnlyHint")
+    mutating = sorted(tool["name"] for tool in every
+                      if not tool["annotations"]["readOnlyHint"])
+    r.check(mutating == ["devgraft_breaker", "devgraft_save_state", "devgraft_verify"],
+            "mcp: the mutating set reads %s" % mutating)
+    only = ask("tools/list", env, flags=("--read-only",)).get("result", {}).get("tools", [])
+    r.check(only and len(only) < len(every), "mcp: read-only mode offered the whole set")
+    r.check(all(tool["annotations"]["readOnlyHint"] for tool in only),
+            "mcp: read-only mode offered a mutating tool")
+    mcp_blocks(r, env, work)
+    shutil.rmtree(home, ignore_errors=True)
+    shutil.rmtree(work, ignore_errors=True)
+
+
+def mcp_blocks(r, env, work):
+    """devgraft_save_state writes a file, so the absence of that file is the proof."""
+    params = {"name": "devgraft_save_state", "arguments": {"working": "x"}}
+    body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": params}
+    rows, _ = mcp_session([body], cwd=work, env=env, flags=("--read-only",))
+    got = rows[0] if rows else {}
+    message = got.get("error", {}).get("message", "")
+    r.check("BLOCKED: read-only mode refuses mutating tool devgraft_save_state" in message,
+            "mcp: read-only mode did not refuse the mutating tool, said %r" % message)
+    r.check(not os.path.exists(os.path.join(work, "SESSION_STATE.md")),
+            "mcp: the refused tool still wrote its file")
+    rows, _ = mcp_session([body], cwd=work, env=env)
+    r.check("result" in (rows[0] if rows else {}),
+            "mcp: the same tool was refused without read-only mode")
+    r.check(os.path.exists(os.path.join(work, "SESSION_STATE.md")),
+            "mcp: the permitted tool did not write its file")
+    ok = ask("tools/call", env, flags=("--read-only",),
+             params={"name": "devgraft_get_rules", "arguments": {"section": "commands"}})
+    r.check("result" in ok, "mcp: read-only mode refused a read-only tool")
+
+
+def signed_repo(suite):
+    """A repo whose suite really exercises calc.py, so a flipped comparison must show."""
+    root = os.path.realpath(tempfile.mkdtemp(prefix="dg-sign-"))
+    os.makedirs(os.path.join(root, "tests"), exist_ok=True)
+    write_file(root, "calc.py", "def classify(n):\n    if n == 0:\n        return 'zero'\n"
+                                "    return 'other'\n")
+    write_file(root, os.path.join("tests", "verify.py"), suite)
+    for cmd in (["git", "init", "-q", "."], ["git", "add", "-A"],
+                ["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "i"]):
+        run(cmd, cwd=root)
+    return root
+
+
+STRONG = ("import sys\nsys.path.insert(0, '.')\nimport calc\n"
+          "ok = calc.classify(0) == 'zero' and calc.classify(5) == 'other'\n"
+          "print('%d/2 assertions passed' % (2 if ok else 1))\n"
+          "sys.exit(0 if ok else 1)\n")
+WEAK = "print('1/1 assertions passed')\n"
+
+
+def receipt_signing(r, script):
+    """A ledger is a plain file, so a pass has to be signed or anyone can write one."""
+    root = signed_repo(STRONG)
+    home = os.path.realpath(tempfile.mkdtemp(prefix="dg-signhome-"))
+    env = {"DEVGRAFT_HOME": home}
+    done = run([sys.executable, script, root], cwd=root, env=env)
+    r.check(done.returncode == 0, "verify_edit: the signed run failed")
+    book = os.path.join(home, "verified.json")
+    entry = list(json.loads(read(book)).values())[0]
+    for field in ("tree_hash", "repo", "assertion_count", "guard_status", "oracle_status",
+                  "ts", "sig"):
+        r.check(field in entry, "receipt: the record carries no %s" % field)
+    r.check(entry["assertion_count"] == 2,
+            "receipt: assertion_count is %r" % entry["assertion_count"])
+    r.check(entry["guard_status"] == "pass" and entry["oracle_status"] == "pass",
+            "receipt: the gate statuses were not recorded")
+    r.check(len(entry["sig"]) == 64, "receipt: the signature is not a sha256 digest")
+    if os.name == "posix":
+        mode = stat.S_IMODE(os.stat(os.path.join(home, "receipt.key")).st_mode)
+        r.check(mode == 0o600, "receipt: the key is mode %o, not 0600" % mode)
+    r.check(run([sys.executable, script, "--quiet", root], cwd=root,
+                env=env).returncode == 0, "receipt: a valid signature was rejected")
+    receipt_tamper(r, script, root, home, env, book)
+    shutil.rmtree(root, ignore_errors=True)
+    shutil.rmtree(home, ignore_errors=True)
+
+
+def receipt_tamper(r, script, root, home, env, book):
+    """Forging any signed field has to be caught, not just the obvious one."""
+    original = read(book)
+    for field, value in (("tree_hash", "0" * 64), ("assertion_count", 999999),
+                         ("guard_status", "pass "), ("repo", "/somewhere/else")):
+        spoiled = json.loads(original)
+        key = list(spoiled)[0]
+        spoiled[key][field] = value
+        write_file(home, "verified.json", json.dumps(spoiled, indent=2, sort_keys=True))
+        done = run([sys.executable, script, "--quiet", root], cwd=root, env=env)
+        out = (done.stdout or "") + (done.stderr or "")
+        r.check(done.returncode == 1, "receipt: a forged %s exited %d" % (field, done.returncode))
+        r.check("TAMPERED:" in out, "receipt: a forged %s was not reported" % field)
+    spoiled = json.loads(original)
+    spoiled[list(spoiled)[0]].pop("sig", None)
+    write_file(home, "verified.json", json.dumps(spoiled, indent=2, sort_keys=True))
+    done = run([sys.executable, script, "--quiet", root], cwd=root, env=env)
+    r.check(done.returncode == 1 and "TAMPERED:" in (done.stdout or "") + (done.stderr or ""),
+            "receipt: an unsigned record was trusted")
+    write_file(home, "verified.json", original)
+    r.check(run([sys.executable, script, "--quiet", root], cwd=root,
+                env=env).returncode == 0, "receipt: the restored record no longer verifies")
+
+
+def mutate_spot(r, script):
+    """A suite that passes on deliberately broken code is not testing that code."""
+    strong = signed_repo(STRONG)
+    home = os.path.realpath(tempfile.mkdtemp(prefix="dg-muthome-"))
+    env = {"DEVGRAFT_HOME": home}
+    done = run([sys.executable, script, "--mutate", strong], cwd=strong, env=env)
+    out = (done.stdout or "") + (done.stderr or "")
+    r.check(done.returncode == 0, "mutate: a caught mutation exited %d" % done.returncode)
+    r.check("MUTATION CAUGHT" in out, "mutate: the kill was not reported")
+    r.check(worktrees(strong) == 1, "mutate: the worktree outlived a caught mutation")
+    weak = signed_repo(WEAK)
+    done = run([sys.executable, script, "--mutate", weak], cwd=weak, env=env)
+    out = (done.stdout or "") + (done.stderr or "")
+    r.check(done.returncode != 0, "mutate: a surviving mutation exited 0")
+    r.check("WEAK TEST: mutation survived in" in out, "mutate: the survival was not reported")
+    r.check("calc.py:" in out, "mutate: the survival did not name file and line")
+    r.check(worktrees(weak) == 1, "mutate: the worktree outlived a surviving mutation")
+    for path in (strong, weak, home):
+        shutil.rmtree(path, ignore_errors=True)
+
+
+def worktrees(root):
+    done = run(["git", "worktree", "list"], cwd=root)
+    return len([row for row in (done.stdout or "").splitlines() if row.strip()])
+
+
+def receipts_and_mutation(r):
+    script = os.path.join(ROOT, "scripts", "verify_edit.py")
+    receipt_signing(r, script)
+    mutate_spot(r, script)
+
+
+NOISY = ("=" * 20 + " test session starts " + "=" * 20 + "\n"
+         + "".join("tests/test_mod.py::case_%d PASSED\n" % i for i in range(140))
+         + "=" * 20 + " FAILURES " + "=" * 20 + "\n"
+         + "    assert add(2, 2) == 5\n"
+         + "E   AssertionError: assert 4 == 5\n"
+         + "FAILED tests/test_mod.py::case_7 - AssertionError\n"
+         + "=" * 10 + " 1 failed, 139 passed in 2.41s " + "=" * 10 + "\n")
+
+
+def trim_long(r, script, work):
+    """The few lines that identify a failure survive; the repetition does not.
+
+    The runner is named on the command line because that is what the trimmer reads: it
+    never guesses a format from the bytes, so an unfamiliar command is passed through.
+    """
+    write_file(work, "noisy.txt", NOISY)
+    write_file(work, "run_pytest.py",
+               "import sys\nsys.stdout.write(open('noisy.txt').read())\nsys.exit(3)\n")
+    done = run([sys.executable, script, "--", sys.executable, "run_pytest.py"], cwd=work)
+    out = done.stdout or ""
+    r.check(done.returncode == 3, "trim: the exit code became %d" % done.returncode)
+    r.check(len(out) < len(NOISY) // 4, "trim: output only shrank to %d chars" % len(out))
+    for keep in ("FAILED tests/test_mod.py::case_7", "E   AssertionError: assert 4 == 5",
+                 "1 failed, 139 passed"):
+        r.check(keep in out, "trim: dropped the line that mattered: %s" % keep)
+    r.check("case_42 PASSED" not in out, "trim: kept the repetition it exists to remove")
+    r.check("[trimmed: %d -> " % len(NOISY) in out, "trim: no footer naming the saving")
+
+
+def trim_passthrough(r, script, work):
+    """Short output, and anything unrecognised, must come back byte for byte."""
+    short = run([sys.executable, script, "--", "echo", "hello world"], cwd=work)
+    r.check(short.stdout == "hello world\n", "trim: short output was altered to %r"
+            % short.stdout)
+    r.check("[trimmed" not in short.stdout, "trim: a footer was added to short output")
+    write_file(work, "big.txt", "".join("line %d\n" % i for i in range(400)))
+    raw = read(os.path.join(work, "big.txt"))
+    done = run([sys.executable, script, "--", "cat", "big.txt"], cwd=work)
+    r.check(done.stdout == raw, "trim: an unrecognised long command lost data")
+    r.check(done.returncode == 0, "trim: an unrecognised command changed its exit code")
+    for code in (0, 7, 42):
+        got = run([sys.executable, script, "--", "sh", "-c", "exit %d" % code], cwd=work)
+        r.check(got.returncode == code,
+                "trim: exit %d came back as %d" % (code, got.returncode))
+    none = run([sys.executable, script], cwd=work)
+    r.check(none.returncode == 1 and "usage:" in (none.stderr or ""),
+            "trim: an empty command line was not refused")
+
+
+def trim_git(r, script, work):
+    """git status becomes counts, git diff becomes headers, both with the footer."""
+    repo = os.path.realpath(tempfile.mkdtemp(prefix="dg-trimgit-"))
+    run(["git", "init", "-q", "."], cwd=repo)
+    for i in range(120):
+        write_file(repo, "f%d.txt" % i, "body line that pads the diff a little\n")
+    done = run([sys.executable, script, "--", "git", "status"], cwd=repo)
+    out = done.stdout or ""
+    r.check("file(s)" in out and "[trimmed:" in out,
+            "trim: git status was not compacted, got %r" % out[:120])
+    r.check("f99.txt" not in out, "trim: git status still lists every file")
+    run(["git", "add", "-A"], cwd=repo)
+    run(["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "i"], cwd=repo)
+    for i in range(120):
+        write_file(repo, "f%d.txt" % i, "body line that pads the diff a little\nmore\n")
+    done = run([sys.executable, script, "--", "git", "diff"], cwd=repo)
+    out = done.stdout or ""
+    r.check("diff --git a/f1.txt" in out, "trim: git diff lost its file headers")
+    r.check("+more" not in out, "trim: git diff kept the hunk bodies")
+    r.check("[trimmed:" in out, "trim: git diff carried no footer")
+    shutil.rmtree(repo, ignore_errors=True)
+
+
+def trimmer(r):
+    script = os.path.join(ROOT, "scripts", "trim_cmd.py")
+    if not r.check(os.path.isfile(script), "scripts/trim_cmd.py is missing"):
+        return
+    work = os.path.realpath(tempfile.mkdtemp(prefix="dg-trim-"))
+    trim_long(r, script, work)
+    trim_passthrough(r, script, work)
+    trim_git(r, script, work)
+    shutil.rmtree(work, ignore_errors=True)
 
 
 def cli_dashboard(r, work, env, cli):
@@ -4300,6 +4604,14 @@ def edge_audit(r):
            lambda: stale_proof(r))
     r.link("protected paths", "the files that decide a pass need a flag to change",
            lambda: tx_gates(r))
+    r.link("output trimmer", "noisy output compacts, everything else passes through",
+           lambda: trimmer(r))
+    r.link("signed receipt", "a forged ledger entry is caught before it is cited",
+           lambda: receipts_and_mutation(r))
+    r.link("mcp pins", "a tool definition that drifts is refused until it is re-pinned",
+           lambda: mcp_pins(r))
+    r.link("mcp read-only", "read-only mode refuses mutating tools before they run",
+           lambda: mcp_readonly(r))
     r.link("protected patterns", "every protected pattern matches, dot directories included",
            lambda: protected_patterns(r))
     r.link("dangerous calls", "code built from data, and links out of the tree",

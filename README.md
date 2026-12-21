@@ -759,6 +759,32 @@ outside the repository it describes:
 {"action": "tx", "details": "tests/verify.py", "repo": "/home/you/app", "status": "blocked-protected", "ts": "2026-12-21T08:31:04Z"}
 ```
 
+The ledger is a plain JSON file in your home directory, so anything that can write a file can claim
+a pass it never earned. Each record is signed with HMAC-SHA256 over the tree hash, the repository,
+the assertion count, both gate results and the timestamp, using a 32-byte key at
+`~/.devgraft/receipt.key`, mode `0600`. `--quiet` recomputes the signature before it trusts anything:
+
+```text
+TAMPERED: the recorded pass for /home/you/app does not match its signature.
+Nothing may cite it. Re-run the suite to earn a fresh one.
+```
+
+Editing any signed field, or deleting the signature, produces that. This stops forgery and accidental
+editing, not somebody who already has the key: nothing readable by the process that writes it can do
+more than that.
+
+`verify_edit.py --mutate` asks the opposite question. A suite that passes is only evidence if it would
+have failed on broken code, so this copies `HEAD` into a detached worktree, flips one comparison or
+boolean literal in changed code, and runs the suite once:
+
+```text
+MUTATION CAUGHT: calc.py:2 was flipped and the suite failed, as it should
+WEAK TEST: mutation survived in calc.py:2
+```
+
+The second exits non-zero. The worktree is removed in a `finally` block either way, and the main tree
+is never touched.
+
 If the ledger itself cannot be written, because `DEVGRAFT_HOME` points somewhere that is not a
 directory, the run says so in one line and exits non-zero rather than announcing a pass nothing can
 cite later:
@@ -777,6 +803,42 @@ resolves outside it is reported, because such a link carries edits, or secrets, 
 And `eval()`, `exec()`, `pickle.loads()` and `subprocess(..., shell=True)` are reported as calls,
 matched through the syntax tree rather than by text, so a rule table or a test that merely names one
 of them is not a finding. That distinction is why this repository still scans at zero.
+
+The MCP server pins what it offers. A tool is its name, its description and its input schema
+together, and changing any of them asks the model to do something it never agreed to, so all three
+are hashed as one unit into `~/.devgraft/mcp_pins.json`, mode `0600`. The first run records the pins;
+after that a changed definition is refused on `initialize`, `tools/list` and that tool's `tools/call`:
+
+```text
+MCP PIN MISMATCH: devgraft_guard - run re-pin to approve
+```
+
+Other tools keep working, so one drifted definition does not take the server down. `devgraft pin
+--refresh` approves the new definitions once you have read them.
+
+Every tool is also classified. `tools/list` carries `annotations.readOnlyHint`, and
+`mcp/server.py --read-only` offers only the eight tools that read, refusing the three that write
+before the handler runs, so a blocked call leaves nothing behind:
+
+```text
+BLOCKED: read-only mode refuses mutating tool devgraft_save_state
+```
+
+`devgraft run -- <command>` runs a command and shortens the output formats that are mostly
+repetition. A failing suite says the same thing hundreds of times; the few lines that identify the
+failure are what a reader needs:
+
+```text
+FAILED tests/test_mod.py::case_7 - AssertionError
+========== 1 failed, 139 passed in 2.41s ==========
+[trimmed: 6064 -> 404 chars]
+```
+
+It recognises `pytest`, `unittest`, `git status` and `git diff` by the words on the command line
+rather than by guessing from the bytes, and it trims both streams because unittest reports on stderr.
+Short output and any unrecognised command pass through byte for byte, and the exit code is always the
+command's own. Guessing at an unfamiliar format and dropping the one line that mattered is the worse
+mistake, so it does not guess.
 
 Two passes in `devgraft/proxy.py` cut what reaches the provider at all.
 
@@ -1200,6 +1262,8 @@ devgraft/
 |-- scripts/guard.py           post-edit guard: secrets, stubs, AI tells, long functions
 |-- scripts/verify_edit.py     guard plus the test suite twice (Pillar 33)
 |-- scripts/audit.py           append-only event log, kept outside the repo
+|-- scripts/receipt.py         HMAC-SHA256 signing for verification records
+|-- scripts/trim_cmd.py        run a command and shorten noisy output
 |-- scripts/protect.py         files that decide a pass, changed only on purpose
 |-- scripts/breaker.py         two strikes on one strategy, then pivot (Pillar 7)
 |-- scripts/tx.py              run a command in a worktree, keep it only if gates pass

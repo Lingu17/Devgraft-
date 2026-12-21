@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Guard, signature oracle, then the repo's own suite twice in a row. Pillar 33 in executable form."""
 import audit
-import hashlib, json, os, subprocess, sys, time
+import ast, hashlib, json, os, re, receipt, shutil, subprocess, sys, tempfile
+import time
+import tx
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -70,14 +72,30 @@ def read_book():
         return {}
 
 
-def record(root, marker, files):
+def receipt_for(root, marker, files, scores):
+    """The signed half of the record: what ran, over which bytes, and how it went."""
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    entry = {"utc": stamp, "ts": stamp, "runner": marker, "files": files,
+             "repo": str(root), "tree_hash": receipt.tree_hash(files),
+             "assertion_count": scores.get("assertions", 0),
+             "guard_status": scores.get("guard", "unknown"),
+             "oracle_status": scores.get("oracle", "unknown")}
+    entry["sig"] = receipt.sign(entry)
+    return entry
+
+
+def record(root, marker, files, scores=None):
     """None means no stamp was written, so the caller must not report one.
 
     A pass that cannot be recorded is still a pass, but nothing may cite it later, and
     saying so quietly would be worse than the traceback this replaces.
     """
-    entry = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-             "runner": marker, "files": files}
+    try:
+        entry = receipt_for(root, marker, files, scores or {})
+    except receipt.Unwritable as err:
+        print(str(err), file=sys.stderr)
+        audit.log_event("verify", root, "record-failed", str(receipt.KEY))
+        return None
     try:
         HOME.mkdir(parents=True, exist_ok=True)
         # A repo that no longer exists cannot go stale, and its entry grows the file forever.
@@ -124,6 +142,11 @@ def status(root, quiet=False):
         if quiet and pick_runner(root)[1] is None:
             return 0
         print("STALE: no recorded pass for %s" % root)
+        return 1
+    if not receipt.valid(entry):
+        print("TAMPERED: the recorded pass for %s does not match its signature." % root)
+        print("Nothing may cite it. Re-run the suite to earn a fresh one.")
+        audit.log_event("verify", root, "tampered", str(LEDGER))
         return 1
     changed, removed, added = drift(entry["files"], tested_files(root, []))
     if changed or removed or added:
@@ -199,15 +222,23 @@ def oracle(root, paths):
     return code
 
 
-def twice(root, marker, cmd, paths):
+def assertions(text):
+    """The runner prints its own count; a runner that does not simply reports zero."""
+    found = re.findall(r"(\d[\d,]*)\s*/\s*(\d[\d,]*)\s+assertions", text or "")
+    return int(found[-1][0].replace(",", "")) if found else 0
+
+
+def twice(root, marker, cmd, paths, scores=None):
     print("test runner: %s -> %s" % (marker, " ".join(cmd)))
     before = tested_files(root, paths)
+    scores = dict(scores or {})
     for attempt in (1, 2):
         code, text = run(cmd, root)
         print("[run %d/2] exit %d" % (attempt, code))
         if code != 0:
             print(tail(text, 8))
             return code
+        scores["assertions"] = assertions(text)
     files = tested_files(root, paths)
     # A suite that writes into its own tree has already invalidated the stamp it is
     # about to earn: the bytes at the end are not the bytes that were tested.
@@ -216,13 +247,92 @@ def twice(root, marker, cmd, paths):
         print("MUTATED: the suite changed the tree it ran against, so nothing was stamped.")
         print("  %s" % summary(*moved))
         return 1
-    entry = record(root, marker, files)
+    entry = record(root, marker, files, scores)
     if entry is None:
         return 1
     print("2x verification passed: the suite reproduced a clean run twice")
     print("verified %s | %d source file(s) stamped | re-check with verify_edit.py --status"
           % (entry["utc"], len(files)))
     return 0
+
+
+def mutation_files(root):
+    """Changed code first: a spot-check is about the work in hand, not the whole tree."""
+    code, names = run(["git", "diff", "--name-only", "HEAD"], root)
+    changed = [n for n in names.split() if n.endswith(".py")] if code == 0 else []
+    if changed:
+        return changed
+    code, names = run(["git", "ls-files", "*.py"], root)
+    listed = names.split() if code == 0 else []
+    return [n for n in listed if not n.replace("\\", "/").startswith("tests/")]
+
+
+def pick_mutation(root):
+    """A comparison or a boolean literal: flipping one must break at least one test."""
+    for rel in mutation_files(root):
+        here = root / rel
+        try:
+            tree = ast.parse(here.read_text(encoding="utf-8", errors="replace"))
+        except (SyntaxError, OSError, ValueError):
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Compare) and len(node.ops) == 1 \
+                    and isinstance(node.ops[0], (ast.Eq, ast.NotEq)):
+                return rel, node.lineno
+            if isinstance(node, ast.Constant) and isinstance(node.value, bool):
+                return rel, node.lineno
+    return None, 0
+
+
+def flip(line):
+    for a, b in (("==", "!="), ("!=", "=="), ("True", "False"), ("False", "True")):
+        if a in line:
+            return line.replace(a, b, 1)
+    return None
+
+
+def apply_flip(path, number):
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines(True)
+    except OSError:
+        return False
+    if not 0 < number <= len(lines):
+        return False
+    swapped = flip(lines[number - 1])
+    if swapped is None:
+        return False
+    lines[number - 1] = swapped
+    path.write_text("".join(lines), encoding="utf-8")
+    return True
+
+
+def mutate_check(root, cmd):
+    """A suite that still passes on deliberately broken code is not testing that code."""
+    rel, number = pick_mutation(root)
+    if not rel:
+        print("verify: nothing safe to mutate, spot-check skipped")
+        return 0
+    wt = tempfile.mkdtemp(prefix="devgraft_tx_")
+    shutil.rmtree(wt, ignore_errors=True)   # git insists on creating the directory itself
+    try:
+        code, text = tx.git(["worktree", "add", "--detach", str(wt), "HEAD"], root)
+        if code != 0:
+            print("verify: no worktree for the spot-check:\n%s" % text.strip())
+            return 1
+        if not apply_flip(Path(wt) / rel, number):
+            print("verify: nothing safe to flip at %s:%d, spot-check skipped" % (rel, number))
+            return 0
+        done = subprocess.run(cmd, cwd=str(wt), capture_output=True, text=True)
+        where = "%s:%d" % (rel, number)
+        if done.returncode != 0:
+            print("MUTATION CAUGHT: %s was flipped and the suite failed, as it should" % where)
+            audit.log_event("mutate", root, "caught", where)
+            return 0
+        print("WEAK TEST: mutation survived in %s" % where)
+        audit.log_event("mutate", root, "survived", where)
+        return 1
+    finally:
+        tx.teardown(root, wt)
 
 
 def main(argv):
@@ -237,15 +347,19 @@ def main(argv):
     if code != 0:
         print("verify: blocked by guard findings")
         return code
+    scores = {"guard": "pass"}
     code = oracle(root, paths)
     if code != 0:
         print("verify: blocked by a breaking signature change, update the callers first")
         return code
+    scores["oracle"] = "pass"
     marker, cmd = pick_runner(root)
     if not cmd:
         print("verify: no test runner found, guard passed")
         return 0
-    return twice(root, marker, cmd, paths)
+    if "--mutate" in flags:
+        return mutate_check(root, cmd)
+    return twice(root, marker, cmd, paths, scores)
 
 
 if __name__ == "__main__":

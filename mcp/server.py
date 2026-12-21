@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """devgraft stdio MCP server: JSON-RPC 2.0 over stdin and stdout, standard library only."""
-import json, subprocess, sys
+import hashlib, json, os, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = "6.0.0"
 PROTOCOL = "2024-11-05"
+HOME = Path(os.environ.get("DEVGRAFT_HOME") or (Path.home() / ".devgraft"))
+PINS = HOME / "mcp_pins.json"
+# A tool the model trusts is the name, the description and the schema together. Change any
+# of them and the model is being asked to do something it never agreed to, so they are
+# pinned as one unit and drift is refused rather than merged.
+MUTATING = {"devgraft_breaker", "devgraft_verify", "devgraft_save_state"}
 
 TOOLS = [
     {"name": "devgraft_rag_search",
@@ -208,28 +214,113 @@ def reply(msg_id, result=None, error=None):
     sys.stdout.flush()
 
 
-def dispatch(msg):
+def fingerprint(tool):
+    body = {"name": tool["name"], "description": tool.get("description", ""),
+            "inputSchema": tool.get("inputSchema", {})}
+    return hashlib.sha256(json.dumps(body, sort_keys=True,
+                                     separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def current():
+    return {tool["name"]: fingerprint(tool) for tool in TOOLS}
+
+
+def load_pins():
+    if not PINS.exists():
+        return None
+    try:
+        book = json.loads(PINS.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return None
+    return book if isinstance(book, dict) else None
+
+
+def write_pins(book):
+    """One clear line on failure, never a traceback: the caller decides what to do next."""
+    try:
+        HOME.mkdir(parents=True, exist_ok=True)
+        fresh = not PINS.exists()
+        PINS.write_text(json.dumps(book, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        if fresh and os.name == "posix":
+            os.chmod(str(PINS), 0o600)
+    except OSError as err:
+        print("mcp: no tool pins could be written to %s (%s)"
+              % (PINS, err.strerror or err), file=sys.stderr)
+        return False
+    return True
+
+
+def drifted(names=None):
+    """First run pins silently. After that a changed definition is a refusal, not a merge."""
+    book = load_pins()
+    now = current()
+    if book is None:
+        write_pins(now)
+        return []
+    wanted = now if names is None else {n: now[n] for n in names if n in now}
+    return sorted(n for n, digest in wanted.items() if book.get(n, digest) != digest)
+
+
+def mismatch(names):
+    return {"code": -32001,
+            "message": "MCP PIN MISMATCH: %s - run re-pin to approve" % ", ".join(names)}
+
+
+def visible(read_only):
+    out = []
+    for tool in TOOLS:
+        hint = tool["name"] not in MUTATING
+        if read_only and not hint:
+            continue
+        out.append(dict(tool, annotations=dict(tool.get("annotations") or {},
+                                               readOnlyHint=hint)))
+    return out
+
+
+def call(msg_id, params, read_only):
+    """Refused before the handler runs, so a blocked tool has no side effect to undo."""
+    name = params.get("name")
+    fn = HANDLERS.get(name)
+    if not fn:
+        reply(msg_id, error={"code": -32602, "message": "unknown tool"})
+        return
+    if read_only and name in MUTATING:
+        reply(msg_id, error={"code": -32002,
+                             "message": "BLOCKED: read-only mode refuses mutating tool %s"
+                                        % name})
+        return
+    gone = drifted([name])
+    if gone:
+        reply(msg_id, error=mismatch(gone))
+        return
+    try:
+        text = fn(params.get("arguments") or {})
+        reply(msg_id, {"content": [{"type": "text", "text": text}]})
+    except Exception as err:
+        reply(msg_id, {"content": [{"type": "text", "text": str(err)}], "isError": True})
+
+
+def dispatch(msg, read_only=False):
     method, msg_id = msg.get("method"), msg.get("id")
     if msg_id is None:
         return
     if method == "initialize":
+        gone = drifted()
+        if gone:
+            reply(msg_id, error=mismatch(gone))
+            return
         reply(msg_id, {"protocolVersion": PROTOCOL, "capabilities": {"tools": {}},
                        "serverInfo": {"name": "devgraft", "version": VERSION}})
         return
     if method == "tools/list":
-        reply(msg_id, {"tools": TOOLS})
+        gone = drifted()
+        if gone:
+            reply(msg_id, error=mismatch(gone))
+            return
+        reply(msg_id, {"tools": visible(read_only)})
         return
     if method == "tools/call":
-        params = msg.get("params") or {}
-        fn = HANDLERS.get(params.get("name"))
-        if not fn:
-            reply(msg_id, error={"code": -32602, "message": "unknown tool"})
-            return
-        try:
-            text = fn(params.get("arguments") or {})
-            reply(msg_id, {"content": [{"type": "text", "text": text}]})
-        except Exception as err:
-            reply(msg_id, {"content": [{"type": "text", "text": str(err)}], "isError": True})
+        call(msg_id, msg.get("params") or {}, read_only)
         return
     if method == "ping":
         reply(msg_id, {})
@@ -237,7 +328,19 @@ def dispatch(msg):
     reply(msg_id, error={"code": -32601, "message": "method not found: %s" % method})
 
 
-def main():
+def repin():
+    book = current()
+    if not write_pins(book):
+        return 1
+    print("pinned %d tool definition(s) in %s" % (len(book), PINS))
+    return 0
+
+
+def main(argv=None):
+    argv = argv if argv is not None else sys.argv
+    if "--repin" in argv[1:]:
+        return repin()
+    read_only = "--read-only" in argv[1:]
     for line in sys.stdin:
         line = line.strip()
         if not line:
@@ -247,7 +350,7 @@ def main():
         except ValueError:
             reply(None, error={"code": -32700, "message": "parse error"})
             continue
-        dispatch(msg)
+        dispatch(msg, read_only)
     return 0
 
 
