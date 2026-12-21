@@ -37,6 +37,11 @@ TOOLS = [
      "inputSchema": {"type": "object",
                      "properties": {"paths": {"type": "array", "items": {"type": "string"}},
                                     "staged": {"type": "boolean"}}}},
+    {"name": "devgraft_read_blob",
+     "description": "Return the exact bytes of a tool output that was offloaded to disk, "
+                    "given the 12-character id from an [offloaded: ...] marker.",
+     "inputSchema": {"type": "object", "required": ["blob_id"],
+                     "properties": {"blob_id": {"type": "string"}}}},
     {"name": "devgraft_breaker",
      "description": "Count a failed strategy. A second identical failure is banned and triggers "
                     "a research pivot instead of a third guess (Pillar 7).",
@@ -111,6 +116,19 @@ def tool_guard(args):
     else:
         cmd += [str(p) for p in (args.get("paths") or [])]
     return run(cmd)
+
+
+def tool_read_blob(args):
+    """Reading is the whole point, so this one stays available in read-only mode."""
+    sys.path.insert(0, str(ROOT))
+    from devgraft import proxy
+    try:
+        return proxy.read_blob((args.get("blob_id") or "").strip())
+    except ValueError:
+        return ("blob_id must be exactly 12 hexadecimal characters, as printed in the "
+                "[offloaded: ...] marker")
+    except (FileNotFoundError, OSError) as err:
+        return "that blob is not on disk: %s" % (getattr(err, "strerror", None) or err)
 
 
 def tool_breaker(args):
@@ -197,7 +215,7 @@ def tool_save_state(args):
 
 HANDLERS = {"devgraft_rag_search": tool_rag_search, "devgraft_rag_refs": tool_rag_refs,
             "devgraft_guard": tool_guard, "devgraft_verify": tool_verify,
-            "devgraft_breaker": tool_breaker,
+            "devgraft_breaker": tool_breaker, "devgraft_read_blob": tool_read_blob,
             "devgraft_research": tool_research, "devgraft_doctor": tool_doctor,
             "devgraft_get_rules": tool_get_rules, "devgraft_save_state": tool_save_state,
             "devgraft_context_pack": tool_context_pack,

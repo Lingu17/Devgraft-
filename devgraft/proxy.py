@@ -1,6 +1,7 @@
 """Transparent proxy: inject the rules, compress context, redact secrets, route with fallback."""
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -24,6 +25,11 @@ LOG_LINES = 15
 # limit nobody set stays None, so nothing is enforced until someone asks for it.
 RUN = budget.Budget()
 MIN_MASK = 300
+KEEP_LAST = 2
+MIN_OFFLOAD = 800
+MIN_TABLE = 400
+MIN_ROWS = 5
+PREVIEW = 70
 MASK = "[masked: stale read of %s - file was edited later in this session]"
 EDIT_VERBS = ("edit", "write", "replace", "patch", "create_file", "str_replace", "apply_diff")
 PATH_RX = re.compile(r"\b[\w.-]+(?:/[\w.-]+)+\.[A-Za-z0-9]{1,6}\b")
@@ -206,6 +212,48 @@ def stabilize_prefix(payload):
     return out
 
 
+def blob_dir():
+    """Resolved per call, because a test points DEVGRAFT_HOME somewhere else at runtime."""
+    base = Path(os.environ.get("DEVGRAFT_HOME") or (Path.home() / ".devgraft"))
+    return base / "blobs"
+
+
+def store_blob(text):
+    """Returns the id, or None when the bytes could not be parked. Never raises upward.
+
+    An offload that silently loses the original would be worse than keeping the text, so
+    a failed write leaves the message exactly as it was.
+    """
+    name = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+    try:
+        here = blob_dir()
+        here.mkdir(parents=True, exist_ok=True)
+        target = here / ("%s.txt" % name)
+        if not target.exists():
+            target.write_text(text, encoding="utf-8")
+            if os.name == "posix":
+                os.chmod(str(target), 0o600)
+    except OSError:
+        return None
+    return name
+
+
+def read_blob(name):
+    """Strict 12 hex characters: anything else is not an id, whatever it looks like."""
+    if not re.fullmatch(r"[0-9a-f]{12}", str(name or "")):
+        raise ValueError("not a blob id: %r" % (name,))
+    target = blob_dir() / ("%s.txt" % name)
+    if not target.is_file():
+        raise FileNotFoundError("no blob %s" % name)
+    return target.read_text(encoding="utf-8")
+
+
+def preview_of(text):
+    first = (text or "").strip().splitlines()
+    line = first[0] if first else ""
+    return line[:PREVIEW].replace('"', "'")
+
+
 def flat(msg):
     body = msg.get("content")
     if isinstance(body, str):
@@ -277,6 +325,93 @@ def mask_stale_observations(messages):
             continue
         saved += len(flat(msg)) - len(MASK % rel)
         out.append(dict(msg, content=MASK % rel))
+    return out, saved
+
+
+def output_slots(messages):
+    return [i for i, m in enumerate(messages) if isinstance(m, dict) and is_output(m)]
+
+
+def offload_old_tool_outputs(messages, keep_last=KEEP_LAST, min_chars=MIN_OFFLOAD):
+    """Park old tool output on disk and leave a pointer the model can follow back.
+
+    The newest results are what the model is reasoning about, and a traceback is the
+    reason it is still working, so neither is touched. Everything older is recoverable
+    byte for byte rather than summarised, which is what makes this safe to do at all.
+    """
+    msgs = list(messages or [])
+    slots = output_slots(msgs)
+    spare = set(slots[-keep_last:]) if keep_last else set()
+    out, saved = [], 0
+    for idx, msg in enumerate(msgs):
+        body = flat(msg) if isinstance(msg, dict) else ""
+        if idx not in slots or idx in spare or len(body) < min_chars \
+                or TRACE.search(body) or body.startswith("[offloaded: "):
+            out.append(msg)
+            continue
+        name = store_blob(body)
+        if name is None:
+            out.append(msg)
+            continue
+        stub = ('[offloaded: %s (%d chars) - first line: "%s". '
+                'Call devgraft_read_blob("%s") for exact bytes.]'
+                % (name, len(body), preview_of(body), name))
+        saved += len(body) - len(stub)
+        out.append(dict(msg, content=stub))
+    return out, saved
+
+
+def uniform_rows(body):
+    """A JSON array of dicts that all carry the same keys, or nothing."""
+    try:
+        data = json.loads(body)
+    except (ValueError, TypeError):
+        return None, []
+    if not isinstance(data, list) or len(data) < MIN_ROWS:
+        return None, []
+    if not all(isinstance(row, dict) for row in data):
+        return None, []
+    keys = list(data[0].keys())
+    if not keys:
+        return None, []
+    for row in data:
+        if list(row.keys()) != keys:
+            return None, []
+    return keys, data
+
+
+def to_tsv(keys, rows):
+    """Tabs and newlines inside a value would forge a column, so they are escaped."""
+    lines = ["\t".join(keys)]
+    for row in rows:
+        lines.append("\t".join(cell(row[k]) for k in keys))
+    return "\n".join(lines)
+
+
+def cell(value):
+    text = value if isinstance(value, str) else json.dumps(value, separators=(",", ":"))
+    return text.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n")
+
+
+def compact_json_tool_outputs(messages):
+    """The same keys repeated on every row are the payload; the values are the data."""
+    msgs = list(messages or [])
+    out, saved = [], 0
+    for idx, msg in enumerate(msgs):
+        body = flat(msg) if isinstance(msg, dict) else ""
+        if idx not in set(output_slots(msgs)) or len(body) <= MIN_TABLE:
+            out.append(msg)
+            continue
+        keys, rows = uniform_rows(body.strip())
+        if not keys:
+            out.append(msg)
+            continue
+        table = to_tsv(keys, rows)
+        if len(table) >= len(body):
+            out.append(msg)
+            continue
+        saved += len(body) - len(table)
+        out.append(dict(msg, content=table))
     return out, saved
 
 
@@ -398,8 +533,9 @@ def relay(payload, inbound):
     saved = 0
     if rails.get("code_diet"):
         msgs, saved = mask_stale_observations(msgs)
-        msgs, shrunk = compress(msgs)
-        saved += shrunk
+        for pass_fn in (compact_json_tool_outputs, offload_old_tool_outputs, compress):
+            msgs, shrunk = pass_fn(msgs)
+            saved += shrunk
     payload = stabilize_prefix(dict(payload, messages=inject(msgs, rails)))
     blocked = 0
     if rails.get("redact"):

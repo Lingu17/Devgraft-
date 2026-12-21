@@ -54,6 +54,28 @@ def untracked(wt):
     return [rel for rel in text.split("\0") if rel] if code == 0 else []
 
 
+def blast(wt, limits):
+    """Measured after the command, because the size of a change is not knowable before it."""
+    names = changed(wt)
+    if limits.get("files") is not None and len(names) > limits["files"]:
+        return "files", len(names), limits["files"]
+    if limits.get("lines") is None:
+        return None, 0, 0
+    code, patch = git(["diff", "--numstat", "HEAD"], wt)
+    total = 0
+    for row in (patch or "").splitlines():
+        parts = row.split("\t")
+        if len(parts) >= 2:
+            total += sum(int(n) for n in parts[:2] if n.isdigit())
+    for rel in untracked(wt):
+        here = Path(wt) / rel
+        if here.is_file():
+            total += len(here.read_text(encoding="utf-8", errors="replace").splitlines())
+    if total > limits["lines"]:
+        return "lines", total, limits["lines"]
+    return None, 0, 0
+
+
 def changed(wt):
     """Everything the command touched: edits to tracked files plus any new ones."""
     code, names = git(["diff", "--name-only", "HEAD"], wt)
@@ -96,6 +118,19 @@ def stamp(root):
     return done.returncode
 
 
+def strip_pairs(args, flags):
+    out, skip = [], False
+    for item in args:
+        if skip:
+            skip = False
+            continue
+        if item in flags:
+            skip = True
+            continue
+        out.append(item)
+    return out
+
+
 def timed(cmd, wt, money):
     """A deadline that only reports afterwards is not a deadline: the command is killed.
 
@@ -132,7 +167,19 @@ def reap(child, group):
         print("tx: the command did not die within 5s of being killed", file=sys.stderr)
 
 
-def attempt(root, cmd, wt, allow=False, caps=None):
+def too_big(root, wt, limits):
+    """A change nobody can review is a change nobody did review."""
+    kind, actual, cap = blast(wt, limits)
+    if not kind:
+        return False
+    print("BLAST RADIUS EXCEEDED (%s): %d > %d" % (kind, actual, cap))
+    print("    FIX: split the change into smaller scoped commits or pass --max-%s <N>" % kind)
+    print("tx: main tree untouched.")
+    audit.log_event("tx", root, "blast-radius-exceeded", "%s %d > %d" % (kind, actual, cap))
+    return True
+
+
+def attempt(root, cmd, wt, allow=False, caps=None, limits=None):
     code, text = git(["worktree", "add", "--detach", str(wt), "HEAD"], root)
     if code != 0:
         print("tx: could not create a worktree:\n%s" % text.strip(), file=sys.stderr)
@@ -150,6 +197,8 @@ def attempt(root, cmd, wt, allow=False, caps=None):
         print("tx: the command failed (exit %d). Main tree untouched." % done.returncode)
         audit.log_event("tx", root, "command-failed", "exit %d" % done.returncode)
         return done.returncode
+    if too_big(root, wt, limits or {}):
+        return 1
     hits = protect.offenders(changed(wt))
     if hits and not (allow or protect.allowed()):
         protect.report(hits)
@@ -172,6 +221,13 @@ def main(argv):
     args = argv[1:]
     allow = "--allow-dirty" in args
     guarded = "--allow-protected" in args
+    limits = {}
+    for flag, key in (("--max-files", "files"), ("--max-lines", "lines")):
+        if flag in args:
+            spot = args.index(flag)
+            if spot + 1 < len(args):
+                limits[key] = int(args[spot + 1])
+    args = strip_pairs(args, ("--max-files", "--max-lines"))
     caps = budget.from_args(args)
     if caps.pop("tokens", None) is not None:
         print("tx: --max-tokens applies to the proxy, not to a command run here",
@@ -182,7 +238,8 @@ def main(argv):
         args = args[1:]
     if not args:
         print("usage: tx.py [--allow-dirty] [--allow-protected] [--max-steps N] "
-          "[--max-seconds S] [--max-tokens T] -- <command...>", file=sys.stderr)
+          "[--max-seconds S] [--max-files N] [--max-lines N] -- <command...>",
+          file=sys.stderr)
         return 1
     root = Path.cwd().resolve()
     if not inside(root):
@@ -196,7 +253,7 @@ def main(argv):
     wt = tempfile.mkdtemp(prefix="devgraft_tx_")
     shutil.rmtree(wt, ignore_errors=True)      # git wants to create the directory itself
     try:
-        code = attempt(root, args, wt, guarded, caps)
+        code = attempt(root, args, wt, guarded, caps, limits)
     finally:
         teardown(root, wt)
     return stamp(root) if code == 0 else code

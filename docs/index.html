@@ -747,7 +747,7 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
       <div class="step"><b>Step 6</b><h3>Return</h3><p>The reply comes back unchanged, and the full log stays on disk, cited by path.</p></div>
     </div>
     <h3 class="sub-h">Gates before a change lands</h3>
-    <p class="sub">Six places an unproven edit is stopped, none of which needs you to remember
+    <p class="sub">Nine places an unproven edit is stopped, none of which needs you to remember
       to run anything.</p>
     <div class="path gates">
       <div class="gate"><b>Pre-commit</b><h3>Nothing uncovered gets in</h3><p>One install puts the
@@ -767,6 +767,18 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
         out of your project, and the handful of calls that turn input into running code, are
         reported by reading the syntax rather than matching text, so a rule list that merely names
         one of them is not mistaken for using it.</p></div>
+      <div class="gate"><b>Blast radius</b><h3>A change you can still review</h3><p>Cap how many
+        files or lines one run may touch. Go over and the whole thing rolls back rather than
+        landing, because a change nobody can read through is a change nobody actually reviewed.
+        Off until you set a number.</p></div>
+      <div class="gate"><b>Quarantine</b><h3>Text from elsewhere stays text</h3><p>Issue bodies,
+        web pages and logs get fenced before an agent reads them, with invisible characters
+        removed and sentences aimed at the reader flagged. Anything trying to close the fence
+        early is defanged, so input cannot step outside it.</p></div>
+      <div class="gate"><b>Self-check</b><h3>The checkers get checked</h3><p>A rule that quietly
+        stops catching things looks exactly like a clean project. A set of offline fixtures runs
+        every checker against known-bad and known-good input in under a second, so a gate that
+        has gone blind says so.</p></div>
       <div class="gate"><b>Two strikes</b><h3>The third guess never happens</h3><p>A failure is
         recorded against the strategy that caused it, not the wording of the message. The same
         approach failing twice is banned and the work pivots to gathering evidence instead. The

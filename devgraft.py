@@ -338,6 +338,10 @@ def cmd_run(args):
     return script("trim_cmd.py", *rest)
 
 
+def cmd_eval(args):
+    return script("eval_harness.py")
+
+
 def cmd_pin(args):
     server = ROOT / "mcp" / "server.py"
     if not server.exists():
@@ -519,6 +523,7 @@ def add_guard(sub):
 
 
 def add_pin(sub):
+    sub.add_parser("eval", help="run the offline fixtures against the checkers")
     pn = sub.add_parser("pin", help="re-pin the MCP tool definitions after a deliberate change")
     pn.add_argument("--refresh", action="store_true")
 
@@ -593,8 +598,8 @@ def main(argv=None):
         return cmd_breaker(args)
     if args.cmd == "tx":
         return cmd_tx(args)
-    if args.cmd == "pin":
-        return cmd_pin(args)
+    if args.cmd in ("pin", "eval"):
+        return cmd_pin(args) if args.cmd == "pin" else cmd_eval(args)
 
     if args.cmd == "research":
         return cmd_research(args)
