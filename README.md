@@ -716,7 +716,10 @@ steps when the network is unavailable. A different error class starts its own co
 `breaker.py clear --cmd "npm test"` forgives a strategy once it has been corrected. Keeping the count
 in a file rather than in the conversation is the point: the ban survives a compaction, a new session,
 or an agent that has forgotten it already tried. A ledger that cannot be read is reported rather than
-reset, because a silent reset forgets every ban it held.
+reset, because a silent reset forgets every ban it held. One that cannot be opened at all, because
+`DEVGRAFT_HOME` points somewhere that is not a directory, stops the command in one line for the same
+reason: without a ledger no ban survives, and counting to one in memory forever would let a banned
+strategy run again.
 
 `devgraft hook install` puts all three gates in front of every commit: the guard on staged files,
 the signature oracle, and the verification stamp. A commit made after the pass it would be citing is

@@ -64,7 +64,13 @@ def scope_of(cmd, where):
 
 def connect():
     """A corrupt ledger is reported, never worked around: a silent reset forgets the ban."""
-    HOME.mkdir(parents=True, exist_ok=True)
+    try:
+        HOME.mkdir(parents=True, exist_ok=True)
+    except OSError as err:
+        # No ledger means no ban survives, so this fails loudly rather than counting to one
+        # forever in memory and letting a banned strategy run again.
+        raise SystemExit("breaker: no strike ledger could be opened at %s (%s)"
+                         % (DB, err.strerror or err))
     fresh = not DB.exists()
     try:
         cx = sqlite3.connect(str(DB))

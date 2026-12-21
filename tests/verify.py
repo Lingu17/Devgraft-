@@ -1958,6 +1958,26 @@ def breaker_prunes(r, script, home, env):
     shutil.rmtree(live, ignore_errors=True)
 
 
+def breaker_unwritable(r):
+    """No ledger means no ban survives, so it must fail loudly rather than count in the air."""
+    script = os.path.join(ROOT, "scripts", "breaker.py")
+    holder = os.path.realpath(tempfile.mkdtemp(prefix="dg-bholder-"))
+    write_file(holder, "blocker", "not a directory\n")
+    env = {"DEVGRAFT_HOME": os.path.join(holder, "blocker", "sub"), "DEVGRAFT_OFFLINE": "1"}
+    for action in (["record", "--cmd", "c", "--error", "ValueError: v"], ["status"],
+                   ["clear", "--cmd", "c"]):
+        done = run([sys.executable, script] + action, cwd=ROOT, env=env)
+        out = (done.stdout or "") + (done.stderr or "")
+        name = action[0]
+        r.check(done.returncode != 0, "breaker: %s exited 0 with no ledger" % name)
+        r.check("no strike ledger could be opened" in out,
+                "breaker: %s did not explain the missing ledger" % name)
+        r.check("blocker" in out, "breaker: %s did not name the path" % name)
+        r.check("Traceback" not in out, "breaker: %s raised a traceback" % name)
+        r.check("STRIKE" not in out, "breaker: %s counted a strike it could not store" % name)
+    shutil.rmtree(holder, ignore_errors=True)
+
+
 def breaker_corrupt(r):
     """A ledger that cannot be read is reported: a silent reset would forget every ban."""
     script = os.path.join(ROOT, "scripts", "breaker.py")
@@ -4290,8 +4310,8 @@ def edge_audit(r):
            lambda: tx_gates(r))
     r.link("circuit breaker", "a second identical failure bans the strategy and pivots",
            lambda: breaker_strikes(r))
-    r.link("breaker ledger", "a corrupt strike ledger is reported, never reset",
-           lambda: breaker_corrupt(r))
+    r.link("breaker ledger", "a corrupt or unreachable strike ledger is reported, never reset",
+           lambda: (breaker_corrupt(r), breaker_unwritable(r)))
     r.link("live endpoint", "one url across the site, the registry and the bundle",
            lambda: endpoint(r))
     r.link("directory files", "server.json, privacy, terms and wrangler", lambda: policies(r))
