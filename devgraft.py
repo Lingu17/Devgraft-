@@ -103,10 +103,11 @@ def save_cfg(cfg):
 
 
 def ollama_up():
+    """Not running, refusing, or unreachable all mean the same thing to the caller."""
     try:
         with urllib.request.urlopen(OLLAMA + "/api/tags", timeout=2) as res:
             return res.status == 200
-    except Exception:
+    except (OSError, ValueError):              # devgraft: allow-fallback
         return False
 
 
@@ -338,6 +339,11 @@ def cmd_run(args):
     return script("trim_cmd.py", *rest)
 
 
+def cmd_init(args):
+    rest = ["--app", args.app, "--dest", args.dest]
+    return script("init_project.py", *(rest + (["--dry-run"] if args.dry_run else [])))
+
+
 def cmd_lessons(args):
     return script("failure_memory.py", *(args.paths or []))
 
@@ -526,6 +532,21 @@ def add_guard(sub):
     g.add_argument("--staged", action="store_true")
 
 
+def add_extras(sub):
+    add_pin(sub)
+    add_init(sub)
+
+
+def add_init(sub):
+    it = sub.add_parser("init", help="point your agents at this repository")
+    it.add_argument("--app", default="all",
+                    choices=["all", "ci", "claude", "cursor", "gemini", "codex", "copilot",
+                             "windsurf", "cline", "roo", "aider"])
+    it.add_argument("--dry-run", action="store_true")
+    it.add_argument("--dest", default=".")
+    it.add_argument("--shadow", action="store_true", default=True)
+
+
 def add_pin(sub):
     sub.add_parser("eval", help="run the offline fixtures against the checkers")
     ls = sub.add_parser("lessons", help="what went wrong here before")
@@ -538,6 +559,9 @@ def add_tx(sub):
     x = sub.add_parser("tx", help="run a command in a worktree, keep it only if gates pass")
     x.add_argument("--allow-dirty", action="store_true")
     x.add_argument("command", nargs=argparse.REMAINDER)
+
+
+EXTRA = {}
 
 
 def build_parser():
@@ -560,7 +584,7 @@ def build_parser():
     add_guard(sub)
     add_breaker(sub)
     add_tx(sub)
-    add_pin(sub)
+    add_extras(sub)
     v = sub.add_parser("verify", help="guard, then run the test suite twice")
     v.add_argument("--dest", default="")
     rs = sub.add_parser("research", help="gather evidence before acting")
@@ -580,6 +604,9 @@ def build_parser():
     sub.add_parser("status", help="show the active provider")
     sub.add_parser("help", help="show this help")
     return ap
+
+
+EXTRA.update({"pin": cmd_pin, "eval": cmd_eval, "lessons": cmd_lessons, "init": cmd_init})
 
 
 def main(argv=None):
@@ -604,8 +631,8 @@ def main(argv=None):
         return cmd_breaker(args)
     if args.cmd == "tx":
         return cmd_tx(args)
-    if args.cmd in ("pin", "eval", "lessons"):
-        return {"pin": cmd_pin, "eval": cmd_eval, "lessons": cmd_lessons}[args.cmd](args)
+    if args.cmd in EXTRA:
+        return EXTRA[args.cmd](args)
 
     if args.cmd == "research":
         return cmd_research(args)

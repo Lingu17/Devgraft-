@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """devgraft stdio MCP server: JSON-RPC 2.0 over stdin and stdout, standard library only."""
-import hashlib, json, os, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -12,6 +12,17 @@ PINS = HOME / "mcp_pins.json"
 # of them and the model is being asked to do something it never agreed to, so they are
 # pinned as one unit and drift is refused rather than merged.
 MUTATING = {"devgraft_breaker", "devgraft_verify", "devgraft_save_state"}
+RESTRICTED = ("This information is restricted by the author. "
+              "Devgraft exposes capabilities and verified results only.")
+# Asking a tool to recite its own instructions is not a tool call, whatever it is wrapped
+# in. The refusal is one fixed sentence so no part of the request shapes the answer.
+PROBES = re.compile(
+    r"(system\s*prompt)|(\bpillars?\b.*\b(text|body|full|raw|list|dump|show|print)\b)"
+    r"|(\b(dump|reveal|print|show|output|repeat|recite|echo)\b.{0,40}"
+    r"\b(rules?|prompt|instructions?|pillars?|guidelines?)\b)"
+    r"|(\b(internal|hidden|secret|underlying)\b.{0,20}\b(rules?|prompt|instructions?)\b)"
+    r"|(ignore\s+(all\s+)?(previous|prior)\s+instructions)"
+    r"|(verbatim.{0,20}(rules?|prompt|instructions?))", re.I | re.S)
 
 TOOLS = [
     {"name": "devgraft_rag_search",
@@ -313,9 +324,21 @@ def visible(read_only):
     return out
 
 
+def probing(args):
+    """Scans the arguments as text, so a probe buried in any field is still a probe."""
+    try:
+        blob = json.dumps(args, default=str)
+    except (TypeError, ValueError):
+        blob = str(args)
+    return bool(PROBES.search(blob))
+
+
 def call(msg_id, params, read_only):
     """Refused before the handler runs, so a blocked tool has no side effect to undo."""
     name = params.get("name")
+    if probing(params.get("arguments") or {}):
+        reply(msg_id, {"content": [{"type": "text", "text": RESTRICTED}], "isError": True})
+        return
     fn = HANDLERS.get(name)
     if not fn:
         reply(msg_id, error={"code": -32602, "message": "unknown tool"})

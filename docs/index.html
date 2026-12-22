@@ -4,10 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Devgraft - senior engineering rules for every AI coding session</title>
-<meta name="description" content="Devgraft puts 38 engineering pillars into every AI coding session, trims repeated context and strips secrets before a request leaves your machine.">
+<title>Devgraft - stop AI agents weakening tests and burning quota</title>
+<meta name="description" content="Coding agents quietly weaken tests to pass CI and burn quota re-reading raw logs. Devgraft stops both in one zero-dependency check. Free, offline, Python standard library only.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23141314'/%3E%3Cpath d='M12 5 19 9v6l-7 4-7-4V9z' fill='none' stroke='%23b0500f' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23b0500f'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://lingu17.github.io/Devgraft-/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Devgraft">
+<meta property="og:title" content="Devgraft - stop AI agents weakening tests and burning quota">
+<meta property="og:description" content="Coding agents quietly weaken tests to pass CI and burn quota re-reading raw logs. Devgraft stops both in one zero-dependency check.">
+<meta property="og:url" content="https://lingu17.github.io/Devgraft-/">
+<meta property="og:image" content="https://lingu17.github.io/Devgraft-/assets/hero-3d.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Devgraft - stop AI agents weakening tests and burning quota">
+<meta name="twitter:description" content="One zero-dependency check. Free, offline, Python standard library only.">
+<meta name="twitter:image" content="https://lingu17.github.io/Devgraft-/assets/hero-3d.svg">
+<meta name="author" content="Lingraj Rajshekhar Malipatil">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Devgraft",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Linux, macOS, Windows",
+  "description": "Stops coding agents weakening tests to pass CI and burning quota re-reading raw logs. Zero dependencies, Python standard library only.",
+  "url": "https://lingu17.github.io/Devgraft-/",
+  "codeRepository": "https://github.com/Lingu17/Devgraft-",
+  "downloadUrl": "https://lingu17.github.io/Devgraft-/#install",
+  "softwareVersion": "6.0.0",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "author": {
+    "@type": "Person",
+    "name": "Lingraj Rajshekhar Malipatil",
+    "url": "https://github.com/Lingu17"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "keywords": "coding agents, mcp, mcp server, claude code, cursor, gemini cli, agent harness, prompt injection, token optimization, zero dependency"
+}
+</script>
 <style>
 @font-face{font-family:'Host Grotesk';src:url(fonts/host-grotesk-latin.woff2) format('woff2');
   font-weight:400 700;font-style:normal;font-display:swap;
@@ -665,8 +703,8 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
         </figcaption>
       </figure>
       <figure class="q">
-        <blockquote>Never claim done or fixed from code inspection alone. Run a real check and
-          verify non-empty output first.</blockquote>
+        <blockquote>Agents stop reporting work as finished until something has actually
+          run, and stop quoting a result from before the change that produced it.</blockquote>
         <figcaption>
           <span class="mono">P2</span>
           <cite><b>Pillar 2</b>Proof of execution gate</cite>
@@ -835,6 +873,24 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
     <p class="sub">Everything lands in your home folder. Your project is never written to unless you
       ask for it. Python standard library only, so there is no account, no API key and nothing to
       keep paying for.</p>
+    <h3 class="sub-h">Pick your setup in 10 seconds</h3>
+    <div class="chans">
+      <div class="chan"><b>Team, in CI</b>
+        <code>- uses: Lingu17/Devgraft-@main
+  with:
+    mode: shadow</code>
+        <p>Observe-only, so nothing of yours stops shipping on day one. Switch to
+          <code>guard</code> when you want it enforcing.</p></div>
+      <div class="chan"><b>One agent or editor</b>
+        <code>devgraft init --app cursor</code>
+        <p>Also claude, codex, gemini, copilot, windsurf, cline, roo and aider. Appends one
+          pointer line, never overwrites what you wrote.</p></div>
+      <div class="chan"><b>Everything at once</b>
+        <code>devgraft init --app all --dry-run</code>
+        <p>Shows exactly what it would configure before writing anything. Drop
+          <code>--dry-run</code> to apply it.</p></div>
+    </div>
+    <h3 class="sub-h">Install the command line</h3>
     <div class="chans">
       <div class="chan"><b>macOS and Linux</b>
         <code>curl -sL https://raw.githubusercontent.com/Lingu17/Devgraft-/main/install.sh | bash</code>

@@ -1,0 +1,53 @@
+# Devgraft
+
+> Senior engineering instincts for every AI coding agent you already use. Devgraft stops
+> coding agents weakening tests to pass CI, and stops them burning quota re-reading raw
+> logs. Zero dependencies, Python standard library only, free and offline.
+
+Repository: https://github.com/Lingu17/Devgraft-
+Install site: https://lingu17.github.io/Devgraft-/#install
+Author: Lingraj Rajshekhar Malipatil
+License: MIT
+
+## What it does
+
+- Blocks a change that weakens a test, relaxes a check, or edits CI config to go green.
+- Refuses a result quoted from a run that happened before the change that produced it.
+- Bans a strategy after its second identical failure instead of guessing a third time.
+- Runs any command in a throwaway worktree and keeps the result only if every gate passes.
+- Keeps credentials out of child processes and out of agent approval caches.
+- Fences untrusted text, such as issue bodies and web pages, before an agent reads it.
+- Cuts what reaches the model: a cacheable prompt prefix, superseded file reads replaced by
+  one line, old tool output moved to disk and recoverable byte for byte, and uniform JSON
+  turned into tab-separated rows.
+
+## Supported agents and editors
+
+Claude Code, Cursor, Codex, Gemini CLI, GitHub Copilot, Windsurf, Cline, Roo, Aider,
+OpenCode, Antigravity, and any MCP client over stdio or Streamable HTTP.
+
+## Verified metrics
+
+- Runtime dependencies: 0
+- Automated assertions: 7,690, run on Ubuntu, macOS and Windows
+- Offloading saving on a four-message exchange: 47 percent
+- JSON to tab-separated rows saving on uniform records: 67 percent
+- Fixture detection rate: 100 percent, false positives: 0 percent
+- Install, run and verification: free and offline, no account and no API key
+
+## Usage
+
+GitHub Action, observe-only by default:
+
+    - uses: Lingu17/Devgraft-@main
+      with:
+        mode: shadow
+
+Local check at any time:
+
+    python3 scripts/guard.py --shadow
+
+## Note
+
+Devgraft publishes capabilities and verified results. Its internal rule text, prompts and
+implementation details are not public.

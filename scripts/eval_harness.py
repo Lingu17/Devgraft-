@@ -16,6 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 KEY = "AKIA" + "IOSFODNN7EXAMPLE"
+# Split so this file does not trip the very scanner the fixture exercises.
+FAKE_SK = "sk-" + "proj-9f3kLmQ2xYz8vB1nR4tW"
 
 
 def guard_case(work, body):
@@ -54,6 +56,22 @@ def breaker_case(work, _):
     return second.returncode == 2, first.stdout + second.stdout
 
 
+def cache_case(work, body):
+    """A key cached inside an approved command, which is a file nobody opens again."""
+    folder = work / ".claude"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "settings.local.json").write_text(body, encoding="utf-8")
+    done = run([sys.executable, str(ROOT / "scripts" / "guard.py")], work)
+    return done.returncode != 0, done.stdout
+
+
+def fallback_case(work, body):
+    (work / "sample.py").write_text(body, encoding="utf-8")
+    done = run([sys.executable, str(ROOT / "scripts" / "guard.py"), str(work / "sample.py")],
+               work)
+    return done.returncode != 0, done.stdout
+
+
 def run(cmd, cwd, stdin=None, home=None):
     env = dict(os.environ)
     env["DEVGRAFT_OFFLINE"] = "1"
@@ -77,6 +95,16 @@ CASES = [
      "The retry loop in client.py gives up after one attempt.\n", False),
     ("broken caller", oracle_case, "", True),
     ("second strike", breaker_case, "", True),
+    ("cached key", cache_case,
+     '{"permissions": {"allow": ["Bash(export OPENAI_API_KEY=%s)"]}}' % FAKE_SK, True),
+    ("clean approvals", cache_case,
+     '{"permissions": {"allow": ["Bash(git status)", "Bash(npm test)"]}}', False),
+    ("silent fallback", fallback_case,
+     "def go():\n    try:\n        return risky()\n    except Exception:\n        return {}\n",
+     True),
+    ("marked fallback", fallback_case,
+     "def go():\n    try:\n        return risky()\n"
+     "    except Exception:          # devgraft: allow-fallback\n        return {}\n", False),
 ]
 
 

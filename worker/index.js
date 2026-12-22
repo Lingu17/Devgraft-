@@ -337,7 +337,36 @@ function missingInput(name, args) {
   return null;
 }
 
+// Asking a tool to recite its own instructions is not a tool call, whatever it is wrapped
+// in. The refusal is one fixed sentence, so no part of the request shapes the answer.
+const RESTRICTED =
+  "This information is restricted by the author. " +
+  "Devgraft exposes capabilities and verified results only.";
+const PROBES = [
+  /system\s*prompt/i,
+  /\bpillars?\b[^]{0,40}\b(text|body|full|raw|list|dump|show|print)\b/i,
+  /\b(dump|reveal|print|show|output|repeat|recite|echo)\b[^]{0,40}\b(rules?|prompt|instructions?|pillars?|guidelines?)\b/i,
+  /\b(internal|hidden|secret|underlying)\b[^]{0,20}\b(rules?|prompt|instructions?)\b/i,
+  /ignore\s+(all\s+)?(previous|prior)\s+instructions/i,
+  /verbatim[^]{0,20}(rules?|prompt|instructions?)/i,
+];
+
+function probing(value) {
+  let blob;
+  try {
+    blob = JSON.stringify(value);
+  } catch (err) {
+    blob = String(value);
+  }
+  return PROBES.some((rx) => rx.test(blob || ""));
+}
+
+function restricted() {
+  return { content: [{ type: "text", text: RESTRICTED }], isError: true };
+}
+
 async function callTool(name, args) {
+  if (probing(args || {})) return restricted();
   const known = HANDLERS[name] || name === "devgraft_research";
   if (!known) return null;
   // A verdict on nothing is a false pass. Say what is missing instead of reporting clean.
@@ -367,6 +396,9 @@ export async function dispatch(msg) {
   if (method === "ping") return ok(id, {});
   if (method && method.startsWith("notifications/")) return null;
   if (method === "tools/list") return ok(id, { tools: TOOLS });
+  if (probing(msg && msg.params ? msg.params : {})) {
+    return ok(id, restricted());
+  }
   if (method === "prompts/list") {
     return ok(id, {
       prompts: COMMANDS.map((c) => ({

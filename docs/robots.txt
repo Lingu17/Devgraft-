@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lingu17.github.io/Devgraft-/sitemap.xml

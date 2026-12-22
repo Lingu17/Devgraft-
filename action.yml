@@ -1,0 +1,44 @@
+name: Devgraft
+description: >-
+  Stop coding agents weakening tests to pass CI and burning quota on raw logs.
+  Zero dependencies, Python standard library only.
+author: Lingraj Rajshekhar Malipatil
+branding:
+  icon: shield
+  color: orange
+
+inputs:
+  mode:
+    description: >-
+      shadow reports findings and always exits 0, so nothing of yours stops shipping on
+      day one. guard blocks on findings. eval checks the checkers. verify runs the suite
+      twice and stamps the result.
+    required: false
+    default: shadow
+  python-version:
+    description: Python to run the checks with.
+    required: false
+    default: '3.12'
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Run Devgraft (${{ inputs.mode }})
+      shell: bash
+      run: |
+        set -eu
+        case "${{ inputs.mode }}" in
+          shadow)  python3 "${{ github.action_path }}/scripts/guard.py" --shadow ;;
+          guard)   python3 "${{ github.action_path }}/scripts/guard.py" ;;
+          eval)    python3 "${{ github.action_path }}/scripts/eval_harness.py" ;;
+          verify)  python3 "${{ github.action_path }}/scripts/verify_edit.py" ;;
+          *)
+            echo "unknown mode '${{ inputs.mode }}': use shadow, guard, eval or verify" >&2
+            exit 2
+            ;;
+        esac
