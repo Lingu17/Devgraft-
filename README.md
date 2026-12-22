@@ -535,7 +535,9 @@ of them collide:
 | Research before the third guess | a third guess instead of two real sources |
 | Senior fingerprint & code diet | banner comments, dead stubs, bloated functions |
 
-The rules themselves stay in `AGENTS.md` in your own checkout. They are not published here.
+The rules themselves stay in `AGENTS.md` in your own checkout. Their text, the prompts
+and the scoring heuristics behind them are restricted by the author, Lingraj Rajshekhar
+Malipatil, and are not published here.
 
 Full text lives in `AGENTS.md`, which is capped at 78 lines so it costs almost nothing per request.
 v6.0 carries always-on pillars plus 19 on-demand commands.
