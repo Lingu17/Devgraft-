@@ -3482,7 +3482,8 @@ def init_dry_run(r, script):
     for app in ("claude", "cursor", "gemini", "codex", "copilot", "windsurf", "cline",
                 "roo", "aider", "ci"):
         r.check(app in out, "init: %s is missing from the checklist" % app)
-    r.check(".github/workflows/devgraft.yml" in out, "init: the CI target was not listed")
+    r.check(".github/workflows/devgraft.yml" in out,
+            "init: the CI target was not listed with forward slashes")
     written = [p for p in os.listdir(work) if p != "CLAUDE.md"]
     r.check(not written, "init: the dry run wrote %s" % written)
     r.check(read(os.path.join(work, "CLAUDE.md")).count("devgraft") == 0,

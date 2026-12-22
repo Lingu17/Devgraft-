@@ -88,10 +88,11 @@ def write_pointer(root, name):
 
 
 def report(rows, dry):
+    """Paths are shown with forward slashes so the checklist reads alike everywhere."""
     head = "would configure" if dry else "configuring"
     print("devgraft init: %s %d target(s)" % (head, len(rows)))
     for name, path, action in rows:
-        print("  %-9s %-44s %s" % (name, path, action))
+        print("  %-9s %-44s %s" % (name, str(path).replace("\\", "/"), action))
 
 
 def finish(root):
