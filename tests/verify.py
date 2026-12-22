@@ -185,10 +185,11 @@ WEB_MODES = ["/prompt", "/trim", "/human", "/review"]
 WEB_DEMOS = ["Pick your tool", "Install devgraft", "Start the gateway", "devgraft doctor"]
 WEB_AGENTS = ["Gemini CLI", "Claude Code", "Cursor", "GitHub Copilot", "Windsurf", "Cline",
               "Roo Code", "Codex", "Aider"]
-WEB_HOSTS = {"cdnjs.cloudflare.com", "generativelanguage.googleapis.com", "api.groq.com",
+WEB_HOSTS = {"cdnjs.cloudflare.com", "cdn.jsdelivr.net", "generativelanguage.googleapis.com", "api.groq.com",
              "raw.githubusercontent.com", "github.com", "claude.ai", "chatgpt.com",
              "gemini.google.com", "emergent.sh", "lovable.dev", "bolt.new", "replit.com",
              "v0.dev", "opencode.ai", "cursor.com", "trae.ai", "zed.dev"}
+THREE_SRC = "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
 REPO_URL = "https://github.com/Lingu17/Devgraft-"
 PAGES_URL = "https://lingu17.github.io/Devgraft-/"
 URL_TOKEN = re.compile(r"https://([a-z0-9.-]+)")
@@ -342,18 +343,30 @@ def static_audit(r):
     r.mark("Static, frontmatter and token audit", t, f)
 
 
+def rule_index_hidden(r):
+    """The rule index is internal: nothing public numbers the rules or counts them."""
+    leak = re.compile(r"Pillars?\s*\d+|\b%d\s+(?:pillars|always-on|rules)|>%d<"
+                      % (PILLARS, PILLARS))
+    for rel in ("docs/index.html", "README.md", "docs/llms.txt"):
+        found = leak.findall(read(os.path.join(ROOT, *rel.split("/"))))
+        r.check(not found, "%s: publishes the rule index %s" % (rel, found[:1]))
+
+
 def static_docs(r, agents):
     readme = read(os.path.join(ROOT, "README.md"))
     for key in ["Created by Lingraj", "VERIFICATION_REPORT.md", "Codex", "Aider", "Windsurf",
                 "Cline", "Roo", "Copilot", "Cursor", "Gemini", "session bootloader"]:
         r.check(key in readme, "README.md missing %s" % key)
+    # Rule titles are internal. The README names outcomes and bands, never the rules.
     for i in range(1, PILLARS + 1):
-        r.check("Pillar %d" % i in readme, "README.md missing pillar %d" % i)
+        r.check("Pillar %d" % i not in readme,
+                "README.md: the numbered rule index is published (pillar %d)" % i)
+    rule_index_hidden(r)
     for c in COMMANDS:
         r.check(c in readme, "README.md missing %s" % c)
-    for key in ["Untrusted-Text Quarantine", "Secret Redaction", "ONCALL_NOTE",
-                "Staff Engineer Review Gate", "57", "19 on-demand commands", "Anti-Drift",
-                "Additive Migration Guard", "Human Document Craft Mode"]:
+    # Rule names moved out of the README with the numbered index. What stays is the
+    # user-facing surface: the artefacts it writes and the commands you can run.
+    for key in ["ONCALL_NOTE", "19 on-demand commands", "Human Document Craft Mode"]:
         r.check(key in readme, "README.md missing v2 key %s" % key)
     lic = read(os.path.join(ROOT, "LICENSE"))
     r.check("MIT License" in lic, "LICENSE not MIT")
@@ -499,6 +512,8 @@ def web_markup(r, text):
 
 def web_offline(r, text):
     """A page that teaches a loopback tool must not depend on a cdn to render."""
+    # Three.js is the one allowed remote module, loaded by dynamic import with a 2D
+    # fallback. Everything else on the page still has to render with no network at all.
     r.check("<script src=" not in text, "web: pulls a remote script")
     for host in ("fonts.googleapis.com", "fonts.gstatic.com"):
         r.check(host not in text, "web: still fetches a font from %s" % host)
@@ -510,11 +525,12 @@ def web_offline(r, text):
         r.check(os.path.isfile(os.path.join(ROOT, "docs", "fonts", lic)),
                 "docs/fonts/%s: open font licence not shipped" % lic)
     r.check("cdnjs" not in text and "unpkg" not in text, "web: cdn reference remains")
-    r.check("three.min.js" not in text, "web: the 3d engine was not removed")
+    r.check(text.count("cdn.jsdelivr.net") == 1,
+            "web: more than one cdn module is fetched")
     allowed = tuple([REPO_URL, PS_INSTALL.split(" ")[-1].rsplit("/", 1)[0], PAGES_URL,
                      "https://devgraft.lingrajmalipatil1.workers.dev",
                      "https://static.modelcontextprotocol.io",
-                     "https://github.com/Lingu17", "https://schema.org",
+                     "https://github.com/Lingu17", "https://schema.org", THREE_SRC,
                      "https://opensource.org", "https://www.sitemaps.org"]
                     + sorted(APP_LINKS.values()))
     remote = [u for u in URL_ANY.findall(text) if not u.startswith(allowed)]
@@ -633,8 +649,19 @@ def web_3d(r, text):
     for layer in ("Inject", "Compress", "Redact", "Route", "Return"):
         r.check("<h3>%s</h3>" % layer in text, "web: request leg %s not labelled" % layer)
     r.check('role="img"' in text and "<desc>" in text, "web: scene is not described for a reader")
-    for lib in ("three.min.js", "three.module", "THREE.", "babylon", "<canvas"):
+    # The hero stage runs Three.js from a pinned CDN. That is a deliberate choice, so the
+    # checks below guard what it can break: an unpinned version, a missing fallback, or a
+    # loop that keeps running off-screen.
+    r.check(THREE_SRC in text, "web: the hero stage no longer loads a pinned three.js")
+    r.check("three@latest" not in text and "three/build" not in text,
+            "web: the three.js version is not pinned")
+    for lib in ("babylon", "three.min.js"):
         r.check(lib not in text, "web: 3d library %s crept back" % lib)
+    for guard in ("getContext(\"webgl", "catch(flat)", "document.hidden",
+                  "IntersectionObserver", "devicePixelRatio",
+                  "prefers-reduced-motion"):
+        r.check(guard in text, "web: the 3d stage is missing its %s guard" % guard)
+    r.check(text.count("vault-alt") >= 2, "web: the stage has no text alternative")
 
 
 def web_author(r, text):
@@ -669,7 +696,9 @@ def web_numbers(r, text):
     for num, title in pillars:
         r.check(title.replace("&", "&amp;") not in text,
                 "web: pillar %s is still published on the page" % num)
-    r.check(">%d<" % PILLARS in text, "web: pillar count not shown")
+    # The rule count is internal. The page states outcomes, never how many rules there are.
+    r.check(">%d<" % PILLARS not in text, "web: the pillar count is published")
+    r.check("%d pillars" % PILLARS not in text, "web: the pillar count is published in prose")
     r.check(">%d<" % len(COMMANDS) in text, "web: command count not shown")
     r.check(">%d<" % len(GW_TOOLS) in text, "web: tool count not shown")
     for stale in ("37 pillars", "18 slash", "35 pillars", "3,000+"):
@@ -687,7 +716,7 @@ def web_numbers(r, text):
             "docs/dashboard.png: not published with the site")
 
 
-PARITY = [("pillar count", r"\b38\b"), ("command count", r"\b19\b"),
+PARITY = [("command count", r"\b19\b"),
           ("tool count", r"\b11\b"), ("token saving", r"87\.2"),
           ("token before", r"9,982"), ("token after", r"1,276"),
           ("gateway port", r"20129"), ("credential classes", r"[Ss]even classes"),
@@ -1065,7 +1094,7 @@ def mobile_audit(r):
     for key in XPLAT_KEYS:
         r.check(key in text, "web: missing cross-platform key %s" % key)
     readme = read(os.path.join(ROOT, "README.md"))
-    r.check("7%2C100%2B" in readme, "README.md: badge check count")
+    r.check("7%2C690%2B" in readme, "README.md: badge check count")
     r.check("How Devgraft works" in readme, "README.md: no architecture flow")
     r.check("Verified proof and benchmarks" in readme, "README.md: no proof table")
     r.check("Created by Lingraj Malipatil (Lingu17)" in readme,
@@ -1110,8 +1139,8 @@ def readme_hygiene(r):
     web = read(os.path.join(ROOT, WEB))
     r.check(PS_INSTALL in web, "web: powershell install line missing")
     r.check(PS_INSTALL + " | iex" in web, "web: powershell install line spaced")
-    r.check("38 pillars" in readme, "README.md: quick start pillar count not 38")
-    r.check("38 always-on pillars" in readme, "README.md: pillar total not 38")
+    # The rule count is internal, so the README must not state it either.
+    r.check("38" not in readme, "README.md: the pillar count is published")
 
 
 def windows_native(r):
@@ -4586,17 +4615,17 @@ def v6_offload_docs(r):
     r.check(len(agents.splitlines()) <= 78, "AGENTS.md over the 78 line budget")
     r.check("## The 38 Pillars" in agents, "AGENTS.md: pillar count heading")
     readme = read(os.path.join(ROOT, "README.md"))
-    for key in ["Pillar 38", "scripts/context_pack.py", "scripts/diff_oracle.py",
+    for key in ["scripts/context_pack.py", "scripts/diff_oracle.py",
                 "scripts/lessons.py", "fast_model", "deep_model", "gemini-2.5-flash",
                 "devgraft.py pack", "devgraft.py learn", "devgraft.py recall",
-                "devgraft_context_pack", "devgraft_recall_lessons", "38 always-on pillars",
-                "57 rules in total", "capped at 78 lines"]:
+                "devgraft_context_pack", "devgraft_recall_lessons",
+                "capped at 78 lines"]:
         r.check(key in readme, "README.md: missing v6 key %s" % key)
-    for key in ["badge/version-v6.0", "badge/pillars-38", "7%2C100%2B"]:
+    for key in ["badge/version-v6.0", "7%2C690%2B"]:
         r.check(key in readme, "README.md: stale badge %s" % key)
     changelog = read(os.path.join(ROOT, "CHANGELOG.md"))
     r.check("## v6.0.0" in changelog, "CHANGELOG.md: no v6.0.0 entry")
-    for key in ["context_pack", "diff_oracle", "lessons.py", "Pillar 38"]:
+    for key in ["context_pack", "diff_oracle", "lessons.py"]:
         r.check(key in changelog, "CHANGELOG.md: v6 entry missing %s" % key)
 
 
@@ -4663,7 +4692,7 @@ def v6_mcp_and_web(r, work):
     r.check("def tool_recall_lessons" in server, "mcp: no recall handler")
     web = read(os.path.join(ROOT, WEB))
     r.check("v6.0" in web, "web: version not stated")
-    for value, label in (("38", "always-on pillars"), ("19", "slash commands"),
+    for value, label in (("0", "third-party deps"), ("19", "slash commands"),
                          ("11", "tools wired"), ("0", "dependencies")):
         r.check("<b>%s</b>" % value in web, "web: fact %s missing" % label)
         r.check(">%s</a>" % label in web, "web: fact label %s missing" % label)
@@ -4725,7 +4754,7 @@ def v6_audit(r, work):
            lambda: (v6_lessons_static(r), v6_lessons(r, work)))
     r.link("free-first routing", "fast and deep tiers on zero-cost models",
            lambda: v6_routing(r, work))
-    r.link("Pillar 38", "zero-quota offload stated in every rule doc", lambda: v6_offload_docs(r))
+    r.link("offload", "zero-quota offload stated in every rule doc", lambda: v6_offload_docs(r))
     r.link("v6 installers", "three new scripts and the global quota pointer",
            lambda: v6_installers(r, work))
     r.link("v6 MCP and studio", "two new tools and synced web counters",

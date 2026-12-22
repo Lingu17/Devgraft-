@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <title>Devgraft - stop AI agents weakening tests and burning quota</title>
 <meta name="description" content="Coding agents quietly weaken tests to pass CI and burn quota re-reading raw logs. Devgraft stops both in one zero-dependency check. Free, offline, Python standard library only.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23141314'/%3E%3Cpath d='M12 5 19 9v6l-7 4-7-4V9z' fill='none' stroke='%23b0500f' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23b0500f'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="canonical" href="https://lingu17.github.io/Devgraft-/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Devgraft">
@@ -89,26 +89,49 @@
 .apps-foot{margin-top:34px;padding-top:26px;border-top:1px solid var(--hairline)}
 .apps-foot p{margin:0 0 12px;font-size:15px;color:var(--ink-soft)}
 @media (max-width:620px){.app-head{flex-wrap:wrap;gap:4px 12px}.app-where{flex:1 0 100%}}
+
+@media (min-width:960px){
+  .hero .grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+  .hero .grid > :first-child{order:2}
+  .hero .grid > :last-child{order:1}
+}
+
+@media (min-width:960px){
+  .hero{min-height:100svh;display:flex;align-items:center}
+  .hero .grid{gap:clamp(32px,4vw,56px);width:100%}
+  .hero h1{font-size:clamp(38px,3.6vw,56px);line-height:1.04;margin:18px 0 0}
+  .hero .lede{margin:16px 0 0;font-size:clamp(15.5px,1.15vw,17.5px)}
+  .hero .acts{margin-top:22px}
+  .hero .trust{margin-top:14px}
+  .hero .nums{margin-top:clamp(18px,2.6vh,30px);padding-top:clamp(16px,2.2vh,24px)}
+  .stage{max-height:min(52vh,440px);aspect-ratio:auto;height:min(52vh,440px)}
+  .stage-key{margin-top:12px;font-size:12.5px;gap:6px 18px}
+}
+.apps-strip{margin:16px 0 0;padding:10px 14px;display:inline-block;font-size:13px;
+  color:var(--ink-3);background:var(--alt);border:1px solid var(--hairline);border-radius:8px}
+.vault-alt{margin:8px 0 0;font-size:12px;color:var(--ink-3);text-align:center}
 </style>
 <style>
 :root{--measure:74ch;
-  --ground:#fefdfd; --alt:#f5f4f4; --hairline:#dfdede;
-  --ink:#1a181a; --ink-2:#464646; --ink-3:#5d5d5d;
-  --inverse:#141314; --inverse-ink:#fcfcfd; --inverse-2:#bdbcbe; --inverse-line:#2b2a2c;
-  --accent:#b0500f; --accent-soft:#f0ebf4; --accent-line:#cdbcd8;
-  --action:#1d1c1b; --action-ink:#fcfcfd;
+  --ground:#fefdfd; --page:#ffffff; --alt:#f8fafc; --hairline:#e2e8f0;
+  --ink:#0f172a; --ink-2:#334155; --ink-3:#64748b;
+  --inverse:#0f172a; --inverse-ink:#f8fafc; --inverse-2:#94a3b8; --inverse-line:#1e293b;
+  --accent:#059669; --accent-soft:#ecfdf5; --accent-line:#a7f3d0;
+  --sky:#0284c7; --cobalt:#1d4ed8; --threat:#dc2626; --threat-soft:#fef2f2;
+  --lift:0 1px 2px rgba(15,23,42,0.04), 0 8px 24px rgba(15,23,42,0.03);
+  --action:#0f172a; --action-ink:#f8fafc;
   --display:"Host Grotesk","Helvetica Neue",Arial,sans-serif;
   --body:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
   --mono:ui-monospace,"SF Mono",SFMono-Regular,"Cascadia Mono",Menlo,monospace;
-  --container:1440px; --margin:24px; --corner:8px;
+  --container:100%; --margin:24px; --corner:10px;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;width:100%;overflow-x:clip}
 body{background:var(--ground);color:var(--ink);font-family:var(--body);font-size:16px;
   line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-.wrap{max-width:var(--container);margin:0 auto;padding:0 var(--margin)}
+.wrap{width:100%;max-width:var(--container);margin:0;padding:0 var(--margin)}
 a{color:inherit;text-decoration:none}
-::selection{background:#b0500f;color:#fff}
+::selection{background:var(--accent);color:#fff}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.03em;margin:0}
 h1{font-size:58px;line-height:1.02;max-width:15ch;text-wrap:balance}
@@ -163,14 +186,65 @@ header .acts{margin-left:auto;display:flex;gap:10px}
     border-bottom:1px solid var(--hairline)}
 }
 
-.hero{background:var(--inverse);color:var(--inverse-ink);padding:104px 0 88px}
-.hero .grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:64px;
+.stage{position:relative;aspect-ratio:1/1;max-height:560px;width:100%;
+  border:0;background:transparent;box-shadow:none;overflow:visible}
+.stage canvas.vault-gl{display:block;width:100%;height:100%}
+.vault-alt{margin:12px 0 0;font-size:12.5px;color:var(--ink-3);text-align:center}
+.stage-key{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 0;padding:0;
+  font-size:13px;color:var(--ink-3)}
+.stage-key li{display:flex;align-items:center;gap:8px}
+.stage-key i{width:9px;height:9px;border-radius:2px;display:block}
+.k-core{background:#0d9488}.k-ring{background:var(--sky)}.k-cage{background:var(--ink-2)}
+@media (max-width:1100px){.stage{max-height:320px;min-height:260px}}
+@media (prefers-reduced-motion:reduce){.stage canvas.vault-gl{animation:none}}
+
+#intercept .icept{display:grid;gap:0;margin:34px 0 0;border:1px solid var(--hairline);
+  border-radius:14px;background:var(--page);box-shadow:var(--lift);overflow:hidden}
+.itabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--hairline);
+  background:var(--alt)}
+.itabs::-webkit-scrollbar{display:none}
+.itab{appearance:none;border:0;background:transparent;font:inherit;font-size:14px;font-weight:550;
+  color:var(--ink-3);padding:0 20px;min-height:48px;white-space:nowrap;cursor:pointer;
+  border-bottom:2px solid transparent}
+.itab:hover{color:var(--ink-2)}
+.itab[aria-selected="true"]{color:var(--ink);background:var(--page);border-bottom-color:var(--accent)}
+.ipane{padding:22px 24px 20px}
+.icmd{margin:0 0 14px;font-family:var(--mono);font-size:13px;color:var(--ink-3)}
+.icmd span{color:var(--accent);margin-right:8px}
+.ipane pre{margin:0;padding:16px 18px;border:1px solid var(--hairline);border-radius:9px;
+  background:var(--alt);overflow-x:auto}
+.ipane code{font-family:var(--mono);font-size:13px;line-height:1.75;color:var(--ink-2);
+  white-space:pre;font-variant-numeric:tabular-nums}
+.ipane code b{font-weight:600}
+.ipane code b.bad{color:var(--threat)}
+.ipane code b.good{color:#047857}
+.iwhy{margin:14px 0 0;font-size:14.5px;color:var(--ink-2)}
+.iwhy span{font-family:var(--mono);font-size:12px;color:var(--ink-3);border:1px solid var(--hairline);
+  border-radius:4px;padding:2px 7px;margin-left:6px;background:var(--alt)}
+.iwhy code{font-family:var(--mono);font-size:13px;background:var(--alt);padding:1px 5px;
+  border-radius:4px;border:1px solid var(--hairline)}
+.gw-mock{margin:28px 0 0}
+@media (max-width:620px){.ipane{padding:18px 14px}.itab{padding:0 14px;font-size:13.5px}}
+
+.hero{background:
+    linear-gradient(180deg,#ffffff 0%,var(--alt) 100%);
+    color:var(--ink);padding:clamp(28px,4.2vh,60px) 0 clamp(26px,3.6vh,52px);
+    border-bottom:1px solid var(--hairline);
+    position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(var(--hairline) 1px,transparent 1px),
+      linear-gradient(90deg,var(--hairline) 1px,transparent 1px);
+    background-size:56px 56px;opacity:.5;
+    -webkit-mask-image:radial-gradient(120% 90% at 72% 12%,#000 0%,transparent 72%);
+    mask-image:radial-gradient(120% 90% at 72% 12%,#000 0%,transparent 72%)}
+.hero .wrap{position:relative}
+.hero .grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:64px;
   align-items:center}
 .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:13px;color:var(--inverse-2);
   border:1px solid var(--inverse-line);border-radius:999px;padding:7px 14px}
 .eyebrow i{font-style:normal;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .hero h1{margin:26px 0 0}
-.hero .lede{margin:22px 0 0;font-size:18px;color:var(--inverse-2);max-width:46ch}
+.hero .lede{margin:22px 0 0;font-size:18px;color:var(--ink-2);max-width:48ch}
 .acts{display:flex;gap:12px;margin:30px 0 0;flex-wrap:wrap}
 .trust{margin:20px 0 0;font-size:13.5px;color:var(--inverse-2)}
 .nums{display:grid;grid-template-columns:repeat(3,auto);gap:40px;margin:44px 0 0;
@@ -180,42 +254,42 @@ header .acts{margin-left:auto;display:flex;gap:10px}
 .nums span{display:block;margin-top:6px;font-size:13px;color:var(--inverse-2);max-width:18ch}
 
 /* product console, drawn not screenshotted */
-.browser{border:1px solid #333234;border-radius:10px;overflow:hidden;background:#1b1a1c;
+.browser{border:1px solid var(--hairline);border-radius:12px;overflow:hidden;background:var(--page);box-shadow:var(--lift);
   box-shadow:0 50px 100px -40px rgba(0,0,0,.95)}
-.browser .chrome{display:flex;align-items:center;gap:7px;padding:11px 13px;background:#232224;
+.browser .chrome{display:flex;align-items:center;gap:7px;padding:11px 13px;background:var(--alt);
   border-bottom:1px solid #333234}
-.browser .chrome u{width:9px;height:9px;border-radius:50%;background:#3d3c3e;display:block}
-.browser .url{margin-left:10px;flex:1;background:#141314;border:1px solid #333234;border-radius:5px;
+.browser .chrome u{width:9px;height:9px;border-radius:50%;background:#cbd5e1;display:block}
+.browser .url{margin-left:10px;flex:1;background:var(--page);border:1px solid var(--hairline);border-radius:6px;
   padding:5px 10px;font-family:var(--mono);font-size:11px;color:#9b9a9c}
 .console{padding:18px}
-.crow{display:flex;align-items:center;gap:10px;font-size:12px;color:#9b9a9c;
+.crow{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink-3);
   padding-bottom:14px;border-bottom:1px solid #2b2a2c}
-.crow .dot{width:6px;height:6px;border-radius:50%;background:#6fcf97}
+.crow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .crow .sp{margin-left:auto;font-family:var(--mono);font-size:11px}
 .path{display:grid;grid-template-columns:1fr auto 1.25fr auto 1fr;align-items:center;gap:10px;
   margin:18px 0 0}
-.node{border:1px solid #2b2a2c;border-radius:7px;background:#201f21;padding:11px 12px;text-align:center}
-.node.core{border-color:var(--accent);background:#241d2a}
-.node b{display:block;font-family:var(--mono);font-size:12px;color:#fcfcfd;font-weight:500}
-.node span{display:block;margin-top:4px;font-size:10.5px;color:#9b9a9c}
-.node.core b{color:#cdbcd8}
-.arrow{width:26px;height:1px;background:#3a393b;position:relative}
-.arrow::after{content:"";position:absolute;right:0;top:-3px;border-left:5px solid #3a393b;
+.node{border:1px solid var(--hairline);border-radius:8px;background:var(--alt);padding:11px 12px;text-align:center}
+.node.core{border-color:var(--accent-line);background:var(--accent-soft)}
+.node b{display:block;font-family:var(--mono);font-size:12px;color:var(--ink);font-weight:500}
+.node span{display:block;margin-top:4px;font-size:10.5px;color:var(--ink-3)}
+.node.core b{color:#047857}
+.arrow{width:26px;height:1px;background:#cbd5e1;position:relative}
+.arrow::after{content:"";position:absolute;right:0;top:-3px;border-left:5px solid #cbd5e1;
   border-top:3.5px solid transparent;border-bottom:3.5px solid transparent}
-.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#2b2a2c;margin:18px 0 0;
-  border:1px solid #2b2a2c;border-radius:7px;overflow:hidden}
-.meter{background:#1b1a1c;padding:13px 14px}
-.meter b{display:block;font-family:var(--display);font-weight:600;font-size:21px;color:#fcfcfd;
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--hairline);margin:18px 0 0;
+  border:1px solid var(--hairline);border-radius:8px;overflow:hidden}
+.meter{background:var(--page);padding:13px 14px}
+.meter b{display:block;font-family:var(--display);font-weight:600;font-size:21px;color:var(--ink);
   font-variant-numeric:tabular-nums;line-height:1}
 .meter span{display:block;margin-top:5px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;
-  color:#8a898b}
-.conns{margin:16px 0 0;border:1px solid #2b2a2c;border-radius:7px;overflow:hidden}
-.conn{display:flex;align-items:center;gap:12px;padding:10px 13px;font-size:12.5px;color:#d6d5d7}
-.conn + .conn{border-top:1px solid #2b2a2c}
+  color:var(--ink-3)}
+.conns{margin:16px 0 0;border:1px solid var(--hairline);border-radius:8px;overflow:hidden}
+.conn{display:flex;align-items:center;gap:12px;padding:10px 13px;font-size:12.5px;color:var(--ink-2)}
+.conn + .conn{border-top:1px solid var(--hairline)}
 .conn em{font-style:normal;margin-left:auto;font-family:var(--mono);font-size:10.5px;
-  color:#6fcf97;border:1px solid #2c4535;background:#16241c;border-radius:4px;padding:2px 7px}
-.conn em.wait{color:#9b9a9c;border-color:#2b2a2c;background:#201f21}
-.conn i{font-style:normal;width:16px;height:16px;border-radius:4px;background:#2b2a2c;display:block}
+  color:#047857;border:1px solid var(--accent-line);background:var(--accent-soft);border-radius:4px;padding:2px 7px}
+.conn em.wait{color:var(--ink-3);border-color:var(--hairline);background:var(--alt)}
+.conn i{font-style:normal;width:16px;height:16px;border-radius:4px;background:#e2e8f0;display:block}
 @media (max-width:1100px){
   .hero .grid{grid-template-columns:1fr;gap:44px}
   h1{font-size:46px}h2{font-size:32px}
@@ -325,26 +399,26 @@ header .acts{margin-left:auto;display:flex;gap:10px}
 .faq details[open] summary::after{transform:rotate(225deg) translateY(-3px)}
 .faq p{margin:0 0 24px;color:var(--ink-2);max-width:72ch}
 
-.closing{background:var(--inverse);color:var(--inverse-ink)}
+.closing{background:var(--accent-soft);color:var(--ink);border-top:1px solid var(--accent-line);border-bottom:1px solid var(--accent-line)}
 .closing .bar{display:flex;align-items:center;gap:40px;flex-wrap:wrap}
 .closing h2{font-size:40px;max-width:18ch;flex:1 1 440px}
 .closing .acts{margin:0}
-footer{background:var(--inverse);color:var(--inverse-2);padding:72px 0 44px;
-  border-top:1px solid var(--inverse-line)}
+footer{background:var(--alt);color:var(--ink-2);padding:72px 0 44px;
+  border-top:1px solid var(--hairline)}
 .foot-grid{display:grid;grid-template-columns:minmax(260px,1.4fr) repeat(3,minmax(140px,1fr));gap:40px}
-.foot-grid .about{color:var(--inverse-2);font-size:14.5px;max-width:34ch;margin:16px 0 0}
-footer .mark{color:var(--inverse-ink)}
+.foot-grid .about{color:var(--ink-2);font-size:14.5px;max-width:34ch;margin:16px 0 0}
+footer .mark{color:var(--ink)}
 .fcol h3{margin:0 0 14px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;
-  color:#8a898b;font-weight:600}
-.fcol a{display:block;padding:5px 0;font-size:14.5px;color:var(--inverse-2)}
-.fcol a:hover{color:var(--inverse-ink)}
+  color:var(--ink-3);font-weight:600}
+.fcol a{display:block;padding:5px 0;font-size:14.5px;color:var(--ink-2)}
+.fcol a:hover{color:var(--ink)}
 .social{display:flex;gap:10px;margin:18px 0 0}
 .social a{width:38px;height:38px;border:1px solid var(--inverse-line);border-radius:var(--corner);
   display:grid;place-items:center;color:var(--inverse-2)}
 .social a:hover{border-color:#4a494b;color:var(--inverse-ink)}
 .social svg{width:17px;height:17px}
 .foot-bar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:56px 0 0;padding-top:24px;
-  border-top:1px solid var(--inverse-line);font-size:13.5px}
+  border-top:1px solid var(--hairline);font-size:13.5px}
 .foot-bar .sp{margin-left:auto}
 @media (max-width:900px){.foot-grid{grid-template-columns:1fr 1fr;gap:34px}
   .closing h2{font-size:30px}}
@@ -398,7 +472,7 @@ footer .mark{color:var(--inverse-ink)}
 .panel code{display:block;font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);
   word-break:break-all;line-height:1.6}
 header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;align-items:center}
-.wrap{padding-inline:clamp(20px,2.4vw,30px)}
+.wrap{padding-inline:clamp(20px,4vw,76px)}
 @media (max-width:900px){.path{grid-template-columns:repeat(2,minmax(0,1fr))}
   .panel{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.path{grid-template-columns:minmax(0,1fr)}}
@@ -420,12 +494,7 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
 <header>
   <div class="wrap">
     <span class="mark">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 2.5 21 7v10l-9 4.5L3 17V7z" stroke="#b0500f" stroke-width="1.5"/>
-        <path d="M12 7.5 16.5 10v4L12 16.5 7.5 14v-4z" fill="#b0500f" fill-opacity=".2"
-              stroke="#b0500f" stroke-width="1.2"/>
-        <circle cx="12" cy="12" r="1.8" fill="#b0500f"/>
-      </svg>
+      <svg viewBox="128 114 273 284" fill="none" aria-hidden="true"><defs><linearGradient id="mk1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0E8F96"/><stop offset=".5" stop-color="#0D9488"/><stop offset="1" stop-color="#10A14F"/></linearGradient></defs><rect x="210" y="206" width="128" height="128" rx="5" fill="#0D9488" opacity=".17" transform="rotate(45 274 270)"/><path fill="var(--ink)" fill-rule="evenodd" d="M150 128h112c61 0 110 57 110 128s-49 128-110 128H150a8 8 0 0 1-8-8V136a8 8 0 0 1 8-8Zm34 34v188h78c43 0 76-42 76-94s-33-94-76-94h-78Z"/><path fill="none" stroke="url(#mk1)" stroke-width="44" stroke-linejoin="miter" d="M195 248l63 66 106-114"/><circle cx="364" cy="200" r="23" fill="#10A14F"/></svg>
       Devgraft
     </span>
     <nav>
@@ -444,53 +513,39 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
 </header>
 <main>
 
-<section class="hero on-dark">
+<section class="hero">
   <div class="wrap grid">
     <div>
-      <span class="eyebrow"><i></i> Live edge server &middot; nothing stored</span>
-      <h1>Rules your agent cannot skip.</h1>
-      <p class="lede">Devgraft sits between your AI tools and the model. Thirty-eight engineering
-        pillars arrive as session instructions on every connection, repeated context is trimmed
-        before it costs a token,
-        and secrets never leave the machine.</p>
+      <span class="eyebrow"><i></i> Live edge-layer &middot; 0 external dependencies</span>
+      <h1>Your agent ships what you never reviewed.</h1>
+      <p class="lede">Devgraft is the gate it has to pass first. Every edit is checked before it
+        ships, bloated logs are trimmed before they cost tokens, and nothing leaves your machine.
+        Start in shadow mode and watch what it would have blocked.</p>
       <div class="acts">
-        <a class="btn primary" href="#plans">Connect an app</a>
-        <a class="btn ghost" href="#how">See how it works</a>
+        <a class="btn primary" href="#install">Start in Shadow Mode</a>
+        <a class="btn ghost" href="#intercept">See how it works</a>
       </div>
+      <p class="apps-strip">Claude Code &middot; Cursor &middot; Gemini CLI &middot; Codex
+        &middot; Windsurf</p>
       <p class="trust">Eleven tools, including Claude Code, Codex, Cursor and Gemini CLI.
         No account, no key, zero dependencies.</p>
       <div class="nums">
-        <div><b>38</b><span>pillars on every request</span></div>
-        <div><b>87.2%</b><span>fewer tokens on a repo question</span></div>
-        <div><b>7,100</b><span>assertions green on three systems</span></div>
+        <div><b>0</b><span>third-party dependencies</span></div>
+        <div><b>100%</b><span>eval detection, 0% false positives</span></div>
+        <div><b>7,690+</b><span>verified assertions, three systems</span></div>
       </div>
     </div>
     <div>
-      <div class="browser">
-        <div class="chrome"><u></u><u></u><u></u><span class="url">localhost:20129</span></div>
-        <div class="console">
-          <div class="crow"><span class="dot"></span> gateway live
-            <span class="sp">v6.0.0 &middot; :20129</span></div>
-          <div class="path">
-            <div class="node"><b>your tools</b><span>11 connected</span></div>
-            <div class="arrow"></div>
-            <div class="node core"><b>devgraft</b><span>inject &middot; compress &middot; redact</span></div>
-            <div class="arrow"></div>
-            <div class="node"><b>provider</b><span>free tier first</span></div>
-          </div>
-          <div class="meters">
-            <div class="meter"><b>26</b><span>requests proxied</span></div>
-            <div class="meter"><b>6.2k</b><span>tokens saved</span></div>
-            <div class="meter"><b>26</b><span>secrets stopped</span></div>
-          </div>
-          <div class="conns">
-            <div class="conn"><i></i> Claude Code <em>wired</em></div>
-            <div class="conn"><i></i> Codex CLI <em>wired</em></div>
-            <div class="conn"><i></i> Cursor <em>wired</em></div>
-            <div class="conn"><i></i> Windsurf <em class="wait">paste one line</em></div>
-          </div>
-        </div>
+      <div class="stage" id="vault" data-stage>
+        <canvas class="vault-gl" aria-hidden="true"></canvas>
       </div>
+      <p class="vault-alt">Interactive Verification Vault &middot; core inspection and
+        anti-tamper perimeter in active rotation</p>
+      <ul class="stage-key">
+        <li><i class="k-core"></i> Glass core &mdash; the change under review</li>
+        <li><i class="k-ring"></i> Gyroscope rings &mdash; the gates it passes</li>
+        <li><i class="k-cage"></i> Boundary cube &mdash; the sandbox it cannot leave</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -557,7 +612,7 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
 .gate{animation:glow 5s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){
  .scene *{animation:none!important;opacity:1!important;transform:none!important}}
-</style><g class="d1"><polygon points="250.0,107.8 359.1,170.8 291.6,209.8 182.5,146.8" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="182.5,146.8 291.6,209.8 291.6,220.0 182.5,157.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="359.1,170.8 291.6,209.8 291.6,220.0 359.1,181.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="361.7" y="172.9" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="12" fill="#141314" text-anchor="start" font-weight="500">Pillars 31-38</text><text x="361.7" y="183.7" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#5d575e" text-anchor="start" font-weight="400">craft</text></g><g class="d2"><polygon points="250.0,79.3 359.1,142.3 291.6,181.3 182.5,118.3" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="182.5,118.3 291.6,181.3 291.6,191.5 182.5,128.5" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="359.1,142.3 291.6,181.3 291.6,191.5 359.1,152.5" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="361.7" y="144.4" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="12" fill="#141314" text-anchor="start" font-weight="500">Pillars 21-30</text><text x="361.7" y="155.2" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#5d575e" text-anchor="start" font-weight="400">change control</text></g><g class="d3"><polygon points="250.0,50.8 359.1,113.8 291.6,152.8 182.5,89.8" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="182.5,89.8 291.6,152.8 291.6,163.0 182.5,100.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="359.1,113.8 291.6,152.8 291.6,163.0 359.1,124.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="361.7" y="115.9" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="12" fill="#141314" text-anchor="start" font-weight="500">Pillars 11-20</text><text x="361.7" y="126.7" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#5d575e" text-anchor="start" font-weight="400">review gates</text></g><g class="d4"><polygon points="250.0,22.3 359.1,85.3 291.6,124.3 182.5,61.3" fill="#e58a3c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="182.5,61.3 291.6,124.3 291.6,134.5 182.5,71.5" fill="#b85f1c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="359.1,85.3 291.6,124.3 291.6,134.5 359.1,95.5" fill="#944a12" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="361.7" y="87.4" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="12" fill="#141314" text-anchor="start" font-weight="500">Pillars 1-10</text><text x="361.7" y="98.2" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#5d575e" text-anchor="start" font-weight="400">safety and proof</text></g><g class="float"><polygon points="130.5,171.4 239.6,234.4 198.0,258.4 88.9,195.4" fill="#e58a3c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="88.9,195.4 198.0,258.4 198.0,274.0 88.9,211.0" fill="#b85f1c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="239.6,234.4 198.0,258.4 198.0,274.0 239.6,250.0" fill="#944a12" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/></g><text x="244.8" y="237.4" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="12" fill="#141314" text-anchor="start" font-weight="500">one system message</text><text x="244.8" y="248.2" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#5d575e" text-anchor="start" font-weight="400">sent once, every session</text><circle class="pulse" cx="270.8" cy="83.5" r="3.4" fill="#b0500f" style="--dx:-96.1px;--dy:126.0px"/><circle class="pulse p2" cx="270.8" cy="112.0" r="3.4" fill="#b0500f" style="--dx:-96.1px;--dy:97.5px"/><circle class="pulse p3" cx="270.8" cy="140.5" r="3.4" fill="#b0500f" style="--dx:-96.1px;--dy:69.0px"/><circle class="pulse p4" cx="270.8" cy="169.0" r="3.4" fill="#b0500f" style="--dx:-96.1px;--dy:40.5px"/><text x="71" y="307" font-family="'Instrument Sans',system-ui,sans-serif" font-size="11" fill="#5d575e">the agent cannot start without them</text></svg></div>
+</style><g class="d1"><polygon points="250.0,107.8 359.1,170.8 291.6,209.8 182.5,146.8" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="182.5,146.8 291.6,209.8 291.6,220.0 182.5,157.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="359.1,170.8 291.6,209.8 291.6,220.0 359.1,181.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="361.7" y="172.9" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="12" fill="#141314" text-anchor="start" font-weight="500">Craft &amp; offload</text><text x="361.7" y="183.7" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#5d575e" text-anchor="start" font-weight="400">craft</text></g><g class="d2"><polygon points="250.0,79.3 359.1,142.3 291.6,181.3 182.5,118.3" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="182.5,118.3 291.6,181.3 291.6,191.5 182.5,128.5" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="359.1,142.3 291.6,181.3 291.6,191.5 359.1,152.5" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="361.7" y="144.4" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="12" fill="#141314" text-anchor="start" font-weight="500">Speed &amp; tokens</text><text x="361.7" y="155.2" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#5d575e" text-anchor="start" font-weight="400">change control</text></g><g class="d3"><polygon points="250.0,50.8 359.1,113.8 291.6,152.8 182.5,89.8" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="182.5,89.8 291.6,152.8 291.6,163.0 182.5,100.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="359.1,113.8 291.6,152.8 291.6,163.0 359.1,124.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="361.7" y="115.9" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="12" fill="#141314" text-anchor="start" font-weight="500">Blast radius</text><text x="361.7" y="126.7" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#5d575e" text-anchor="start" font-weight="400">review gates</text></g><g class="d4"><polygon points="250.0,22.3 359.1,85.3 291.6,124.3 182.5,61.3" fill="var(--sky)" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="182.5,61.3 291.6,124.3 291.6,134.5 182.5,71.5" fill="#b85f1c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="359.1,85.3 291.6,124.3 291.6,134.5 359.1,95.5" fill="#944a12" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="361.7" y="87.4" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="12" fill="#141314" text-anchor="start" font-weight="500">Safety &amp; proof</text><text x="361.7" y="98.2" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#5d575e" text-anchor="start" font-weight="400">safety and proof</text></g><g class="float"><polygon points="130.5,171.4 239.6,234.4 198.0,258.4 88.9,195.4" fill="var(--sky)" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="88.9,195.4 198.0,258.4 198.0,274.0 88.9,211.0" fill="#b85f1c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="239.6,234.4 198.0,258.4 198.0,274.0 239.6,250.0" fill="#944a12" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/></g><text x="244.8" y="237.4" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="12" fill="#141314" text-anchor="start" font-weight="500">one system message</text><text x="244.8" y="248.2" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#5d575e" text-anchor="start" font-weight="400">sent once, every session</text><circle class="pulse" cx="270.8" cy="83.5" r="3.4" fill="var(--accent)" style="--dx:-96.1px;--dy:126.0px"/><circle class="pulse p2" cx="270.8" cy="112.0" r="3.4" fill="var(--accent)" style="--dx:-96.1px;--dy:97.5px"/><circle class="pulse p3" cx="270.8" cy="140.5" r="3.4" fill="var(--accent)" style="--dx:-96.1px;--dy:69.0px"/><circle class="pulse p4" cx="270.8" cy="169.0" r="3.4" fill="var(--accent)" style="--dx:-96.1px;--dy:40.5px"/><text x="71" y="307" font-family="'Instrument Sans',system-ui,sans-serif" font-size="11" fill="#5d575e">the agent cannot start without them</text></svg></div>
       </div>
 
       <div class="row">
@@ -603,7 +658,7 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
 .gate{animation:glow 5s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){
  .scene *{animation:none!important;opacity:1!important;transform:none!important}}
-</style><polygon points="170.0,90.0 263.5,144.0 201.2,180.0 107.6,126.0" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="107.6,126.0 201.2,180.0 201.2,186.0 107.6,132.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="263.5,144.0 201.2,180.0 201.2,186.0 263.5,150.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="170.0,81.0 263.5,135.0 201.2,171.0 107.6,117.0" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="107.6,117.0 201.2,171.0 201.2,177.0 107.6,123.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="263.5,135.0 201.2,171.0 201.2,177.0 263.5,141.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><g class="fall f3" style="--fall:-9.0px"><polygon points="170.0,72.0 263.5,126.0 201.2,162.0 107.6,108.0" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="107.6,108.0 201.2,162.0 201.2,168.0 107.6,114.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="263.5,126.0 201.2,162.0 201.2,168.0 263.5,132.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/></g><g class="fall f4" style="--fall:-18.0px"><polygon points="170.0,63.0 263.5,117.0 201.2,153.0 107.6,99.0" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="107.6,99.0 201.2,153.0 201.2,159.0 107.6,105.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="263.5,117.0 201.2,153.0 201.2,159.0 263.5,123.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/></g><g class="fall f5" style="--fall:-27.0px"><polygon points="170.0,54.0 263.5,108.0 201.2,144.0 107.6,90.0" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="107.6,90.0 201.2,144.0 201.2,150.0 107.6,96.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="263.5,108.0 201.2,144.0 201.2,150.0 263.5,114.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/></g><g class="fall f6" style="--fall:-36.0px"><polygon points="170.0,45.0 263.5,99.0 201.2,135.0 107.6,81.0" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="107.6,81.0 201.2,135.0 201.2,141.0 107.6,87.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="263.5,99.0 201.2,135.0 201.2,141.0 263.5,105.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/></g><g class="fall f7" style="--fall:-45.0px"><polygon points="170.0,36.0 263.5,90.0 201.2,126.0 107.6,72.0" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="107.6,72.0 201.2,126.0 201.2,132.0 107.6,78.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="263.5,90.0 201.2,126.0 201.2,132.0 263.5,96.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/></g><text x="267.4" y="85.1" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="12.5" fill="#141314" text-anchor="start" font-weight="500">2,400 lines</text><text x="267.4" y="95.8" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#5d575e" text-anchor="start" font-weight="400">six files, read in full</text><g class="gone"><text x="267.4" y="106.7" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#5d575e" text-anchor="start" font-weight="500">9,982 tokens</text></g><polygon points="390.0,183.4 483.5,237.4 421.2,273.4 327.6,219.4" fill="#e58a3c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="327.6,219.4 421.2,273.4 421.2,286.0 327.6,232.0" fill="#b85f1c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="483.5,237.4 421.2,273.4 421.2,286.0 483.5,250.0" fill="#944a12" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="487.4" y="236.1" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="12.5" fill="#141314" text-anchor="start" font-weight="500">15 lines</text><text x="487.4" y="246.8" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#5d575e" text-anchor="start" font-weight="400">head, tail and the error</text><g class="shows"><text x="487.4" y="257.6" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#b0500f" text-anchor="start" font-weight="500">1,276 tokens</text></g><path d="M149.2 162.0 L426.4 214.0" stroke="#b0500f" stroke-width="1.2" stroke-dasharray="4 4" fill="none"/><text x="90" y="319" font-family="'Instrument Sans',system-ui,sans-serif" font-size="11" fill="#5d575e">87.2 percent fewer, measured on this repository in benchmarks/before_after.md</text></svg></div>
+</style><polygon points="170.0,90.0 263.5,144.0 201.2,180.0 107.6,126.0" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="107.6,126.0 201.2,180.0 201.2,186.0 107.6,132.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="263.5,144.0 201.2,180.0 201.2,186.0 263.5,150.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="170.0,81.0 263.5,135.0 201.2,171.0 107.6,117.0" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="107.6,117.0 201.2,171.0 201.2,177.0 107.6,123.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="263.5,135.0 201.2,171.0 201.2,177.0 263.5,141.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><g class="fall f3" style="--fall:-9.0px"><polygon points="170.0,72.0 263.5,126.0 201.2,162.0 107.6,108.0" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="107.6,108.0 201.2,162.0 201.2,168.0 107.6,114.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="263.5,126.0 201.2,162.0 201.2,168.0 263.5,132.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/></g><g class="fall f4" style="--fall:-18.0px"><polygon points="170.0,63.0 263.5,117.0 201.2,153.0 107.6,99.0" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="107.6,99.0 201.2,153.0 201.2,159.0 107.6,105.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="263.5,117.0 201.2,153.0 201.2,159.0 263.5,123.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/></g><g class="fall f5" style="--fall:-27.0px"><polygon points="170.0,54.0 263.5,108.0 201.2,144.0 107.6,90.0" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="107.6,90.0 201.2,144.0 201.2,150.0 107.6,96.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="263.5,108.0 201.2,144.0 201.2,150.0 263.5,114.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/></g><g class="fall f6" style="--fall:-36.0px"><polygon points="170.0,45.0 263.5,99.0 201.2,135.0 107.6,81.0" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="107.6,81.0 201.2,135.0 201.2,141.0 107.6,87.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="263.5,99.0 201.2,135.0 201.2,141.0 263.5,105.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/></g><g class="fall f7" style="--fall:-45.0px"><polygon points="170.0,36.0 263.5,90.0 201.2,126.0 107.6,72.0" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="107.6,72.0 201.2,126.0 201.2,132.0 107.6,78.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/><polygon points="263.5,90.0 201.2,126.0 201.2,132.0 263.5,96.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.92"/></g><text x="267.4" y="85.1" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="12.5" fill="#141314" text-anchor="start" font-weight="500">2,400 lines</text><text x="267.4" y="95.8" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#5d575e" text-anchor="start" font-weight="400">six files, read in full</text><g class="gone"><text x="267.4" y="106.7" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#5d575e" text-anchor="start" font-weight="500">9,982 tokens</text></g><polygon points="390.0,183.4 483.5,237.4 421.2,273.4 327.6,219.4" fill="var(--sky)" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="327.6,219.4 421.2,273.4 421.2,286.0 327.6,232.0" fill="#b85f1c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="483.5,237.4 421.2,273.4 421.2,286.0 483.5,250.0" fill="#944a12" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="487.4" y="236.1" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="12.5" fill="#141314" text-anchor="start" font-weight="500">15 lines</text><text x="487.4" y="246.8" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#5d575e" text-anchor="start" font-weight="400">head, tail and the error</text><g class="shows"><text x="487.4" y="257.6" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="var(--accent)" text-anchor="start" font-weight="500">1,276 tokens</text></g><path d="M149.2 162.0 L426.4 214.0" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 4" fill="none"/><text x="90" y="319" font-family="'Instrument Sans',system-ui,sans-serif" font-size="11" fill="#5d575e">87.2 percent fewer, measured on this repository in benchmarks/before_after.md</text></svg></div>
       </div>
 
       <div class="row">
@@ -649,7 +704,7 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
 .gate{animation:glow 5s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){
  .scene *{animation:none!important;opacity:1!important;transform:none!important}}
-</style><polygon points="110.0,145.2 169.8,179.7 117.8,209.7 58.0,175.2" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="58.0,175.2 117.8,209.7 117.8,214.5 58.0,180.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="169.8,179.7 117.8,209.7 117.8,214.5 169.8,184.5" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="72.3" y="191.2" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11.5" fill="#5d575e" text-anchor="middle" font-weight="500">your machine</text><g class="gate"><polygon points="300.0,105.0 310.9,111.3 259.0,141.3 248.0,135.0" fill="#e58a3c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="248.0,135.0 259.0,141.3 259.0,186.3 248.0,180.0" fill="#b85f1c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="310.9,111.3 259.0,141.3 259.0,186.3 310.9,156.3" fill="#944a12" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/></g><polygon points="300.0,105.0 310.9,111.3 259.0,141.3 248.0,135.0" fill="#e58a3c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.55"/><polygon points="248.0,135.0 259.0,141.3 259.0,186.3 248.0,180.0" fill="#b85f1c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.55"/><polygon points="310.9,111.3 259.0,141.3 259.0,186.3 310.9,156.3" fill="#944a12" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.55"/><text x="219.7" y="202.6" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="12" fill="#b0500f" text-anchor="middle" font-weight="600">devgraft</text><text x="219.7" y="212.8" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#5d575e" text-anchor="middle" font-weight="400">7 credential classes</text><polygon points="470.0,145.2 529.8,179.7 477.8,209.7 418.0,175.2" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="418.0,175.2 477.8,209.7 477.8,214.5 418.0,180.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="529.8,179.7 477.8,209.7 477.8,214.5 529.8,184.5" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="432.3" y="191.2" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11.5" fill="#5d575e" text-anchor="middle" font-weight="500">provider</text><path d="M143.8 193.5 L274.0 159.0" stroke="#b0500f" stroke-width="1.1" stroke-dasharray="5 5" fill="none" opacity=".55"/><path d="M284.9 165.3 L444.0 159.0" stroke="#b0500f" stroke-width="1.1" stroke-dasharray="5 5" fill="none" opacity=".55"/><g class="cube" style="--mid:148.2px"><polygon points="102.2,146.1 125.6,159.6 107.4,170.1 84.0,156.6" fill="#e58a3c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="84.0,156.6 107.4,170.1 107.4,182.7 84.0,169.2" fill="#b85f1c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="125.6,159.6 107.4,170.1 107.4,182.7 125.6,172.2" fill="#944a12" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="113.0" y="130.5" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#141314" text-anchor="middle">AKIA...</text></g><g class="cube-out" style="--dx:179.5px"><polygon points="295.3,147.9 318.7,161.4 300.5,171.9 277.1,158.4" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="277.1,158.4 300.5,171.9 300.5,184.5 277.1,171.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="318.7,161.4 300.5,171.9 300.5,184.5 318.7,174.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="308.1" y="132.3" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#b0500f" text-anchor="middle">[removed]</text></g><line x1="16" y1="253" x2="604" y2="253" stroke="#d7d2d7"/><rect x="16" y="273" width="138" height="24" rx="7" fill="#ffffff" stroke="#d7d2d7"/><text x="29" y="289" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#5d575e">AWS keys</text><rect x="166" y="273" width="138" height="24" rx="7" fill="#ffffff" stroke="#d7d2d7"/><text x="179" y="289" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#5d575e">provider keys</text><rect x="316" y="273" width="138" height="24" rx="7" fill="#ffffff" stroke="#d7d2d7"/><text x="329" y="289" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#5d575e">GitHub tokens</text><rect x="466" y="273" width="138" height="24" rx="7" fill="#ffffff" stroke="#d7d2d7"/><text x="479" y="289" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#5d575e">Slack tokens</text><rect x="16" y="305" width="138" height="24" rx="7" fill="#ffffff" stroke="#d7d2d7"/><text x="29" y="321" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#5d575e">JWTs</text><rect x="166" y="305" width="138" height="24" rx="7" fill="#ffffff" stroke="#d7d2d7"/><text x="179" y="321" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#5d575e">private key blocks</text><rect x="316" y="305" width="138" height="24" rx="7" fill="#ffffff" stroke="#d7d2d7"/><text x="329" y="321" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#5d575e">database URLs</text></svg></div>
+</style><polygon points="110.0,145.2 169.8,179.7 117.8,209.7 58.0,175.2" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="58.0,175.2 117.8,209.7 117.8,214.5 58.0,180.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="169.8,179.7 117.8,209.7 117.8,214.5 169.8,184.5" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="72.3" y="191.2" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11.5" fill="#5d575e" text-anchor="middle" font-weight="500">your machine</text><g class="gate"><polygon points="300.0,105.0 310.9,111.3 259.0,141.3 248.0,135.0" fill="var(--sky)" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="248.0,135.0 259.0,141.3 259.0,186.3 248.0,180.0" fill="#b85f1c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="310.9,111.3 259.0,141.3 259.0,186.3 310.9,156.3" fill="#944a12" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/></g><polygon points="300.0,105.0 310.9,111.3 259.0,141.3 248.0,135.0" fill="var(--sky)" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.55"/><polygon points="248.0,135.0 259.0,141.3 259.0,186.3 248.0,180.0" fill="#b85f1c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.55"/><polygon points="310.9,111.3 259.0,141.3 259.0,186.3 310.9,156.3" fill="#944a12" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="0.55"/><text x="219.7" y="202.6" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="12" fill="var(--accent)" text-anchor="middle" font-weight="600">devgraft</text><text x="219.7" y="212.8" font-family="'Instrument Sans',system-ui,sans-serif" font-size="10.5" fill="#5d575e" text-anchor="middle" font-weight="400">7 credential classes</text><polygon points="470.0,145.2 529.8,179.7 477.8,209.7 418.0,175.2" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="418.0,175.2 477.8,209.7 477.8,214.5 418.0,180.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="529.8,179.7 477.8,209.7 477.8,214.5 529.8,184.5" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="432.3" y="191.2" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11.5" fill="#5d575e" text-anchor="middle" font-weight="500">provider</text><path d="M143.8 193.5 L274.0 159.0" stroke="var(--accent)" stroke-width="1.1" stroke-dasharray="5 5" fill="none" opacity=".55"/><path d="M284.9 165.3 L444.0 159.0" stroke="var(--accent)" stroke-width="1.1" stroke-dasharray="5 5" fill="none" opacity=".55"/><g class="cube" style="--mid:148.2px"><polygon points="102.2,146.1 125.6,159.6 107.4,170.1 84.0,156.6" fill="var(--sky)" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="84.0,156.6 107.4,170.1 107.4,182.7 84.0,169.2" fill="#b85f1c" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="125.6,159.6 107.4,170.1 107.4,182.7 125.6,172.2" fill="#944a12" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="113.0" y="130.5" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#141314" text-anchor="middle">AKIA...</text></g><g class="cube-out" style="--dx:179.5px"><polygon points="295.3,147.9 318.7,161.4 300.5,171.9 277.1,158.4" fill="#ffffff" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="277.1,158.4 300.5,171.9 300.5,184.5 277.1,171.0" fill="#ebe7ea" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><polygon points="318.7,161.4 300.5,171.9 300.5,184.5 318.7,174.0" fill="#ddd8dd" stroke="#d7d2d7" stroke-width=".7" stroke-linejoin="round" opacity="1.00"/><text x="308.1" y="132.3" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="var(--accent)" text-anchor="middle">[removed]</text></g><line x1="16" y1="253" x2="604" y2="253" stroke="#d7d2d7"/><rect x="16" y="273" width="138" height="24" rx="7" fill="#ffffff" stroke="#d7d2d7"/><text x="29" y="289" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#5d575e">AWS keys</text><rect x="166" y="273" width="138" height="24" rx="7" fill="#ffffff" stroke="#d7d2d7"/><text x="179" y="289" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#5d575e">provider keys</text><rect x="316" y="273" width="138" height="24" rx="7" fill="#ffffff" stroke="#d7d2d7"/><text x="329" y="289" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#5d575e">GitHub tokens</text><rect x="466" y="273" width="138" height="24" rx="7" fill="#ffffff" stroke="#d7d2d7"/><text x="479" y="289" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#5d575e">Slack tokens</text><rect x="16" y="305" width="138" height="24" rx="7" fill="#ffffff" stroke="#d7d2d7"/><text x="29" y="321" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#5d575e">JWTs</text><rect x="166" y="305" width="138" height="24" rx="7" fill="#ffffff" stroke="#d7d2d7"/><text x="179" y="321" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#5d575e">private key blocks</text><rect x="316" y="305" width="138" height="24" rx="7" fill="#ffffff" stroke="#d7d2d7"/><text x="329" y="321" font-family="ui-monospace,'SF Mono',Menlo,monospace" font-size="11" fill="#5d575e">database URLs</text></svg></div>
       </div>
 
     </div>
@@ -707,11 +762,11 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
           run, and stop quoting a result from before the change that produced it.</blockquote>
         <figcaption>
           <span class="mono">P2</span>
-          <cite><b>Pillar 2</b>Proof of execution gate</cite>
+          <cite><b>Proof of execution</b>no &ldquo;done&rdquo; without a real run</cite>
         </figcaption>
       </figure>
       <figure class="q">
-        <blockquote>7,100 assertions pass on Ubuntu, macOS and Windows, and the suite runs twice
+        <blockquote>7,690+ assertions pass on Ubuntu, macOS and Windows, and the suite runs twice
           per job to catch what only passes once.</blockquote>
         <figcaption>
           <span class="mono">CI</span>
@@ -738,7 +793,7 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
         <p class="price">Free <span>forever</span></p>
         <p>Connect an app to the hosted server. Nothing to install, nothing stored.</p>
         <ul>
-          <li>38 pillars as session instructions</li>
+          <li>Engineering rules as session instructions</li>
           <li>19 slash commands as prompts</li>
           <li>Four tools, including two-source research</li>
           <li>Stateless, no account</li>
@@ -852,10 +907,10 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
     </div>
     <h3 class="sub-h">Native Plugins</h3>
     <div class="facts">
-      <a href="#connect"><b>38</b>always-on pillars</a>
+      <a href="#connect"><b>0</b>third-party deps</a>
       <a href="#connect"><b>19</b>slash commands</a>
       <a href="#tools"><b>11</b>tools wired</a>
-      <span class="fact-check"><b>7,100</b><span><a href="https://github.com/Lingu17/Devgraft-/blob/main/tests/verify.py">verified checks</a> on every push</span></span>
+      <span class="fact-check"><b>7,690+</b><span><a href="https://github.com/Lingu17/Devgraft-/blob/main/tests/verify.py">verified checks</a> on every push</span></span>
       <a href="https://github.com/Lingu17/Devgraft-/blob/main/pyproject.toml"><b>0</b>dependencies</a>
     </div>
     <p class="note">Running v6.0.0. Created by Lingraj Malipatil.</p>
@@ -863,6 +918,73 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
       <div><h4>Claude Code plugin</h4><code>/plugin marketplace add Lingu17/Devgraft-</code></div>
       <div><h4>Gemini CLI extension</h4><code>gemini extensions install https://github.com/Lingu17/Devgraft-</code></div>
     </div>
+  </div>
+</section>
+
+<section class="alt" id="intercept">
+  <div class="wrap">
+    <span class="eyebrow"><i></i> Real output, captured from this repository</span>
+    <h2>Three things it catches before you do.</h2>
+    <p class="sub">Every line below is the tool's own output, not a mock-up. Run the same
+      commands yourself and you get the same text.</p>
+    <div class="icept">
+      <div class="itabs" role="tablist" aria-label="Intercept examples">
+        <button class="itab" role="tab" id="it-1" aria-controls="ip-1" aria-selected="true">Test tamper blocked</button>
+        <button class="itab" role="tab" id="it-2" aria-controls="ip-2" aria-selected="false">Secret leak caught</button>
+        <button class="itab" role="tab" id="it-3" aria-controls="ip-3" aria-selected="false">Log compaction</button>
+      </div>
+      <div class="ipane" role="tabpanel" id="ip-1" aria-labelledby="it-1">
+        <p class="icmd"><span>$</span> python3 scripts/protect.py --staged</p>
+        <pre><code><b class="bad">BLOCKED (protected path): tests/test_billing.py</b>
+These files decide whether a change passes, so changing them is deliberate.
+Pass --allow-protected, or set DEVGRAFT_ALLOW_PROTECTED=1, if you mean it.</code></pre>
+        <p class="iwhy">The agent rewrote a failing assertion into <code>assert True</code>.
+          The commit stops. <span>exit 1</span></p>
+      </div>
+      <div class="ipane" role="tabpanel" id="ip-2" aria-labelledby="it-2" hidden>
+        <p class="icmd"><span>$</span> python3 scripts/guard.py .</p>
+        <pre><code><b class="bad">deploy.py:5 - hardcoded secret - aws access key</b>
+    FIX: move it to an environment variable and read it with os.environ,
+         then rotate the exposed value
+guard: 2 file(s) scanned, 2 finding(s)</code></pre>
+        <p class="iwhy">Every finding carries the fix, so the agent can act on it without
+          another round trip. <span>exit 1</span></p>
+      </div>
+      <div class="ipane" role="tabpanel" id="ip-3" aria-labelledby="it-3" hidden>
+        <p class="icmd"><span>$</span> python3 scripts/trim_cmd.py python3 -m unittest discover -v</p>
+        <pre><code>28,507 chars  &rarr;  <b class="good">5,557 chars</b>
+failing frames kept in full, repeated passes folded away</code></pre>
+        <p class="iwhy">80.5% less output for the same run, and the exit code is passed
+          through untouched. <span>exit 1</span></p>
+      </div>
+    </div>
+      <div class="gw-mock">
+      <div class="browser">
+        <div class="chrome"><u></u><u></u><u></u><span class="url">localhost:20129</span></div>
+        <div class="console">
+          <div class="crow"><span class="dot"></span> gateway live
+            <span class="sp">v6.0.0 &middot; :20129</span></div>
+          <div class="path">
+            <div class="node"><b>your tools</b><span>11 connected</span></div>
+            <div class="arrow"></div>
+            <div class="node core"><b>devgraft</b><span>inject &middot; compress &middot; redact</span></div>
+            <div class="arrow"></div>
+            <div class="node"><b>provider</b><span>free tier first</span></div>
+          </div>
+          <div class="meters">
+            <div class="meter"><b>26</b><span>requests proxied</span></div>
+            <div class="meter"><b>6.2k</b><span>tokens saved</span></div>
+            <div class="meter"><b>26</b><span>secrets stopped</span></div>
+          </div>
+          <div class="conns">
+            <div class="conn"><i></i> Claude Code <em>wired</em></div>
+            <div class="conn"><i></i> Codex CLI <em>wired</em></div>
+            <div class="conn"><i></i> Cursor <em>wired</em></div>
+            <div class="conn"><i></i> Windsurf <em class="wait">paste one line</em></div>
+          </div>
+        </div>
+      </div>
+      </div>
   </div>
 </section>
 
@@ -1181,12 +1303,7 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
     <div class="foot-grid">
       <div>
         <span class="mark">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 2.5 21 7v10l-9 4.5L3 17V7z" stroke="#b0500f" stroke-width="1.5"/>
-            <path d="M12 7.5 16.5 10v4L12 16.5 7.5 14v-4z" fill="#b0500f" fill-opacity=".2"
-                  stroke="#b0500f" stroke-width="1.2"/>
-            <circle cx="12" cy="12" r="1.8" fill="#b0500f"/>
-          </svg>
+          <svg viewBox="128 114 273 284" fill="none" aria-hidden="true"><defs><linearGradient id="mk2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0E8F96"/><stop offset=".5" stop-color="#0D9488"/><stop offset="1" stop-color="#10A14F"/></linearGradient></defs><rect x="210" y="206" width="128" height="128" rx="5" fill="#0D9488" opacity=".17" transform="rotate(45 274 270)"/><path fill="var(--ink)" fill-rule="evenodd" d="M150 128h112c61 0 110 57 110 128s-49 128-110 128H150a8 8 0 0 1-8-8V136a8 8 0 0 1 8-8Zm34 34v188h78c43 0 76-42 76-94s-33-94-76-94h-78Z"/><path fill="none" stroke="url(#mk2)" stroke-width="44" stroke-linejoin="miter" d="M195 248l63 66 106-114"/><circle cx="364" cy="200" r="23" fill="#10A14F"/></svg>
           Devgraft
         </span>
         <p class="about">Senior engineering rules for every AI coding session.
@@ -1226,11 +1343,35 @@ header nav a,header .acts .btn,.spots td a{min-height:44px;display:inline-flex;a
     <div class="foot-bar">
       <span>&copy; 2026 Lingraj Malipatil</span>
       <span>MIT licensed</span>
+      <span>The engineering rules themselves stay private to the author.</span>
       <span class="sp">The edge server keeps nothing. Every request is answered and forgotten.</span>
     </div>
   </div>
 </footer>
 <script>"use strict";
+(function(){
+  var tabs = [].slice.call(document.querySelectorAll("#intercept .itab"));
+  if (!tabs.length) return;
+  function show(active){
+    tabs.forEach(function(tab){
+      var on = tab === active;
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+      var pane = document.getElementById(tab.getAttribute("aria-controls"));
+      if (pane) pane.hidden = !on;
+    });
+    try { window.dispatchEvent(new CustomEvent("devgraft:intercept")); } catch (e) {}
+  }
+  tabs.forEach(function(tab){
+    tab.addEventListener("click", function(){ show(tab); });
+    tab.addEventListener("keydown", function(e){
+      var i = tabs.indexOf(tab), n = e.key === "ArrowRight" ? i + 1
+            : e.key === "ArrowLeft" ? i - 1 : -1;
+      if (n < 0 || n >= tabs.length) return;
+      e.preventDefault(); tabs[n].focus(); show(tabs[n]);
+    });
+  });
+})();
+
 var CONFIG = {
   MCP_URL: "https://devgraft.lingrajmalipatil1.workers.dev/mcp",
   GEM_URL: "https://gemini.google.com/gems/view",
@@ -1387,5 +1528,222 @@ document.addEventListener("click", function(ev){
 });
 </script>
 <div class="toast" id="toast"></div>
+<script type="module">
+"use strict";
+var SRC = "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js";
+var EMERALD = 0x059669, SKY = 0x0284c7, SLATE = 0x334155, CRIMSON = 0xdc2626;
+var host = document.getElementById("vault");
+var cv = host && host.querySelector("canvas.vault-gl");
+var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var aim = {x: 0, y: 0}, tilt = {x: 0, y: 0}, pulse = 0, seen = true;
+
+if (host){
+  host.addEventListener("pointermove", function(e){
+    var b = host.getBoundingClientRect();
+    aim.x = ((e.clientX - b.left)/b.width - 0.5) * 0.6;
+    aim.y = ((e.clientY - b.top)/b.height - 0.5) * 0.45;
+  });
+  host.addEventListener("pointerleave", function(){ aim.x = aim.y = 0; });
+  window.addEventListener("devgraft:intercept", function(){ pulse = 1; });
+  new IntersectionObserver(function(es){ seen = es[0].isIntersecting; }).observe(host);
+}
+function awake(){ return seen && !document.hidden; }
+function ease(){
+  tilt.x += (aim.x - tilt.x) * 0.07;
+  tilt.y += (aim.y - tilt.y) * 0.07;
+  if (pulse > 0) pulse = Math.max(0, pulse - 1/27);   // 450ms at 60fps
+}
+
+var CUBE = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+var EDGE = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+var OCT = [[0,1,0],[1,0,0],[0,0,1],[-1,0,0],[0,0,-1],[0,-1,0]];
+var FACE = [[0,1,2],[0,2,3],[0,3,4],[0,4,1],[5,2,1],[5,3,2],[5,4,3],[5,1,4]];
+
+function spin(v, ry, rx){
+  var x = v[0]*Math.cos(ry) - v[2]*Math.sin(ry), z = v[0]*Math.sin(ry) + v[2]*Math.cos(ry);
+  var y = v[1]*Math.cos(rx) - z*Math.sin(rx);
+  return [x, y, v[1]*Math.sin(rx) + z*Math.cos(rx)];
+}
+
+function flat(){
+  if (!host || !cv) return;
+  host.classList.add("is-flat");
+  var g = cv.getContext && cv.getContext("2d");
+  if (!g) return;
+  function draw(ms){
+    var w = host.clientWidth, h = host.clientHeight, dpr = Math.min(devicePixelRatio, 2);
+    if (cv.width !== w*dpr || cv.height !== h*dpr){
+      cv.width = w*dpr; cv.height = h*dpr;
+    }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    var s = Math.min(w, h) * 0.255, t = ms * 0.001;
+    var float = Math.sin(t * 0.9) * s * 0.07;
+    var cx = w/2, cy = h/2 + float;
+    g.lineJoin = g.lineCap = "round";
+
+    var lift = (Math.sin(t * 0.9) + 1) / 2;
+    g.save();
+    g.globalAlpha = 0.10 + lift * 0.05;
+    g.fillStyle = "#0f172a";
+    g.beginPath();
+    g.ellipse(w/2, h/2 + s*2.05, s*(1.05 - lift*0.09), s*0.2, 0, 0, 6.2832);
+    g.fill();
+    g.restore();
+
+    var ry = t * 0.26 + tilt.x, rx = -0.5 + tilt.y;
+    var cry = -t * 0.17 + tilt.x, crx = -0.5 + tilt.y;
+    function flatten(v, a, b, k){
+      var q = spin(v, a, b);
+      return [cx + q[0]*s*k, cy - q[1]*s*k, q[2]];
+    }
+    var cage = CUBE.map(function(v){ return flatten(v, cry, crx, 1.0); });
+    var hot = pulse > 0;
+    g.strokeStyle = hot ? "rgba(220,38,38," + (0.35 + pulse*0.5) + ")" : "#94a3b8";
+    g.lineWidth = hot ? 1.6 : 1.1;
+    EDGE.forEach(function(e){
+      g.beginPath(); g.moveTo(cage[e[0]][0], cage[e[0]][1]);
+      g.lineTo(cage[e[1]][0], cage[e[1]][1]); g.stroke();
+    });
+    cage.forEach(function(q){
+      var d = 2.6 + q[2] * 1.5;
+      g.fillStyle = hot ? "#dc2626" : "#334155";
+      g.beginPath(); g.arc(q[0], q[1], Math.max(1.4, d), 0, 6.2832); g.fill();
+    });
+
+    [[2.0, 0.55, "#0284c7"], [2.34, -0.4, "#059669"]].forEach(function(o, i){
+      var a = t * o[1] * 1.6 + i * 2.1;
+      var q = flatten([Math.cos(a) * o[0], Math.sin(a * 0.7) * 0.5, Math.sin(a) * o[0]], ry, rx, 1);
+      g.fillStyle = o[2];
+      g.beginPath(); g.arc(q[0], q[1], Math.max(1.8, 3.4 + q[2]*1.3), 0, 6.2832); g.fill();
+    });
+
+    var core = OCT.map(function(v){ return flatten(v, ry, rx, 0.86); });
+    FACE.map(function(f){
+      return {f: f, z: (core[f[0]][2] + core[f[1]][2] + core[f[2]][2]) / 3};
+    }).sort(function(a, b){ return a.z - b.z; }).forEach(function(it){
+      var f = it.f, lightness = 0.13 + (it.z + 1) * 0.1;
+      g.beginPath();
+      g.moveTo(core[f[0]][0], core[f[0]][1]);
+      g.lineTo(core[f[1]][0], core[f[1]][1]);
+      g.lineTo(core[f[2]][0], core[f[2]][1]);
+      g.closePath();
+      g.fillStyle = "rgba(13,148,136," + lightness.toFixed(3) + ")";
+      g.fill();
+      g.strokeStyle = "#059669"; g.lineWidth = 1.5; g.stroke();
+    });
+  }
+  if (reduce){ draw(0); return; }
+  (function loop(ms){
+    requestAnimationFrame(loop);
+    if (!awake()) return;
+    ease(); draw(ms);
+  })(0);
+}
+
+function build(T){
+  var rend = new T.WebGLRenderer({canvas: cv, alpha: true, antialias: true});
+  rend.setPixelRatio(Math.min(devicePixelRatio, 2));
+  rend.toneMapping = T.ACESFilmicToneMapping;
+  rend.shadowMap.enabled = true; rend.shadowMap.type = T.PCFSoftShadowMap;
+  var scene = new T.Scene();
+  var cam = new T.PerspectiveCamera(38, 1, 0.1, 100);
+  cam.position.set(0, 1.1, 7.4);
+
+  scene.add(new T.HemisphereLight(0xffffff, 0xe2e8f0, 1.1));
+  var key = new T.DirectionalLight(0xffffff, 1.4);
+  key.position.set(4, 6, 5); key.castShadow = true; scene.add(key);
+  var rim = new T.DirectionalLight(SKY, 0.55); rim.position.set(-5, 2, -4); scene.add(rim);
+  scene.add(Object.assign(new T.PointLight(EMERALD, 0.35, 10), {position: new T.Vector3(0,-1.5,2)}));
+
+  var floor = new T.Mesh(new T.PlaneGeometry(24, 24), new T.ShadowMaterial({opacity: 0.08}));
+  floor.rotation.x = -Math.PI/2; floor.position.y = -2.6; floor.receiveShadow = true; scene.add(floor);
+
+  var rig = new T.Group(); scene.add(rig);
+  var inner = new T.Group(); rig.add(inner);
+
+  var core = new T.Mesh(new T.OctahedronGeometry(1.18, 0), new T.MeshPhysicalMaterial({
+    color: 0xffffff, roughness: 0.12, metalness: 0.05, transmission: 0.82,
+    thickness: 0.8, ior: 1.45, clearcoat: 1.0, transparent: true, depthWrite: false}));
+  core.castShadow = true; inner.add(core);
+  inner.add(new T.LineSegments(new T.EdgesGeometry(core.geometry),
+    new T.LineBasicMaterial({color: EMERALD})));
+
+  var ringA = new T.Mesh(new T.TorusGeometry(1.85, 0.028, 12, 96),
+    new T.MeshStandardMaterial({color: SLATE, metalness: 0.65, roughness: 0.25}));
+  var ringB = new T.Mesh(new T.TorusGeometry(2.25, 0.022, 12, 96),
+    new T.MeshStandardMaterial({color: SKY, metalness: 0.6, roughness: 0.3}));
+  ringB.rotation.y = Math.PI/2; rig.add(ringA); rig.add(ringB);
+
+  var cage = new T.Group(); rig.add(cage);
+  var edges = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(3.5, 3.5, 3.5)),
+    new T.LineBasicMaterial({color: 0x94a3b8}));
+  cage.add(edges);
+  var nodes = [];
+  var nodeGeo = new T.SphereGeometry(0.055, 14, 14);
+  var nodeMat = new T.MeshStandardMaterial({color: SLATE, metalness: 0.5, roughness: 0.35});
+  [-1.75, 1.75].forEach(function(x){ [-1.75, 1.75].forEach(function(y){
+    [-1.75, 1.75].forEach(function(z){
+      var d = new T.Mesh(nodeGeo, nodeMat.clone());
+      d.position.set(x, y, z); cage.add(d); nodes.push(d);
+    });
+  });});
+
+  var dots = new T.InstancedMesh(new T.BoxGeometry(0.07, 0.07, 0.07),
+    new T.MeshStandardMaterial({color: EMERALD, metalness: 0.3, roughness: 0.4}), 18);
+  var m = new T.Matrix4(), seeds = [];
+  for (var i = 0; i < 18; i++)
+    seeds.push({r: 2.6 + (i % 3) * 0.26, a: (i/18) * 6.283, t: 0.45 + (i % 5) * 0.2});
+  rig.add(dots);
+
+  var grey = new T.Color(0x94a3b8), hot = new T.Color(CRIMSON), ok = new T.Color(EMERALD);
+  function size(){
+    var w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    rend.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix();
+  }
+  new ResizeObserver(size).observe(host); size();
+
+  var v = new T.Vector3();
+  function draw(ms){
+    var s = ms * 0.001;
+    rig.position.y = Math.sin(s * 0.9) * 0.17;
+    rig.rotation.y = s * 0.22 + tilt.x;
+    rig.rotation.x = tilt.y;
+    inner.rotation.y = s * 0.33; inner.rotation.x = s * 0.19;
+    cage.rotation.y = -s * 0.14;
+    ringA.rotation.z = s * 0.5; ringB.rotation.x = s * 0.38;
+    nodes.forEach(function(d){
+      d.getWorldPosition(v); v.project(cam);
+      d.scale.setScalar(0.75 + (1 - v.z) * 2.4);
+    });
+    for (var i = 0; i < seeds.length; i++){
+      var q = seeds[i], a = q.a + s * q.t;
+      m.makeTranslation(Math.cos(a) * q.r, Math.sin(a * 0.8) * 0.9, Math.sin(a) * q.r);
+      dots.setMatrixAt(i, m);
+    }
+    dots.instanceMatrix.needsUpdate = true;
+    edges.material.color.copy(pulse > 0 ? hot.clone().lerp(ok, 1 - pulse) : grey);
+    floor.material.opacity = 0.08 + (Math.sin(s * 0.9) + 1) * 0.012;
+    cam.position.z = 7.4 + Math.min(1, (scrollY || 0)/900) * 1.3;
+    cam.lookAt(0, 0, 0);
+    rend.render(scene, cam);
+  }
+  if (reduce){ draw(0); return; }
+  (function loop(ms){
+    requestAnimationFrame(loop);
+    if (!awake()) return;
+    ease(); draw(ms);
+  })(0);
+}
+
+function go(){
+  if (!cv || !host) return;
+  var probe = document.createElement("canvas");
+  if (!(probe.getContext("webgl2") || probe.getContext("webgl"))){ flat(); return; }
+  import(SRC).then(build).catch(flat);
+}
+try { go(); } catch (err) { flat(); }
+</script>
 </body>
 </html>

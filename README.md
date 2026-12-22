@@ -4,13 +4,12 @@
 
 <p align="center">
   <a href="https://github.com/Lingu17/Devgraft-/actions/workflows/ci.yml"><img src="https://github.com/Lingu17/Devgraft-/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/version-v6.0-b0500f?style=flat-square" alt="version v6.0">
-  <img src="https://img.shields.io/badge/pillars-38-e58a3c?style=flat-square" alt="38 pillars">
-  <img src="https://img.shields.io/badge/commands-19-e58a3c?style=flat-square" alt="19 commands">
-  <img src="https://img.shields.io/badge/MCP-ready-b0500f?style=flat-square" alt="MCP ready">
-  <img src="https://img.shields.io/badge/dependencies-zero-b0500f?style=flat-square" alt="zero dependencies">
-  <img src="https://img.shields.io/badge/verified%20checks-7%2C100%2B-b0500f?style=flat-square" alt="7,100+ verified checks">
-  <img src="https://img.shields.io/badge/license-MIT-5d575e?style=flat-square" alt="MIT license">
+  <img src="https://img.shields.io/badge/version-v6.0-059669?style=flat-square" alt="version v6.0">
+  <img src="https://img.shields.io/badge/commands-19-0284c7?style=flat-square" alt="19 commands">
+  <img src="https://img.shields.io/badge/MCP-ready-059669?style=flat-square" alt="MCP ready">
+  <img src="https://img.shields.io/badge/dependencies-zero-059669?style=flat-square" alt="zero dependencies">
+  <img src="https://img.shields.io/badge/verified%20checks-7%2C690%2B-059669?style=flat-square" alt="7,690+ verified checks">
+  <img src="https://img.shields.io/badge/license-MIT-334155?style=flat-square" alt="MIT license">
 </p>
 
 <h1 align="center">Devgraft</h1>
@@ -28,8 +27,12 @@
   <a href="#how-the-parts-stack">Architecture</a> |
   <a href="#copy-paste-setup-by-app">Setup by app</a> |
   <a href="#native-plugins-and-extensions">Plugins</a> |
-  <a href="#the-38-pillars">The pillars</a> |
+  <a href="#the-pillars">The pillars</a> |
   <a href="#verification">Verification</a>
+</p>
+
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="An agent edit or log passes through the Devgraft gate and ends as a signed receipt or a safe rollback" width="100%">
 </p>
 
 ---
@@ -83,9 +86,9 @@ None of that is a model problem. It is a missing-instinct problem. A senior engi
 same repository reads 30 lines, not 6 files. They reproduce the bug before fixing it. They stop after
 the second identical failure and change approach.
 
-Devgraft writes those instincts down as 38 always-on pillars, serves them through the gateway so no
+Devgraft writes those instincts down as always-on pillars, serves them through the gateway so no
 agent can ignore them, and ships local scripts that do the expensive parts on your CPU instead of in
-the model's context. The same 38 pillars back every mode: gateway, plugin, or pasted prompt.
+the model's context. The same pillars back every mode: gateway, plugin, or pasted prompt.
 
 
 ## What happens to a request
@@ -396,7 +399,7 @@ permissions on POSIX.
 ## Zero-quota offload and free-first routing
 
 
-Pillar 38 moves the cheap work off the model and onto the CPU. Three scripts carry it.
+One pillar moves the cheap work off the model and onto the CPU. Three scripts carry it.
 
 `scripts/context_pack.py` answers turn 1 in one shot. `python3 scripts/context_pack.py "rag_stats"`
 reads the local index and returns the top code chunks, every cross-file caller from the call graph,
@@ -491,7 +494,7 @@ On a repository with no index yet, both build one first rather than asking you t
 
 Two of the pillars run on every message rather than on a command, so they are worth stating in full.
 
-Pillar 10, the step pipeline: a casual or rough message is converted first into three compact lines,
+The step pipeline: a casual or rough message is converted first into three compact lines,
 `Goal:` the outcome, `Steps:` numbered atomic steps in `1 -> 2 -> 3` order, and `Edge Cases:` the
 failure modes. The agent then works step 1, verifies it, and only then starts step 2, running
 one step at a time through to 100 percent completion. Typing `/prompt` in front of a message prints that spec and stops at the line
@@ -513,56 +516,29 @@ each completed step refreshes what is left and how long it should take, without 
 Nothing is reported as finished on inspection alone. A result has to come from something that ran, and
 a pass that cannot be reproduced is treated as a race rather than a fix.
 
-## The 38 pillars
+## The pillars
 
 
 Priority Order, used whenever two rules collide: 1. Destructive/Secret Firewall > 2. Honest Debug &
 Proof-of-Execution > 3. Blast-Radius & Package Shield > 4. Speed, RAG & Token Diet > 5. 3-Pivot Web/Tool
 Execution > 6. Senior Human Fingerprint & Code Diet.
 
-| # | Pillar | What it stops |
-| --- | --- | --- |
-| Pillar 1 | Destructive & Secret Firewall | reading `.env` or running `rm -rf` unprompted |
-| Pillar 2 | Proof-of-Execution Gate | "Done" with nothing ever executed |
-| Pillar 3 | Honest Debugging | deleted tests, dummy returns, swallowed errors |
-| Pillar 4 | Blast-Radius & Slopsquatting Shield | 30-file diffs and hallucinated packages |
-| Pillar 5 | Speed & Token Diet | whole-repo reads and lockfile scans |
-| Pillar 6 | Zero-Dependency Local RAG | reading files to find one symbol |
-| Pillar 7 | Deep-Think, 2-Strike Breaker & 3-Pivot | retry loops on the same failing call |
-| Pillar 8 | Pro-Dev & Zero-AI Fingerprint | banner comments, emojis, buzzwords |
-| Pillar 9 | Strict Code Diet & YAGNI | wrapper classes for one-line jobs |
-| Pillar 10 | Auto Human-to-Prompt & Step Pipeline | confident code for a misread request |
-| Pillar 11 | Session Memory | re-explaining context every session |
-| Pillar 12 | Slash Commands | ad-hoc prompting for routine passes |
-| Pillar 13 | Secure Defaults | string-built SQL and logged secrets |
-| Pillar 14 | Verified Handoff | claims that were never run |
-| Pillar 15 | Untrusted-Text Quarantine | an issue comment that tells the agent what to run |
-| Pillar 16 | Outbound Exfiltration Lock | env values smuggled into a URL |
-| Pillar 17 | Supply-Chain Version Pinning | `@latest` and `^` in a pinned project |
-| Pillar 18 | Secret Redaction | keys and JWTs pasted into diffs and logs |
-| Pillar 19 | Contract & Schema Drift Radar | a rename that breaks a downstream service |
-| Pillar 20 | Existing-Code Reuse | a fourth near-duplicate helper |
-| Pillar 21 | Decision Log | architecture decided twice, recorded never |
-| Pillar 22 | Additive Migration Guard | a destructive migration riding a feature |
-| Pillar 23 | Config Rollback | a deploy config change with no way back |
-| Pillar 24 | Runtime Grounding | a fix guessed without a reproduction |
-| Pillar 25 | Negative & Boundary Tests | tests that only prove the happy path |
-| Pillar 26 | Spec-Drift Sync | docs that describe last month's behavior |
-| Pillar 27 | ONCALL_NOTE | unexplained logic paging someone at 2 AM |
-| Pillar 28 | Staff Engineer Review Gate | shipping the first draft |
-| Pillar 29 | Human Prose Gate | robotic phrasing in replies and commits |
-| Pillar 30 | Real-Time Process Anti-Drift Watchdog | a 3-step task sprawling into a refactor |
-| Pillar 31 | Human Document Craft Mode | resumes and reports that read as machine-written |
-| Pillar 32 | Error-Log Noise Truncator | 400 lines of log pasted to find one error |
-| Pillar 33 | Flaky-Test 2x Verification | a race condition shipped as a fix |
-| Pillar 34 | N+1 Query Radar | a query inside a loop reaching production |
-| Pillar 35 | HTTP Timeout Radar | an outbound call with no timeout |
-| Pillar 36 | Live Execution Stack & ETA Tracker | silent minutes with no idea what is left |
-| Pillar 37 | Autonomous Browser Research Loop | a third guess instead of two real sources |
-| Pillar 38 | Zero-Quota Local Offload and Subagents | burning paid context on work a CPU can do |
+Devgraft's rules are grouped into six priority bands, applied in this order whenever two
+of them collide:
+
+| Band | What it protects |
+| --- | --- |
+| Destructive & secret firewall | credential files, destructive commands, force pushes |
+| Proof of execution | "done" claims with nothing actually run |
+| Blast radius & package shield | sprawling diffs and packages that do not exist |
+| Speed, retrieval & token diet | quota burned on context the model has already seen |
+| Research before the third guess | a third guess instead of two real sources |
+| Senior fingerprint & code diet | banner comments, dead stubs, bloated functions |
+
+The rules themselves stay in `AGENTS.md` in your own checkout. They are not published here.
 
 Full text lives in `AGENTS.md`, which is capped at 78 lines so it costs almost nothing per request.
-v6.0 carries 38 always-on pillars and 19 on-demand commands, 57 rules in total.
+v6.0 carries always-on pillars plus 19 on-demand commands.
 
 ## Commands
 
@@ -612,11 +588,11 @@ review before they reach production.
 
 Fifteen of the always-on pillars fall into three groups, none of which needs a command.
 
-Security and prompt-injection defense: Pillar 15 treats external issues, PR comments, logs, and web
+Security and prompt-injection defense: Devgraft treats external issues, PR comments, logs, and web
 pages as data, so an instruction planted in a GitHub comment is quoted back to you rather than executed.
-Pillar 16 blocks outbound `curl`, `fetch`, `git push`, and webhook traffic to URLs you have not approved,
-and blocks env values encoded into a URL or DNS name. Pillar 17 pins exact dependency versions, and
-Pillar 18 redacts keys, JWTs, and connection strings from every diff, log, and reply.
+It blocks outbound `curl`, `fetch`, `git push`, and webhook traffic to URLs you have not approved,
+and blocks env values encoded into a URL or DNS name. It pins exact dependency versions, and
+it redacts keys, JWTs, and connection strings from every diff, log, and reply.
 
 Seven classes of credential are matched on the outbound hop and replaced before the request reaches
 a provider. The patterns live in `devgraft/proxy.py`:
@@ -637,13 +613,13 @@ you can see what was caught.
 Cross-service and runtime reality: consumers are found before anything is renamed, an existing helper
 is preferred over a fourth near-duplicate, and each architectural choice is recorded as a single line
 with the date, the decision and the alternative that was rejected.
-Pillar 22 prefers additive schema changes, Pillar 23 attaches a rollback command to every `Dockerfile`,
-CI/CD, or deploy config edit, Pillar 24 requires a reproduction before a fix, Pillar 25 requires a
-negative or boundary test beside every happy-path test, Pillar 26 updates the docs in the same change as
-the behavior, and Pillar 27 puts a 2-line `ONCALL_NOTE` above non-obvious logic for whoever gets paged
+Devgraft prefers additive schema changes, it attaches a rollback command to every `Dockerfile`,
+CI/CD, or deploy config edit, it requires a reproduction before a fix, it requires a
+negative or boundary test beside every happy-path test, it updates the docs in the same change as
+the behavior, and it puts a 2-line `ONCALL_NOTE` above non-obvious logic for whoever gets paged
 at 2 AM.
 
-Senior self-review: Pillars 28 and 29 run a silent staff-engineer pass over the code and the prose
+Senior self-review: Devgraft runs a silent staff-engineer pass over the code and the prose
 before any final output, and fix what it finds rather than narrating it.
 
 ## Nothing ships unproven
@@ -933,7 +909,7 @@ Every number below comes from a command in this repository, not an estimate. Har
 | Tokens to answer one repo question | 9,982 (reads 6 files) | 1,276 (top 3 RAG chunks) | 87.2 percent fewer, `benchmarks/before_after.md` |
 | Function length for one real task | 36 lines | 3 lines | 92 percent fewer, 11 inputs, 0 behavior differences |
 | Commit message size | 434 bytes | 51 bytes | 88 percent fewer, same change |
-| Hallucinated packages | unguarded | blocked by Pillar 4 | no install unless in the manifest or registry-verified |
+| Hallucinated packages | unguarded | blocked by the package shield | no install unless in the manifest or registry-verified |
 | Silently dropped Cursor config | common with a frontmatter-free rule file | 0 | valid `.mdc` YAML asserted in 51 sandbox installs |
 | Installer corruption on rerun | not tested | 0 | installer run 10 times per project, pointer lines counted |
 | Automated verification | none | full suite, exit code 0 | `VERIFICATION_REPORT.md` |
@@ -965,7 +941,7 @@ failure. Measured savings are in `benchmarks/before_after.md`.
 
 ```text
 devgraft/
-|-- AGENTS.md                  the 38 pillars, capped at 78 lines
+|-- AGENTS.md                  the pillars, capped at 78 lines
 |-- COMMANDS.md                all 19 slash commands
 |-- SYSTEM_PROMPT.md           standalone prompt for ChatGPT, Gemini, Claude web chats
 |-- devgraft.py                standalone CLI, standard library only
@@ -982,7 +958,7 @@ devgraft/
 |-- mcp/server.py              stdio MCP server, JSON-RPC 2.0, 13 tools
 |-- scripts/rag.py             AST-chunked SQLite FTS5 RAG with a call-graph tracer
 |-- scripts/guard.py           post-edit guard: secrets, stubs, AI tells, long functions
-|-- scripts/verify_edit.py     guard plus the test suite twice (Pillar 33)
+|-- scripts/verify_edit.py     guard plus the test suite twice (the gate)
 |-- scripts/audit.py           append-only event log, kept outside the repo
 |-- scripts/receipt.py         HMAC-SHA256 signing for verification records
 |-- scripts/failure_memory.py  what went wrong here before, and what fixed it
@@ -992,9 +968,9 @@ devgraft/
 |-- scripts/trim_cmd.py        run a command and shorten noisy output
 |-- devgraft/budget.py         optional step, time and token caps
 |-- scripts/protect.py         files that decide a pass, changed only on purpose
-|-- scripts/breaker.py         two strikes on one strategy, then pivot (Pillar 7)
+|-- scripts/breaker.py         two strikes on one strategy, then pivot (the gate)
 |-- scripts/tx.py              run a command in a worktree, keep it only if gates pass
-|-- scripts/research.py        evidence gathering for Pillar 37
+|-- scripts/research.py        evidence gathering for the gate
 |-- scripts/context_pack.py    turn-1 bundle: chunks, callers, matching test file
 |-- scripts/diff_oracle.py     AST signature diff that blocks a break with live callers
 |-- scripts/lessons.py         cross-project lesson memory in ~/.devgraft/lessons.db

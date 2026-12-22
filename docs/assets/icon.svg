@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"
+     role="img" aria-labelledby="icon-title icon-desc">
+  <title id="icon-title">Devgraft</title>
+  <desc id="icon-desc">A dark slate letter D on a white rounded square, crossed by a teal to
+    emerald check mark.</desc>
+  <defs>
+    <linearGradient id="dg-check" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#0E8F96"/>
+      <stop offset="0.5" stop-color="#0D9488"/>
+      <stop offset="1" stop-color="#10A14F"/>
+    </linearGradient>
+  </defs>
+  <rect x="40" y="40" width="432" height="432" rx="120" fill="#FFFFFF"
+        stroke="#E2E8F0" stroke-width="20"/>
+  <rect x="210" y="206" width="128" height="128" rx="5" fill="#0D9488" opacity="0.17"
+        transform="rotate(45 274 270)"/>
+  <path fill="#0F172A" fill-rule="evenodd" d="M150 128h112c61 0 110 57 110 128s-49 128-110
+    128H150a8 8 0 0 1-8-8V136a8 8 0 0 1 8-8Zm34 34v188h78c43 0 76-42 76-94s-33-94-76-94h-78Z"/>
+  <path fill="none" stroke="url(#dg-check)" stroke-width="44" stroke-linejoin="miter"
+        d="M195 248l63 66 106-114"/>
+  <circle cx="364" cy="200" r="23" fill="#10A14F"/>
+</svg>
