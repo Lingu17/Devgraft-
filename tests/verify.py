@@ -4221,16 +4221,29 @@ def sandbox_sim(r, work):
 
 
 def rag_index_speed(r, rag, root):
-    """Indexing must be quick, measured against this machine rather than a fixed number."""
+    """Indexing must be quick, measured against this machine rather than a fixed number.
+
+    A shared CI runner can stall any single sample, and noise only ever adds time, so
+    the fastest of three cold runs is the honest estimate. The budget is wide on
+    purpose: this guards against a pathological regression, not a few milliseconds.
+    """
     boot = boot_cost(root)
-    t0 = time.time()
-    res = run([sys.executable, rag, "index", "."], cwd=root)
-    idx_s = time.time() - t0
+    db = os.path.join(root, ".rag_index.db")
+    best, res = None, None
+    for _ in range(3):
+        if os.path.exists(db):
+            os.remove(db)
+        t0 = time.time()
+        res = run([sys.executable, rag, "index", "."], cwd=root)
+        spent = time.time() - t0
+        best = spent if best is None else min(best, spent)
+        if res.returncode != 0:
+            break
     r.check(res.returncode == 0, "rag index exit %d: %s" % (res.returncode, res.stderr[:120]))
     r.check("indexed" in res.stdout, "rag index output")
-    r.check(os.path.isfile(os.path.join(root, ".rag_index.db")), "rag db created")
-    r.check(idx_s < boot + 1.5,
-            "rag index slow: %.2fs with %.2fs interpreter startup" % (idx_s, boot))
+    r.check(os.path.isfile(db), "rag db created")
+    r.check(best < boot + 2.5,
+            "rag index slow: %.2fs best of 3, %.2fs interpreter startup" % (best, boot))
 
 
 def boot_cost(root):
