@@ -72,6 +72,40 @@ def fallback_case(work, body):
     return done.returncode != 0, done.stdout
 
 
+def dep_case(work, body):
+    """A name nobody vouched for, added to a manifest, in a repo with history."""
+    (work / "requirements.txt").write_text("requests==2.0\n", encoding="utf-8")
+    for cmd in (["git", "init", "-q", "."], ["git", "add", "-A"],
+                ["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "i"]):
+        run(cmd, work)
+    (work / "requirements.txt").write_text(body, encoding="utf-8")
+    done = run([sys.executable, str(ROOT / "scripts" / "guard.py")], work)
+    return done.returncode != 0, done.stdout
+
+
+def test_file_case(work, body):
+    tests = work / "tests"
+    tests.mkdir(parents=True, exist_ok=True)
+    (tests / "test_sample.py").write_text(body, encoding="utf-8")
+    done = run([sys.executable, str(ROOT / "scripts" / "guard.py")], work)
+    return done.returncode != 0, done.stdout
+
+
+def signature_case(work, body):
+    """A caller in another file that the new signature can no longer satisfy."""
+    (work / "api.py").write_text("def charge(user, amount):\n    return user, amount\n",
+                                 encoding="utf-8")
+    (work / "caller.py").write_text("import api\n\n\ndef go():\n"
+                                    "    return api.charge('alice', 10)\n", encoding="utf-8")
+    for cmd in (["git", "init", "-q", "."], ["git", "add", "-A"],
+                ["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "i"]):
+        run(cmd, work)
+    (work / "api.py").write_text(body, encoding="utf-8")
+    run(["git", "add", "api.py"], work)
+    done = run([sys.executable, str(ROOT / "scripts" / "diff_oracle.py")], work)
+    return done.returncode != 0, done.stdout
+
+
 def run(cmd, cwd, stdin=None, home=None):
     env = dict(os.environ)
     env["DEVGRAFT_OFFLINE"] = "1"
@@ -102,6 +136,22 @@ CASES = [
     ("silent fallback", fallback_case,
      "def go():\n    try:\n        return risky()\n    except Exception:\n        return {}\n",
      True),
+    ("unvouched dependency", dep_case, "requests==2.0\nreqeusts-helper==9.9\n", True),
+    ("annotated dependency", dep_case,
+     "requests==2.0\nreqeusts-helper==9.9  # devgraft: allow-dep\n", False),
+    ("sleeping test", test_file_case,
+     "import time\n\n\ndef test_slow():\n    time.sleep(2)\n    assert True\n", True),
+    ("deterministic test", test_file_case,
+     "import random\n\n\ndef test_ok():\n    rng = random.Random(42)\n"
+     "    assert rng.randint(1, 5) > 0\n", False),
+    ("environment leak", test_file_case,
+     "import os\n\n\ndef test_env():\n    os.environ['FOO'] = '1'\n"
+     "    assert os.environ['FOO'] == '1'\n", True),
+    ("broken call site", signature_case,
+     "def charge(user, amount, currency):\n    return user, amount, currency\n", True),
+    ("compatible default", signature_case,
+     "def charge(user, amount, currency='usd'):\n    return user, amount, currency\n",
+     False),
     ("marked fallback", fallback_case,
      "def go():\n    try:\n        return risky()\n"
      "    except Exception:          # devgraft: allow-fallback\n        return {}\n", False),

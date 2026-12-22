@@ -2343,12 +2343,14 @@ def protected_patterns(r):
     for rel in ("mytests/a.py", "scripts/guardx.py", ".vscode/settings.json", "docs/tests.md",
                 "app/service.py"):
         r.check(protect.offenders([rel]) == [], "protect: %s was caught by mistake" % rel)
-    for value in ("", "0", "false"):
-        os.environ["DEVGRAFT_ALLOW_PROTECTED"] = value
-        r.check(not protect.allowed(), "protect: %r was read as consent" % value)
-    os.environ["DEVGRAFT_ALLOW_PROTECTED"] = "1"
-    r.check(protect.allowed(), "protect: an explicit 1 was not honoured")
-    os.environ.pop("DEVGRAFT_ALLOW_PROTECTED", None)
+    try:
+        for value in ("", "0", "false"):
+            os.environ["DEVGRAFT_ALLOW_PROTECTED"] = value
+            r.check(not protect.allowed(), "protect: %r was read as consent" % value)
+        os.environ["DEVGRAFT_ALLOW_PROTECTED"] = "1"
+        r.check(protect.allowed(), "protect: an explicit 1 was not honoured")
+    finally:
+        os.environ.pop("DEVGRAFT_ALLOW_PROTECTED", None)
 
 
 def guard_dangerous(r):
@@ -2850,9 +2852,8 @@ def oracle_fix(r):
     done = run([sys.executable, os.path.join(ROOT, "scripts", "diff_oracle.py")], cwd=repo)
     out = done.stdout or ""
     r.check("[BREAK]" in out, "oracle: the breaking change was not reported")
-    r.check("FIX: update caller.py:5 to match the new signature or keep a "
-            "backward-compatible default" in out,
-            "oracle: the remedy did not name the caller and line, got %r" % out[-160:])
+    r.check("caller.py:5" in out and "FIX: update caller.py:5" in out,
+            "oracle: the remedy did not name the caller and line, got %r" % out[-200:])
     r.check(done.returncode != 0, "oracle: a breaking change exited 0")
     shutil.rmtree(repo, ignore_errors=True)
 
@@ -3015,10 +3016,10 @@ def proxy_offload(r):
         return
     home = os.path.realpath(tempfile.mkdtemp(prefix="dg-blob-"))
     saved_home = os.environ.get("DEVGRAFT_HOME")
-    os.environ["DEVGRAFT_HOME"] = home
     sys.path.insert(0, ROOT)
     from devgraft import proxy
     try:
+        os.environ["DEVGRAFT_HOME"] = home
         offloading(r, proxy)
         blob_safety(r, proxy, home)
         compaction(r, proxy)
@@ -3651,6 +3652,134 @@ def shipping(r):
     seo_files(r)
     structured_data(r)
     publish_flows(r)
+
+
+def seeded_repo(work, files):
+    for rel, body in files.items():
+        here = os.path.join(work, rel)
+        os.makedirs(os.path.dirname(here) or work, exist_ok=True)
+        write_file(work, rel, body)
+    for cmd in (["git", "init", "-q", "."], ["git", "add", "-A"],
+                ["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "i"]):
+        run(cmd, cwd=work)
+
+
+def dep_gate(r, guard):
+    """A name a model invented and somebody else published is a free supply chain attack."""
+    work = os.path.realpath(tempfile.mkdtemp(prefix="dg-dep-"))
+    seeded_repo(work, {"requirements.txt": "requests==2.0\n",
+                       "package.json": '{"name": "x", "dependencies": {"left-pad": "1.0"}}'})
+    clean = run([sys.executable, guard], cwd=work)
+    r.check(clean.returncode == 0,
+            "dep: an unchanged manifest was flagged: %r" % (clean.stdout or "")[:140])
+    write_file(work, "requirements.txt", "requests==2.0\nreqeusts-helper==9.9\n")
+    write_file(work, "package.json",
+               '{"name": "x", "dependencies": {"left-pad": "1.0", "lodahs": "2.0"}}')
+    done = run([sys.executable, guard], cwd=work)
+    out = done.stdout or ""
+    r.check(done.returncode == 1, "dep: new dependencies were accepted")
+    r.check("requirements.txt:2 - new dependency" in out,
+            "dep: the python package was missed, got %r" % out[:160])
+    r.check("package.json:1 - new dependency" in out, "dep: the npm package was missed")
+    r.check("FIX: verify this package exists and is legitimate on PyPI/npm" in out,
+            "dep: no actionable remedy")
+    both = run([sys.executable, guard, "--allow-dep", "lodahs",
+                "--allow-dep", "reqeusts-helper"], cwd=work)
+    r.check(both.returncode == 0, "dep: --allow-dep did not clear the findings")
+    write_file(work, "requirements.txt",
+               "requests==2.0\nreqeusts-helper==9.9  # devgraft: allow-dep\n")
+    noted = run([sys.executable, guard, "--allow-dep", "lodahs"], cwd=work)
+    r.check(noted.returncode == 0, "dep: the annotation was ignored")
+    shutil.rmtree(work, ignore_errors=True)
+
+
+def flaky_gate(r, guard):
+    """A sleeping test fails on a slower machine for a reason that is not the code."""
+    work = os.path.realpath(tempfile.mkdtemp(prefix="dg-flaky-"))
+    os.makedirs(os.path.join(work, "tests"), exist_ok=True)
+    write_file(work, os.path.join("tests", "test_sample.py"),
+               "import random\nimport time\n\n\ndef test_slow():\n    time.sleep(2)\n"
+               "    assert True\n\n\ndef test_rand():\n    return random.randint(1, 5)\n")
+    done = run([sys.executable, guard], cwd=work)
+    out = done.stdout or ""
+    r.check(done.returncode == 1, "flaky: the non-deterministic test was accepted")
+    r.check("tests/test_sample.py:6 - sleeping test" in out,
+            "flaky: time.sleep was missed, got %r" % out[:160])
+    r.check("tests/test_sample.py:11 - unseeded randomness" in out,
+            "flaky: unseeded random was missed")
+    r.check("FIX: use a deterministic fake clock/event/seeded Random, or annotate "
+            "# devgraft: allow-nondeterminism" in out, "flaky: no actionable remedy")
+    write_file(work, os.path.join("tests", "test_sample.py"),
+               "import random\nimport time\n\n\ndef test_slow():\n"
+               "    time.sleep(2)          # devgraft: allow-nondeterminism\n"
+               "    assert True\n\n\ndef test_rand():\n    rng = random.Random(42)\n"
+               "    return rng.randint(1, 5)\n")
+    ok = run([sys.executable, guard], cwd=work)
+    r.check(ok.returncode == 0,
+            "flaky: the annotated and seeded forms were flagged: %r" % (ok.stdout or "")[:140])
+    shutil.rmtree(work, ignore_errors=True)
+
+
+def leak_gate(r, guard):
+    """A test that edits the environment and leaves it edited poisons the next one."""
+    work = os.path.realpath(tempfile.mkdtemp(prefix="dg-leak-"))
+    os.makedirs(os.path.join(work, "tests"), exist_ok=True)
+    write_file(work, os.path.join("tests", "test_env.py"),
+               "import os\n\n\ndef test_env():\n    os.environ['FOO'] = '1'\n"
+               "    assert os.environ['FOO'] == '1'\n")
+    done = run([sys.executable, guard], cwd=work)
+    out = done.stdout or ""
+    r.check(done.returncode == 1, "leak: the environment mutation was accepted")
+    r.check("tests/test_env.py:5 - environment leak" in out,
+            "leak: the assignment was missed, got %r" % out[:160])
+    r.check("FIX: use monkeypatch.setenv / mock.patch.dict(os.environ, ...) or restore in a "
+            "finally block" in out, "leak: no actionable remedy")
+    for body in ("import os\n\n\ndef test_env(monkeypatch):\n"
+                 "    monkeypatch.setenv('FOO', '1')\n    assert os.environ['FOO'] == '1'\n",
+                 "import os\nfrom unittest import mock\n\n\ndef test_env():\n"
+                 "    with mock.patch.dict(os.environ, {'FOO': '1'}):\n"
+                 "        assert os.environ['FOO'] == '1'\n",
+                 "import os\n\n\ndef test_env():\n    try:\n"
+                 "        os.environ['FOO'] = '1'\n        assert os.environ['FOO'] == '1'\n"
+                 "    finally:\n        os.environ.pop('FOO', None)\n"):
+        write_file(work, os.path.join("tests", "test_env.py"), body)
+        ok = run([sys.executable, guard], cwd=work)
+        r.check(ok.returncode == 0,
+                "leak: a restored form was flagged: %r" % (ok.stdout or "")[:120])
+    shutil.rmtree(work, ignore_errors=True)
+
+
+def call_site_gate(r):
+    """A signature change is only safe if every caller can still satisfy it."""
+    oracle = os.path.join(ROOT, "scripts", "diff_oracle.py")
+    work = os.path.realpath(tempfile.mkdtemp(prefix="dg-sig-"))
+    seeded_repo(work, {"api.py": "def charge(user, amount):\n    return user, amount\n",
+                       "caller.py": "import api\n\n\ndef go():\n"
+                                    "    return api.charge(user='bob', amount=5)\n"})
+    write_file(work, "api.py", "def charge(account, amount):\n    return account, amount\n")
+    run(["git", "add", "api.py"], cwd=work)
+    done = run([sys.executable, oracle], cwd=work)
+    out = done.stdout or ""
+    r.check(done.returncode != 0, "signature: a renamed parameter was accepted")
+    r.check("caller.py:5 does not supply required account" in out,
+            "signature: the caller and line were not named, got %r" % out[:200])
+    r.check("FIX: update caller.py:5 to match the new signature or preserve a "
+            "backward-compatible parameter default" in out, "signature: no remedy")
+    write_file(work, "api.py",
+               "def charge(user, amount, currency='usd'):\n    return user, amount\n")
+    run(["git", "add", "api.py"], cwd=work)
+    ok = run([sys.executable, oracle], cwd=work)
+    r.check(ok.returncode == 0,
+            "signature: a backward-compatible default was flagged: %r" % (ok.stdout or "")[:140])
+    shutil.rmtree(work, ignore_errors=True)
+
+
+def supply_and_hygiene(r):
+    guard = os.path.join(ROOT, "scripts", "guard.py")
+    dep_gate(r, guard)
+    flaky_gate(r, guard)
+    leak_gate(r, guard)
+    call_site_gate(r)
 
 
 def cli_dashboard(r, work, env, cli):
@@ -4923,7 +5052,7 @@ def boot(work):
             note = "port %d answered %d: %s" % (port, code, json.dumps(body)[:120])
         if proc.poll() is not None:
             break
-        time.sleep(0.25)
+        time.sleep(0.25)                       # devgraft: allow-nondeterminism
     return proc, 0, cwd, home, seen, "%s | %s" % (note, why(proc, stages))
 
 
@@ -5652,6 +5781,8 @@ def edge_controls(r):
            lambda: project_init(r))
     r.link("refusal guard", "a request to recite the rules is refused, not answered",
            lambda: refusal_guard(r))
+    r.link("supply and hygiene", "new dependencies, flaky tests, leaked env, broken callers",
+           lambda: supply_and_hygiene(r))
     r.link("new gates", "cached credentials, silent fallbacks, and observe-only mode",
            lambda: new_gates(r))
     r.link("env scrubbing", "a child process never inherits a credential it cannot use",

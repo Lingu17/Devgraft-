@@ -36,6 +36,15 @@ CACHE_SECRETS = [
                                      r"[\"']?[A-Za-z0-9_\-./+]{12,}")),
 ]
 FALLBACKS = (ast.Dict, ast.List, ast.Set, ast.Tuple)
+MANIFESTS = ("pyproject.toml", "package.json", "requirements.txt", "requirements-dev.txt")
+ALLOW_DEP = "devgraft: allow-dep"
+ALLOW_RANDOM = "devgraft: allow-nondeterminism"
+SLEEPERS = {("time", "sleep"), ("asyncio", "sleep")}
+# Seeding makes a random test reproducible; without it a failure cannot be replayed.
+SEEDED = {"seed", "Random", "SystemRandom", "getrandbits"}
+# A name invented by a model and published by somebody else is a supply chain attack that
+# costs nothing to mount. A new dependency is therefore a decision, not a side effect.
+DEP_LINE = re.compile(r"^\s*[\"']?([A-Za-z0-9][A-Za-z0-9._@/-]*)")
 ALLOW_NOTE = "devgraft: allow-fallback"
 # Matched as calls through the AST, never as text, so a rule table or a test fixture that
 # merely names one of these is not a finding. That is what keeps the rate at zero.
@@ -88,6 +97,15 @@ def advice(kind, detail):
     if kind.startswith("function over"):
         return ("split %s so each part does one thing, keeping every function under %d lines"
                 % (detail.split(" is ")[0], MAX_LINES))
+    if kind in ("sleeping test", "unseeded randomness", "retry marker"):
+        return ("use a deterministic fake clock/event/seeded Random, or annotate "
+                "# %s" % ALLOW_RANDOM)
+    if kind == "environment leak":
+        return ("use monkeypatch.setenv / mock.patch.dict(os.environ, ...) or restore in a "
+                "finally block")
+    if kind == "new dependency":
+        return ("verify this package exists and is legitimate on PyPI/npm, then re-run with "
+                "--allow-dep %s or annotate # %s" % (detail.split(" ")[0], ALLOW_DEP))
     if kind == "silent fallback":
         return ("log or re-raise the error, catch a specific exception, or add "
                 "# devgraft: allow-fallback if intentional")
@@ -106,6 +124,19 @@ def advice(kind, detail):
         return ("drop the import, or move the call behind a module this folder is allowed "
                 "to use")
     return FIXES.get(kind, "correct the finding above before committing")
+
+
+def strip_flag(args, flag):
+    out, skip = [], False
+    for item in args:
+        if skip:
+            skip = False
+            continue
+        if item == flag:
+            skip = True
+            continue
+        out.append(item)
+    return out
 
 
 def targets(args):
@@ -260,6 +291,121 @@ def cache_leaks(root):
     return bad
 
 
+def previous(root, rel):
+    """The manifest as HEAD has it, so only genuinely new names are judged."""
+    done = subprocess.run(["git", "show", "HEAD:%s" % rel], cwd=str(root),
+                          capture_output=True, text=True)
+    return done.stdout if done.returncode == 0 else ""
+
+
+def names_in(rel, text):
+    """Each manifest keeps its dependencies somewhere different."""
+    if not text.strip():
+        return set()
+    if rel.endswith(".json"):
+        return json_deps(text)
+    if rel.endswith(".toml"):
+        return toml_deps(text)
+    out = set()
+    for line in text.splitlines():
+        line = line.split("#")[0].strip()
+        found = DEP_LINE.match(line) if line else None
+        if found:
+            out.add(found.group(1).lower())
+    return out
+
+
+def json_deps(text):
+    try:
+        book = json.loads(text)
+    except ValueError:
+        return set()
+    out = set()
+    for key in ("dependencies", "devDependencies", "optionalDependencies",
+                "peerDependencies"):
+        block = book.get(key)
+        if isinstance(block, dict):
+            out |= {str(name).lower() for name in block}
+    return out
+
+
+def toml_deps(text):
+    """tomllib only landed in 3.11, and the shape we need is one array of strings."""
+    try:
+        import tomllib
+        book = tomllib.loads(text)
+        found = set()
+        project = book.get("project") or {}
+        for item in project.get("dependencies") or []:
+            name = DEP_LINE.match(str(item))
+            if name:
+                found.add(name.group(1).lower())
+        extra = project.get("optional-dependencies") or {}
+        for group in extra.values():
+            for item in group or []:
+                name = DEP_LINE.match(str(item))
+                if name:
+                    found.add(name.group(1).lower())
+        return found
+    except ImportError:
+        return toml_fallback(text)
+    except ValueError:
+        return set()
+
+
+def toml_fallback(text):
+    """Enough TOML to read a dependency array, for interpreters older than 3.11."""
+    out, inside = set(), False
+    for line in text.splitlines():
+        bare = line.split("#")[0].strip()
+        if re.match(r"^(dependencies|.*-dependencies)\s*=\s*\[", bare):
+            inside = True
+            bare = bare.split("[", 1)[1]
+        elif not inside:
+            continue
+        if "]" in bare:
+            bare, inside = bare.split("]", 1)[0], False
+        for piece in bare.split(","):
+            found = DEP_LINE.match(piece.strip().strip('"\''))
+            if found:
+                out.add(found.group(1).lower())
+    return out
+
+
+def new_deps(root, allowed):
+    """Only names absent from HEAD count. An unchanged manifest costs one git call."""
+    bad = []
+    for rel in MANIFESTS:
+        here = Path(root) / rel
+        if not here.is_file():
+            continue
+        try:
+            now = here.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        fresh = names_in(rel, now) - names_in(rel, previous(root, rel))
+        for name in sorted(fresh):
+            if name in allowed or marked(now, name):
+                continue
+            bad.append((rel, line_of(now, name), "new dependency",
+                        "%s was added and has not been vouched for" % name))
+    return bad
+
+
+def marked(text, name):
+    for line in text.splitlines():
+        if name in line.lower() and ALLOW_DEP in line:
+            return True
+    return False
+
+
+def line_of(text, name):
+    for number, line in enumerate(text.splitlines(), 1):
+        if name in line.lower():
+            return number
+    return 1
+
+
 def base_name(command):
     stem = Path(str(command or "")).name.lower()
     return stem[:-4] if stem.endswith(".exe") else stem
@@ -387,6 +533,110 @@ def silent_fallbacks(path, text):
     return bad
 
 
+def is_test(path):
+    name = path.name.lower()
+    parts = {p.lower() for p in path.parts}
+    return (name.startswith("test_") or name.endswith("_test.py")
+            or "tests" in parts or name == "verify.py")
+
+
+def near(lines, number, note):
+    window = lines[max(0, number - 2):number + 1]
+    return any(note in row for row in window)
+
+
+def flaky(path, text):
+    """A sleeping test is a test that fails on a slower machine for no reason."""
+    if path.suffix != ".py" or not is_test(path):
+        return []
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return []
+    lines, bad = text.splitlines(), []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            where = (dotted(node) or "", call_name(node) or "")
+            if where in SLEEPERS and not near(lines, node.lineno, ALLOW_RANDOM):
+                bad.append((node.lineno, "sleeping test",
+                            "%s.%s() makes the result depend on timing" % where))
+            elif where[0] == "random" and not near(lines, node.lineno, ALLOW_RANDOM) \
+                    and not seeded_here(tree, node):
+                bad.append((node.lineno, "unseeded randomness",
+                            "random.%s() without a seed cannot be replayed" % where[1]))
+        if isinstance(node, (ast.Attribute, ast.Name)) and marked_flaky(node) \
+                and not near(lines, getattr(node, "lineno", 1), ALLOW_RANDOM):
+            bad.append((node.lineno, "retry marker",
+                        "a retried test hides the failure it should report"))
+    return bad
+
+
+def seeds_present(tree):
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and (call_name(node) or "") in SEEDED:
+            return True
+    return False
+
+
+def seeded_here(tree, call):
+    """Scoped to the enclosing function: one seeded test does not excuse an unseeded one."""
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        span = [n.lineno for n in ast.walk(node) if hasattr(n, "lineno")]
+        if span and min(span) <= call.lineno <= max(span):
+            return seeds_present(node)
+    return seeds_present(tree)
+
+
+def marked_flaky(node):
+    return isinstance(node, ast.Attribute) and node.attr == "flaky" \
+        and getattr(getattr(node, "value", None), "attr", "") == "mark"
+
+
+def leaky_env(path, text):
+    """A test that edits the environment and does not put it back poisons the next one."""
+    if path.suffix != ".py" or not is_test(path):
+        return []
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return []
+    if "patch.dict" in text or "monkeypatch" in text:
+        return []
+    guarded = protected_lines(tree)
+    bad = []
+    for node in ast.walk(tree):
+        line = getattr(node, "lineno", 0)
+        if line in guarded or near(text.splitlines(), line, ALLOW_RANDOM):
+            continue
+        if isinstance(node, ast.Assign) and any(environ_item(t) for t in node.targets):
+            bad.append((line, "environment leak",
+                        "os.environ is assigned outside a try/finally"))
+        if isinstance(node, ast.Call) and call_name(node) == "update" \
+                and dotted(node) == "environ":
+            bad.append((line, "environment leak",
+                        "os.environ.update() outside a try/finally"))
+    return bad
+
+
+def environ_item(node):
+    owner = getattr(node, "value", None)
+    return isinstance(node, ast.Subscript) and (getattr(owner, "attr", None) == "environ"
+                                                or getattr(owner, "id", None) == "environ")
+
+
+def protected_lines(tree):
+    """Everything inside a try that has a finally is considered restored."""
+    safe = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Try) and node.finalbody:
+            for inner in ast.walk(node):
+                if hasattr(inner, "lineno"):
+                    safe.add(inner.lineno)
+    return safe
+
+
 def dangerous(path, text):
     """Four calls that turn data into code or hand a string to a shell."""
     if path.suffix != ".py":
@@ -478,6 +728,8 @@ def check(path, root=None, rules=None):
     found += dangerous(path, text)
     found += arch_breaks(path, text, root or Path("."), rules or {})
     found += silent_fallbacks(path, text)
+    found += flaky(path, text)
+    found += leaky_env(path, text)
     quiet = {line for line, kind, _ in found if kind == "silent fallback"}
     found = [row for row in found if not (row[1] == "swallowed error" and row[0] in quiet)]
     return sorted(found)
@@ -493,11 +745,13 @@ def main(argv):
         print("guard: %s" % problem)
         print("    FIX: correct the JSON, or delete the file to turn the rules off")
         return 1
-    paths = sorted(set(targets([a for a in argv[1:] if a != "--shadow"])
-                       + link_targets(root)))
+    clean = strip_flag([a for a in argv[1:] if a != "--shadow"], "--allow-dep")
+    paths = sorted(set(targets(clean) + link_targets(root)))
     bad = 0
+    vouched = {a.lower() for a in allow_flags(argv[1:])}
     for where, line, kind, detail in [(MCP_FILES[0],) + row for row in
-                                      mcp_findings(root, allow)] + cache_leaks(root):
+                                      mcp_findings(root, allow)] + cache_leaks(root) \
+            + new_deps(root, vouched):
         print("%s:%d - %s - %s" % (where, line, kind, detail))
         print("    FIX: %s" % advice(kind, detail))
         bad += 1
@@ -514,6 +768,10 @@ def main(argv):
     # Observe-only: the findings are identical, only the exit code differs, so a team can
     # see what Devgraft would block before anything of theirs stops shipping.
     return 0 if shadow else (1 if bad else 0)
+
+
+def allow_flags(args):
+    return [args[i + 1] for i, a in enumerate(args) if a == "--allow-dep" and i + 1 < len(args)]
 
 
 def summarise(scanned, bad, shadow):
