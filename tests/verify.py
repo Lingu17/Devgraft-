@@ -346,7 +346,7 @@ def static_audit(r):
 def rule_index_hidden(r):
     """The rule index is internal: nothing public numbers the rules or counts them."""
     leak = re.compile(r"Pillars?\s*\d+|\b%d\s+(?:pillars|always-on|rules)|>%d<"
-                      % (PILLARS, PILLARS))
+                      r"|thirty[- ]eight|fifty[- ]seven" % (PILLARS, PILLARS), re.I)
     for rel in ("docs/index.html", "README.md", "docs/llms.txt"):
         found = leak.findall(read(os.path.join(ROOT, *rel.split("/"))))
         r.check(not found, "%s: publishes the rule index %s" % (rel, found[:1]))
@@ -5632,7 +5632,8 @@ def edge_guide(r, guide):
 
 def worker_shape(r, data):
     r.check(data["health"]["status"] == 200, "worker: /health did not answer 200")
-    r.check(data["health"]["body"]["pillars"] == PILLARS, "worker: /health pillar count")
+    r.check("pillars" not in data["health"]["body"],
+            "worker: /health publishes the rule count")
     r.check(data["health"]["body"]["commands"] == len(COMMANDS), "worker: /health command count")
     r.check(data["health"]["body"]["retention"].startswith("none"), "worker: retention not stated")
     r.check(data["options"]["status"] == 204 and data["options"]["allow"] == "*",

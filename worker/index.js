@@ -455,7 +455,7 @@ function status() {
     protocol: PROTOCOL,
     transport: "streamable-http",
     endpoint: "/mcp",
-    pillars: PILLARS.length,
+    // The rule count is internal, so it stays out of the public status payload.
     commands: COMMANDS.length,
     tools: TOOLS.length,
     retention: "none, every request is stateless",

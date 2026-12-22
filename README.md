@@ -39,14 +39,14 @@
 
 ## What Devgraft is
 
-Devgraft sits between your AI tools and the model. Thirty-eight engineering pillars arrive as
+Devgraft sits between your AI tools and the model. The engineering pillars arrive as
 session instructions on every connection, repeated context is trimmed before it costs a token, and
 secrets never leave the machine.
 
 The rules reach the model over the connection, not over a public page. Opening the edge server in
 a browser returns one line and nothing else.
 
-The same thirty-eight pillars and nineteen slash commands apply whether you work in a browser chat,
+The same pillars and the same slash commands apply whether you work in a browser chat,
 a desktop app, or an editor. Nothing here is a prompt you have to remember to paste.
 
 There are two ways to use it, and they carry identical rules.
@@ -545,7 +545,7 @@ v6.0 carries always-on pillars plus 19 on-demand commands.
 ## Commands
 
 
-All nineteen cost nothing until you type them.
+They cost nothing until you type them.
 
 | Command | Effect |
 | --- | --- |
@@ -1019,7 +1019,7 @@ There is no telemetry behind this question. Nothing is collected, and nothing ph
 ## Author
 
 **Lingraj Malipatil** ([@Lingu17](https://github.com/Lingu17)) designed and built Devgraft: the
-thirty-eight pillars, the gateway, the verification chain, and every gate described above.
+the pillars, the gateway, the verification chain, and every gate described above.
 
 It began as a simple observation. The models are good enough; what they lack is the judgement a
 senior engineer applies without being asked. Run the thing before calling it done. Do not widen a
