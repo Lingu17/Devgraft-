@@ -1094,7 +1094,7 @@ def mobile_audit(r):
     for key in XPLAT_KEYS:
         r.check(key in text, "web: missing cross-platform key %s" % key)
     readme = read(os.path.join(ROOT, "README.md"))
-    r.check("7%2C690%2B" in readme, "README.md: badge check count")
+    r.check("7%2C600%2B" in readme, "README.md: badge check count")
     r.check("How Devgraft works" in readme, "README.md: no architecture flow")
     r.check("Verified proof and benchmarks" in readme, "README.md: no proof table")
     r.check("Created by Lingraj Malipatil (Lingu17)" in readme,
@@ -4621,7 +4621,7 @@ def v6_offload_docs(r):
                 "devgraft_context_pack", "devgraft_recall_lessons",
                 "capped at 78 lines"]:
         r.check(key in readme, "README.md: missing v6 key %s" % key)
-    for key in ["badge/version-v6.0", "7%2C690%2B"]:
+    for key in ["badge/version-v6.0", "7%2C600%2B"]:
         r.check(key in readme, "README.md: stale badge %s" % key)
     changelog = read(os.path.join(ROOT, "CHANGELOG.md"))
     r.check("## v6.0.0" in changelog, "CHANGELOG.md: no v6.0.0 entry")

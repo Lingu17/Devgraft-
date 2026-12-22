@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/commands-19-0284c7?style=flat-square" alt="19 commands">
   <img src="https://img.shields.io/badge/MCP-ready-059669?style=flat-square" alt="MCP ready">
   <img src="https://img.shields.io/badge/dependencies-zero-059669?style=flat-square" alt="zero dependencies">
-  <img src="https://img.shields.io/badge/verified%20checks-7%2C690%2B-059669?style=flat-square" alt="7,690+ verified checks">
+  <img src="https://img.shields.io/badge/verified%20checks-7%2C600%2B-059669?style=flat-square" alt="7,600+ verified checks">
   <img src="https://img.shields.io/badge/license-MIT-334155?style=flat-square" alt="MIT license">
 </p>
 
